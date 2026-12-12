@@ -332,3 +332,11 @@ body[data-topic] .bar{justify-content:space-between}
 #globe-cloud-toggle[aria-pressed=true]{color:var(--mint);border-color:#66927f}
 #globe-cloud-toggle:disabled{opacity:.6;cursor:default}
 #globe-cloud-status{color:#bed0e6;font-size:.65rem;margin:5px 0 0}
+.globe-cloud-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.globe-cloud-heading button{border:1px solid #36515b;border-radius:7px;background:#132933;color:#d2dfde;padding:4px 7px;font-size:.7rem;white-space:nowrap}
+.globe-cloud-heading button:disabled{opacity:.55;cursor:default}
+.globe-cloud-timeline{margin-top:8px;padding:7px 8px;border:1px solid #35515e;border-radius:8px;background:#10252f;font-size:.72rem}
+.globe-cloud-timeline input{display:block;width:100%;margin:4px 0;accent-color:#a8d7c4}
+.globe-cloud-timeline output{display:block;color:#bce6d6}
+.globe-cloud-timeline p{margin:4px 0;color:#bed0e6}
+#globe-controls-content{max-height:calc(100dvh - 114px);overflow-y:auto}

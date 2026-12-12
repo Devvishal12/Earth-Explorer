@@ -36,7 +36,7 @@ try {
   host.classList.add('orbit-fallback');
   document.querySelector('.country-picker span').textContent = 'Choose a country to explore its surface';
 }
-mountGlobeClouds(globe);
+mountGlobeClouds(globe, clock.now);
 const picker = document.querySelector('#country-select');
 const reset = document.querySelector('#country-reset');
 const topicControls = document.querySelector('#country-topics');
