@@ -315,7 +315,7 @@ body[data-topic] .bar{justify-content:space-between}
 .globe-clock{margin-top:9px;padding:7px 8px 6px;border:1px solid #35515e;border-radius:8px;background:#132933}
 .globe-clock-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .globe-clock-row span{font-size:.68rem;color:#b8ccd7;white-space:nowrap}
-#globe-utc{font-size:.94rem;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:.025em}
+#globe-ist{font-size:.94rem;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:.025em}
 #globe-clock-sync{padding:0 5px;line-height:1.35;color:#d2e9ed;background:transparent;border:1px solid #52717b;border-radius:5px}
 #globe-clock-status{font-size:.65rem;margin:4px 0 0;color:#bed0e6}
 #spin:disabled{opacity:.6;cursor:default}

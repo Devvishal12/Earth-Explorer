@@ -10,11 +10,11 @@ export function initialLongitude(utcMs) {
 }
 
 export function mountGlobeClock() {
-  const clock = document.getElementById('globe-utc');
+  const clock = document.getElementById('globe-ist');
   const syncButton = document.getElementById('globe-clock-sync');
   const status = document.getElementById('globe-clock-status');
   const formatter = new Intl.DateTimeFormat('en-GB', {
-    timeZone:'UTC', hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23',
+    timeZone:'Asia/Kolkata', hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23',
   });
   let anchor = {utc:Date.now(), at:performance.now()};
   let synced = false;
