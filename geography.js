@@ -1,3 +1,4 @@
+import {addTectonicLayer} from './tectonic-map.js';
 import {getPlaceData, normalizePlaceName} from './place-data.js';
 
 const byId = id => document.getElementById('geo-' + id);
@@ -25,6 +26,7 @@ async function initializeAtlas() {
   if (!L) throw new Error('Map library unavailable');
 
   const map = L.map(byId('map'), {minZoom:2, maxZoom:11, scrollWheelZoom:false}).setView([21, 8], 2);
+  addTectonicLayer(L, map);
   const relief = L.tileLayer(
     'https://server.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}',
     {maxNativeZoom:13, attribution:'Relief © Esri'}

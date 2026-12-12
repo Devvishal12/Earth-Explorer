@@ -41,3 +41,12 @@
   .geo-history-grid,.geo-directory-layout{grid-template-columns:1fr}
   .geo-directory-list{max-height:180px}
 }
+.geo-plate-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:10px 0}
+.geo-plate-controls select{max-width:100%;padding:5px 8px;border:1px solid var(--field-line);border-radius:8px;color:var(--ink);background:var(--surface-alt)}
+.geo-plate-controls p{flex-basis:100%;margin:0;font-size:.85rem;color:var(--muted)}
+.geo-plate-facts{display:grid;grid-template-columns:max-content 1fr;gap:3px 10px;margin:8px 0}
+.geo-plate-facts dt{font-weight:650}
+.geo-plate-facts dd{margin:0}
+.geo-plate-popup :is(.leaflet-popup-content-wrapper,.leaflet-popup-tip){background:var(--surface);color:var(--ink)}
+.geo-plate-popup .leaflet-popup-content p{margin:4px 0;color:var(--muted)}
+.geo-plate-popup .leaflet-popup-close-button{color:var(--muted)}
