@@ -1,4 +1,4 @@
-import {solarViewAt} from './globe-clock.js';
+import {solarViewAt, sunPositionAt} from './globe-clock.js';
 import * as THREE from './vendor/three.module.min.js';
 
 const radians = Math.PI / 180;
@@ -123,16 +123,27 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   const clouds = new THREE.Mesh(cloudGeometry,cloudMaterial);
   clouds.visible = false;
   scene.add(clouds);
-  scene.add(new THREE.AmbientLight('#c8dbf5', .44));
+  scene.add(new THREE.AmbientLight('#829cc9', .055));
   const sun = new THREE.DirectionalLight('#fff4df', 2.05);
   scene.add(sun);
   const atmosphere = new THREE.Mesh(new THREE.SphereGeometry(1.018,96,64),new THREE.ShaderMaterial({
     side:THREE.BackSide,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
-    vertexShader:'varying vec3 n; varying vec3 v; void main(){vec4 p=modelViewMatrix*vec4(position,1.0); n=normalize(normalMatrix*normal);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}',
-    fragmentShader:`varying vec3 n; varying vec3 v;
+    uniforms:{sunDirection:{value:sun.position}},
+    vertexShader:`uniform vec3 sunDirection;
+      varying vec3 n; varying vec3 v; varying vec3 light;
       void main(){
-        float rim=pow(1.0-abs(dot(normalize(n),normalize(v))),4.0);
-        gl_FragColor=vec4(0.16,0.34,0.62,rim*0.39);
+        vec4 p=modelViewMatrix*vec4(position,1.0);
+        n=normalize(normalMatrix*normal);
+        v=normalize(-p.xyz);
+        light=mat3(viewMatrix)*sunDirection;
+        gl_Position=projectionMatrix*p;
+      }`,
+    fragmentShader:`varying vec3 n; varying vec3 v; varying vec3 light;
+      void main(){
+        vec3 normal=normalize(n);
+        float rim=pow(1.0-abs(dot(normal,normalize(v))),4.0);
+        float daylight=smoothstep(-0.16,0.25,dot(normal,normalize(light)));
+        gl_FragColor=vec4(0.16,0.34,0.62,rim*mix(0.05,0.39,daylight));
       }`,
   }));
   scene.add(atmosphere);
@@ -142,15 +153,12 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
 
   const view = {...solarViewAt(utcNow()),radius:3.2};
   let framingOverview = true;
-  const forward = new THREE.Vector3();
-  const horizontal = new THREE.Vector3();
-  const elevation = new THREE.Vector3();
-  const worldUp = new THREE.Vector3(0,1,0);
   let animation;
   let rotationMode = null;
   let rotationAnchor;
   let hoverZoom = false;
   let lastRotationFrame = 0;
+  let sunlightSecond;
   let showingBorder;
   const pointers = new Map();
   const temp = new THREE.Vector3();
@@ -175,10 +183,15 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     camera.position.copy(surfacePoint(view.lon,view.lat,view.radius));
     camera.lookAt(0,0,0);
     camera.updateMatrixWorld();
-    forward.copy(camera.position).normalize();
-    horizontal.crossVectors(worldUp,forward).normalize();
-    elevation.crossVectors(forward,horizontal).normalize();
-    sun.position.copy(forward).multiplyScalar(.66).addScaledVector(horizontal,-.76).addScaledVector(elevation,.45).normalize();
+  }
+
+  function updateSunlight(utcMs) {
+    const second = Math.floor(utcMs / 1000);
+    if (second === sunlightSecond) return;
+    sunlightSecond = second;
+    const {lon,lat} = sunPositionAt(utcMs);
+    sun.position.copy(surfacePoint(lon,lat));
+    dirty = true;
   }
 
   new ResizeObserver(resize).observe(host);
@@ -211,6 +224,8 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   function frame(time) {
     requestAnimationFrame(frame);
     if (host.hidden || document.hidden || !baseReady) return;
+    const utcMs = utcNow();
+    updateSunlight(utcMs);
     const spinning = rotationMode && !pointers.size;
     if (animation?.signal?.aborted) stop();
     if (animation) {
@@ -230,7 +245,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       rotationAnchor = undefined;
     } else if (rotationMode === 'real') {
       if (time - lastRotationFrame >= 1000) {
-        Object.assign(view,solarViewAt(utcNow()));
+        Object.assign(view,solarViewAt(utcMs));
         lastRotationFrame = time;
         dirty = true;
       }

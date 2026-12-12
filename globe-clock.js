@@ -5,7 +5,7 @@ export function rotationDegrees(elapsedMs) {
   return (elapsedMs / dayMs) * 360;
 }
 
-export function solarViewAt(utcMs) {
+function solarCoordinates(utcMs, apparent) {
   const year = new Date(utcMs).getUTCFullYear();
   const yearStart = Date.UTC(year, 0, 1);
   const yearLength = Date.UTC(year + 1, 0, 1) - yearStart;
@@ -14,10 +14,23 @@ export function solarViewAt(utcMs) {
   const declination = .006918 - .399912 * Math.cos(angle) + .070257 * Math.sin(angle) -
     .006758 * Math.cos(2 * angle) + .000907 * Math.sin(2 * angle) -
     .002697 * Math.cos(3 * angle) + .00148 * Math.sin(3 * angle);
+  const equationMinutes = 229.18 * (
+    .000075 + .001868 * Math.cos(angle) - .032077 * Math.sin(angle) -
+    .014615 * Math.cos(2 * angle) - .040849 * Math.sin(2 * angle)
+  );
+  const longitude = 180 - rotationDegrees(utcMs % dayMs) - (apparent ? equationMinutes / 4 : 0);
   return {
-    lon:180 - rotationDegrees(utcMs % dayMs),
+    lon:((longitude + 540) % 360) - 180,
     lat:declination * 180 / Math.PI,
   };
+}
+
+export function solarViewAt(utcMs) {
+  return solarCoordinates(utcMs,false);
+}
+
+export function sunPositionAt(utcMs) {
+  return solarCoordinates(utcMs,true);
 }
 
 export function mountGlobeClock() {
