@@ -1,10 +1,43 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Geography | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="earth.js"></script></head>
+<title>Geography | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="earth.js"></script><link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="geography.css"><script defer src="vendor/leaflet.js"></script><script type="module" src="geography.js"></script></head>
 <body data-topic="geography">
 <header><div class="shell"><div class="bar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a><div class="atlas-header-actions"><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a class="topic-globe" href="globe.html">3D Globe</a></div></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>
-<main class="shell"><div class="page-head"><a class="back" href="./">← Earth Explorer</a><h1>Geography</h1><p>Read the planet through its places, landscapes and climate.</p></div><figure class="topic-photo"><img src="assets/geography.webp" width="1280" height="853" alt="Mount Everest, Himalayas" fetchpriority="high"><figcaption>Mount Everest, Himalayas · <a href="https://commons.wikimedia.org/wiki/File:Mt._Everest_from_Gokyo_Ri_November_5%2C_2012.jpg">Photo credits and license</a></figcaption></figure><section class="entry" aria-labelledby="map-title"><h2 id="map-title">Explore a place on the map</h2><p><a href="https://www.openstreetmap.org/#map=5/20.60/79.00">India</a> · <a href="https://www.openstreetmap.org/#map=6/36.20/138.25">Japan</a> · <a href="https://www.openstreetmap.org/">World map</a></p></section><section id="entries" aria-label="Geography articles"></section></main>
+<main class="shell"><div class="page-head"><a class="back" href="./">← Earth Explorer</a><h1>Geography</h1><p>Read the planet through its places, landscapes and climate.</p></div><section class="geo-atlas" aria-labelledby="map-title">
+  <div class="geo-heading"><h2 id="map-title">World atlas</h2><button type="button" id="geo-reset">World view</button></div>
+  <div class="geo-controls">
+    <label>Continent or region<select id="geo-region"><option value="">World</option></select></label>
+    <form id="geo-search"><label for="geo-country">Find a country or territory</label><div><input id="geo-country" list="geo-countries" placeholder="e.g. India" autocomplete="off"><datalist id="geo-countries"></datalist><button>Find</button></div></form>
+  </div>
+  <fieldset class="geo-layers"><legend>Map layers</legend>
+    <label><input type="checkbox" id="geo-terrain" checked> Terrain</label>
+    <label><input type="checkbox" id="geo-borders" checked> Borders</label>
+    <label><input type="checkbox" id="geo-water"> Rivers and lakes</label>
+    <label><input type="checkbox" id="geo-climate"> Climate examples</label>
+    <label><input type="checkbox" id="geo-density"> Population density</label>
+  </fieldset>
+  <p id="geo-status" role="status">Loading country boundaries…</p>
+  <p id="geo-relief-status" class="geo-credit" hidden>Some terrain tiles are unavailable. Country outlines and data layers are still accessible.</p>
+  <div id="geo-map" aria-label="Interactive world map"></div>
+  <p id="geo-legend" hidden>People per km² · Pale blue &lt;25 · Blue 25–99 · Violet 100–499 · Deep violet 500+ · Dashed outline: no data</p>
+  <div id="geo-profile" class="geo-profile" hidden></div>
+  <p class="geo-credit">Rivers and lakes: <a href="https://www.naturalearthdata.com/">Natural Earth</a>. Climate markers show representative locations.</p>
+</section>
+<section class="geo-stories" aria-labelledby="story-title">
+  <h2 id="story-title">Landscapes and people</h2>
+  <div class="grid">
+    <article class="tile"><img src="assets/geography.webp" alt="Mount Everest from Gokyo Ri" loading="lazy"><div class="tile-copy"><h3>Himalayas</h3><p>The collision of the Indian and Eurasian plates continues to shape the world’s highest mountain range.</p><button type="button" data-geo-focus="Himalayas">Locate on map</button> <a href="https://commons.wikimedia.org/wiki/File:Mt._Everest_from_Gokyo_Ri_November_5%2C_2012.jpg">Photo credit</a></div></article>
+    <article class="tile"><div class="tile-copy"><h3>Indo-Gangetic Plain</h3><p>River sediment built the fertile lowlands where many of South Asia’s largest cities developed.</p><button type="button" data-geo-focus="Indo-Gangetic Plain">Locate on map</button></div></article>
+    <article class="tile"><div class="tile-copy"><h3>Deccan Plateau</h3><p>Basalt from ancient eruptions covers much of the northwestern plateau. Its elevation and rain shadows influence farming across peninsular India.</p><button type="button" data-geo-focus="Deccan Plateau">Locate on map</button></div></article>
+  </div>
+</section>
+<section class="geo-compare entry" aria-labelledby="compare-title">
+  <h2 id="compare-title">Compare countries</h2>
+  <div class="geo-controls"><label>First country<select id="geo-first"></select></label><label>Second country<select id="geo-second"></select></label></div>
+  <div id="geo-comparison" aria-live="polite"></div>
+</section>
+<section id="entries" aria-label="Geography articles"></section></main>
 <footer><div class="shell">Earth Explorer · Source links are included with each entry.</div></footer>
 </body>
 </html>
