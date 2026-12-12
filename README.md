@@ -11,3 +11,29 @@ python -m http.server 3001
 Open http://localhost:3001. For a separate Vercel project, import this repository and use the **Other** framework preset. The repository root contains `index.html` and requires no build command.
 
 The globe is adapted from the [NASA Earth with Clouds model](https://science.nasa.gov/resource/earth-with-clouds-3d-model/). The [model-viewer](https://github.com/google/model-viewer) license is bundled in `vendor/`. Articles link to their sources.
+
+## Country globe
+
+Click or tap a country on the globe, or use the country picker for keyboard access and small territories. The catalog uses Natural Earth's 1:50m boundaries and country fact fields from [mledoze/countries](https://github.com/mledoze/countries). Country section excerpts are fetched from Wikipedia and link back to their source articles.
+
+The country profile map uses Natural Earth 1:10m populated places for capitals and selected major cities. Zoom with the map controls, drag while zoomed, or choose a city from the list. City excerpts and photos are retrieved from Wikipedia with an article and photo credit when available.
+
+## City directory
+
+Open `places.html` to browse Country → State/Region → City. The country-specific JSON files in `assets/places/` are compact extracts of [GeoNames](https://www.geonames.org/export/) cities500, admin1CodesASCII and countryInfo data, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). City profile links use GeoNames IDs. The source includes populated places of at least 500 residents and smaller administrative seats. Wikipedia content is shown only for an article matched by name and location.
+
+State and region profiles are linked from the city directory after a region is selected. They use Natural Earth and GeoNames identifiers to identify the corresponding Wikidata records. The map clusters the region's GeoNames places, and each place opens its city profile.
+
+Country profile maps use rounded, country-specific Natural Earth 1:10m admin-1 polygons. Select an outlined region on the map or use the state picker to zoom and open its profile. Country and city catalog data are loaded independently of the Wikipedia summaries.
+
+India, Pakistan and China country outlines use Natural Earth’s Admin 0 Countries India point-of-view dataset. India’s profile separately marks disputed areas administered by Pakistan or China, including Gilgit-Baltistan and Azad Jammu and Kashmir. The India view uses the claimed boundary for globe selection.
+The India map also links the Natural Earth disputed-area polygons for Azad Jammu and Kashmir and Gilgit-Baltistan to dedicated profiles. The profiles distinguish India's claim from Pakistani administration and use GeoNames city records for the city links.
+The India country map shows the LoC and an approximate LAC overlay. Geometry comes from Natural Earth’s Admin 0 boundary lines. The LoC uses features labeled “Line of control” between India and Pakistan. The LAC uses the mapped India–China contact segments, including disputed segments, for orientation. Hover over a line or select its legend button for context.
+
+The 3D Globe uses Three.js and a 4096 × 2048 Blue Marble day texture. Hover highlights the picked country and eases the orbital camera toward it. Clicking flies toward its center and continues in a Leaflet satellite view to a mapped landmark or an available capital or country view. Street-map tiles, landmark coverage and imagery resolution depend on the external map and place sources.
+
+Landmark flights open a satellite or street map with a destination pin. When a matching footprint is available, the map outlines it with data from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under the ODbL.
+
+The country profile lists curated landmark destinations for selected countries and can look up nearby landmarks around other cataloged capitals. Landmark selection flies to the chosen coordinates. India includes Rashtrapati Bhavan, the Taj Mahal, and the Red Fort (the destination is Lahori Gate). The two additional bundled footprints are from [OpenStreetMap](https://www.openstreetmap.org/copyright): [Taj Mahal](https://www.openstreetmap.org/way/375257537) and [Lahori Gate](https://www.openstreetmap.org/way/80429907).
+The fullscreen globe combines the 4K Blue Marble day map with separate cloud and elevation textures from the [WebGL Earth example](https://github.com/turban/webgl-earth). The starting camera fits the entire planet to the available viewport; map and landmark zoom remain available from that view.
+The globe loads a small poster and 1024×512 texture first. Detailed textures load after the first rendered frame, and the satellite map library loads on the first landmark flight. The globe reads the compressed country catalog where browser streaming decompression is available. After editing `assets/countries.json`, regenerate the matching snapshot with `gzip -n -9 -c assets/countries.json > assets/countries.json.gz`.

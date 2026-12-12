@@ -12,7 +12,7 @@ for (const [slug,topic] of Object.entries(topics)) {
   const link = node('a',topic.title);
   link.href = slug + '.html';
   if (document.body.dataset.topic === slug) link.setAttribute('aria-current','page');
-  nav.append(link);
+  nav?.append(link);
 }
 const topic = topics[document.body.dataset.topic];
 if (topic) {
@@ -34,7 +34,13 @@ if (search) {
   cards.replaceChildren(...records.map(([slug,section])=>{
     const link = node('a',null,'tile');
     link.href = slug+'.html';
-    link.append(node('h2',section.title),node('p',section.summary),node('span','Explore ↗'));
+    const image = node('img');
+    image.src = 'assets/' + slug + '.webp';
+    image.alt = '';
+    image.loading = 'lazy';
+    const copy = node('div', null, 'tile-copy');
+    copy.append(node('h3',section.title),node('p',section.summary));
+    link.append(image,copy);
     return link;
   }));
   const allEntries = records.flatMap(([slug,section])=>section.entries.map(([title,group,description],index)=>({
@@ -53,5 +59,4 @@ if (search) {
       return link;
     }));
   });
-  import('./vendor/model-viewer.min.js').catch(()=>{});
 }

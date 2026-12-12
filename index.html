@@ -1,14 +1,52 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Earth Explorer</title><link rel="stylesheet" href="earth.css"><script type="module" src="earth.js"></script></head>
-<body>
-<header><div class="shell"><div class="bar"><a class="brand" href="./"><span>◉</span> EARTH EXPLORER</a></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>
-<main><section class="hero"><div class="shell hero-grid">
-<div><p class="kicker">Earth encyclopedia</p><h1>Know your planet.</h1><p>Explore Earth’s places, people, oceans and stories.</p>
-<label class="search">Search Earth Explorer<input type="search" id="earth-search" placeholder="Try Japan, coral reefs or tectonics"></label><div id="search-results" hidden></div></div>
-<div class="globe"><model-viewer src="assets/earth.glb" poster="assets/earth.webp" alt="3D globe of Earth" camera-controls touch-action="pan-y" interaction-prompt="none"></model-viewer><p>Drag to rotate · <a href="https://science.nasa.gov/resource/earth-with-clouds-3d-model/">NASA Earth model</a></p></div>
-</div></section><section class="shell directory"><h2>Explore by topic</h2><div class="grid" id="earth-cards"></div></section></main>
-<footer><div class="shell">Earth Explorer · Source links are included with each entry.</div></footer>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Explore Earth through satellite imagery, country profiles and seven topic guides.">
+<title>Earth Explorer — A planetary atlas</title>
+<script src="theme.js"></script><link rel="stylesheet" href="earth.css">
+<script type="module" src="earth.js"></script>
+<script type="module" src="country-search.js"></script>
+</head>
+<body class="atlas-home">
+<a class="skip" href="#main">Skip to content</a>
+<header class="atlas-masthead">
+  <div class="shell atlas-bar">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a>
+    <nav aria-label="Main navigation"><a href="#atlas">Topics</a><a href="places.html">Cities</a><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a href="globe.html">Open 3D globe</a></nav>
+  </div>
+</header>
+<main id="main">
+  <section class="photo-hero" aria-labelledby="home-title">
+    <div class="shell photo-hero-inner">
+      <div class="hero-editorial">
+        <h1 id="home-title">Explore <span>Earth.</span></h1>
+        <p class="hero-summary">An interactive atlas of our planet. Discover countries, trace their borders, and get to know the cities within them.</p>
+        <form class="country-search" id="country-search" role="search">
+          <label for="country-query">Find a country</label>
+          <div class="country-search-field"><span class="search-symbol" aria-hidden="true"></span><input id="country-query" name="country" type="search" placeholder="India, Japan, Brazil…" autocomplete="off" aria-controls="country-results"><button type="submit" aria-label="Search countries">Search</button></div>
+          <div class="country-results" id="country-results" hidden><p id="country-search-status" role="status"></p><ul id="country-matches"></ul></div>
+        </form>
+      </div>
+      <figure class="hero-visual">
+        <img class="hero-photo" src="assets/bahamas-landsat.webp" alt="Satellite view of turquoise tidal channels and sand banks in the Bahamas" width="750" height="518" fetchpriority="high">
+        <figcaption class="hero-caption">
+          <strong>Ocean Sand, Bahamas</strong>
+          <a href="https://images.nasa.gov/details/GSFC_20171208_Archive_e001879">NASA Landsat</a>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="shell directory" id="atlas" aria-labelledby="atlas-title">
+    <div class="section-head">
+      <div><h2 id="atlas-title">Explore by topic</h2></div>
+      <div><label class="search">Search atlas articles<input type="search" id="earth-search" placeholder="Try coral reefs or tectonics"></label><div id="search-results" hidden></div></div>
+    </div>
+    <div class="grid" id="earth-cards"></div>
+    <div class="globe-banner"><div><h2>See Earth in 3D</h2><p>Spin the globe and select a country to open its profile.</p></div><a href="globe.html">Open 3D Globe</a></div>
+  </section>
+</main>
+<footer><div class="shell">Earth Explorer · <a href="globe.html">3D Globe</a> · <a href="#atlas">Topics</a> · <a href="places.html">Cities</a></div></footer>
 </body>
 </html>

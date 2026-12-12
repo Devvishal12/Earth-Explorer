@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An interactive atlas of Earth's geography, history, societies and living systems.">
+<title>3D Globe | Earth Explorer</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<script src="theme.js"></script><link rel="stylesheet" href="earth.css">
+<link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="preload" href="assets/globe-day-preview.webp" as="image">
+<script type="module" src="countries.js"></script>
+</head>
+<body class="globe-home">
+<a class="skip" href="#main">Skip to content</a>
+<main id="main">
+<section class="globe-stage" id="globe" aria-label="Interactive Earth atlas">
+  <div id="orbital-globe" tabindex="0" aria-label="3D Earth. Arrow keys rotate, plus and minus zoom. Choose a country from the selector to open its profile."><img id="globe-poster" src="assets/globe-poster.webp" width="520" height="520" alt="" fetchpriority="high"></div>
+  <div id="surface-stage" hidden>
+    <div id="surface-map" aria-label="Interactive destination map"></div>
+    <div class="surface-controls">
+      <p id="surface-destination" role="status"></p>
+      <button id="surface-layer" type="button">Street view</button>
+      <button id="surface-back" type="button">Back to space</button>
+    </div>
+  </div>
+  <div class="orbit-label" id="orbit-label" hidden></div>
+  <header class="map-header">
+    <a class="brand" href="./" aria-label="Earth Explorer home"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a>
+    <div class="map-header-actions">
+      <button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button>
+      <a class="map-link" href="places.html">City directory</a>
+      <button class="map-link" id="globe-fullscreen" type="button" hidden>Full screen</button>
+    </div>
+  </header>
+  <div class="map-controls">
+    <label class="country-picker" for="country-select">
+      <span>Find a country</span>
+      <select id="country-select" disabled><option value="">Choose a country or territory</option></select>
+    </label>
+    <div class="globe-bottom">
+      <a class="globe-imagery" href="https://earthobservatory.nasa.gov/features/BlueMarble">NASA Blue Marble</a>
+      <button id="spin" type="button" aria-pressed="true">Auto-rotate</button>
+    </div>
+  </div>
+  <aside class="country-profile" id="country-profile" aria-labelledby="country-name" hidden>
+    <div class="country-heading">
+      <p class="kicker">Country profile</p>
+      <button id="country-reset" type="button" aria-label="Close country profile" title="Close country profile">×</button>
+    </div>
+    <h2 id="country-name"></h2>
+    <p id="country-region"></p>
+    <button id="country-fly" class="country-fly" type="button">Fly to surface</button>
+    <a id="browse-country-cities" class="directory-link" href="places.html">Browse states and cities</a>
+    <section class="country-landmarks" aria-labelledby="country-landmarks-heading">
+      <h3 id="country-landmarks-heading">Famous landmarks</h3>
+      <p id="country-landmarks-status" role="status"></p>
+      <ul id="country-landmark-list"></ul>
+    </section>
+    <figure id="country-photo" class="country-photo" hidden></figure>
+    <div class="country-overview">
+      <dl id="country-facts" class="country-facts"></dl>
+    </div>
+    <section class="city-map" aria-labelledby="city-map-title">
+      <div class="city-map-heading"><h3 id="city-map-title">States and cities</h3>
+        <div class="city-map-controls">
+          <button id="map-in" type="button" aria-label="Zoom in on country map">+</button>
+          <button id="map-out" type="button" aria-label="Zoom out on country map">−</button>
+          <button id="map-reset" type="button">Reset map</button>
+        </div>
+      </div>
+      <div class="city-map-stage">
+        <canvas id="country-outline" width="600" height="400" role="img"></canvas>
+        <div id="city-markers"></div>
+        <div class="state-map-tooltip control-line-tooltip" id="map-control-tooltip" role="tooltip" hidden>
+          <strong id="map-control-name"></strong>
+          <dl><dt>History</dt><dd id="map-control-history"></dd>
+            <dt>Separates</dt><dd id="map-control-separates"></dd></dl>
+        </div>
+        <div class="state-map-tooltip" id="map-state-tooltip" role="tooltip" hidden>
+          <strong id="map-hover-name"></strong>
+          <dl><dt id="map-hover-capital-label">Capital</dt><dd id="map-hover-capital"></dd>
+            <dt>Population</dt><dd id="map-hover-population"></dd></dl>
+        </div>
+      </div>
+      <p class="city-map-note"><span aria-hidden="true">★</span> Capital marker · <a href="https://www.naturalearthdata.com/">Natural Earth</a></p>
+      <p class="city-map-note" id="map-boundary-view" hidden>
+        <strong>India territorial-claim view.</strong>
+        <span id="map-boundary-detail"></span>
+        <a href="https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/">Boundary data</a> · <a href="https://surveyofindia.gov.in/pages/political-map-of-india">Survey of India map</a>
+      </p>
+      <div class="control-line-key" id="map-control-key" hidden>
+        <div role="group" aria-label="Control line information">
+          <button type="button" data-control-line="loc" aria-controls="map-control-tooltip" aria-pressed="false">LoC</button>
+          <button type="button" data-control-line="lac" aria-controls="map-control-tooltip" aria-pressed="false">LAC</button>
+        </div>
+        <p class="city-map-note">Approximate control lines. LAC alignment differs by source. <a href="https://www.mea.gov.in/bilateral-documents.htm?dtl/5541/Simla+Agreement">Simla Agreement</a> · <a href="https://web.archive.org/web/20170610110909/http://peacemaker.un.org/chinaindia-borderagreement93">1993 India–China agreement</a> · <a href="https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-boundary-lines/">Map data</a></p>
+      </div>
+      <label class="city-picker" for="map-state-select" hidden id="map-state-picker">Open a state or region
+        <select id="map-state-select" aria-label="Open a state or region"><option value="">Choose a state or region</option></select>
+      </label>
+      <p class="city-map-note" id="map-state-status" role="status"></p>
+      <label class="city-picker" for="city-select">Select a city
+        <select id="city-select" disabled><option value="">Loading cities…</option></select>
+      </label>
+      <article class="city-card" id="city-card" hidden>
+        <h4 id="city-name"></h4>
+        <figure id="city-photo" hidden><img alt=""><figcaption><a>Photo credit</a></figcaption></figure>
+        <p id="city-description" role="status"></p>
+        <a id="city-full-profile" class="city-profile-link">View Full Profile</a>
+        <a id="city-source">Source</a>
+      </article>
+    </section>
+    <div id="country-topics" class="country-topics" role="group" aria-label="Country profile sections"></div>
+    <p id="country-status" role="status"></p>
+    <div id="country-sections"></div>
+  </aside>
+</section>
+</main>
+
+</body>
+</html>

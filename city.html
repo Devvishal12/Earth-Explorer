@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>City profile | Earth Explorer</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<script src="theme.js"></script><link rel="stylesheet" href="earth.css">
+<script defer src="vendor/leaflet.js"></script>
+<script type="module" src="city-profile.js"></script>
+</head>
+<body class="city-profile-page">
+<header class="atlas-masthead">
+  <div class="shell atlas-bar">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a>
+    <nav aria-label="Main navigation"><a href="./#atlas">Topics</a><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a href="globe.html">3D Globe</a></nav>
+  </div>
+</header>
+<main class="shell city-profile-content">
+  <div class="page-head">
+    <a id="city-back" class="back" href="globe.html">← Back to the globe</a>
+    <a class="directory-link" id="city-state-link" hidden></a>
+    <p id="city-location" class="kicker"></p>
+    <h1 id="city-title">City profile</h1>
+    <p id="city-lede" role="status">Loading city profile…</p>
+  </div>
+  <div id="city-profile-body" hidden>
+    <figure id="city-hero" class="topic-photo" hidden></figure>
+    <dl class="city-stats"><div><dt>Population</dt><dd id="city-population">Loading…</dd></div><div id="city-geo-facts" hidden></div></dl>
+    <nav class="city-section-nav" aria-label="On this page">
+      <a href="#landmark-map">Map</a><a href="#history">History</a><a href="#culture">Culture</a><a href="#places">Famous places</a><a href="#geography" hidden>Geography</a><a href="#economy" hidden>Economy</a><a href="#transport" hidden>Transport</a>
+    </nav>
+    <section id="landmark-map" class="city-section" aria-labelledby="landmark-map-heading">
+      <h2 id="landmark-map-heading">Explore famous places</h2>
+      <p id="landmark-status" role="status">Finding places to show on the map…</p>
+      <div id="landmark-canvas" aria-label="Interactive map of city landmarks" hidden></div>
+      <label class="city-picker" id="landmark-picker" hidden>Choose a place
+        <select id="landmark-select"><option value="">Select a landmark</option></select>
+      </label>
+      <article id="landmark-card" class="landmark-card" aria-labelledby="landmark-title" hidden>
+        <h3 id="landmark-title"></h3>
+        <div id="landmark-photos"></div>
+        <p id="landmark-intro" role="status"></p>
+        <h4>History</h4>
+        <p id="landmark-history"></p>
+        <a id="landmark-source">Read the place article</a>
+      </article>
+    </section>
+    <section id="history" class="city-section"><h2>History</h2><p>Loading history…</p></section>
+    <section id="culture" class="city-section"><h2>Culture</h2><p>Loading culture…</p></section>
+    <section id="geography" class="city-section" hidden><h2>Geography</h2><p></p></section>
+    <section id="economy" class="city-section" hidden><h2>Economy</h2><p></p></section>
+    <section id="transport" class="city-section" hidden><h2>Transport</h2><p></p></section>
+    <section id="places" class="city-section"><h2>Famous places</h2><p>Loading places…</p><div class="city-place-grid"></div></section>
+  </div>
+</main>
+<footer><div class="shell">Earth Explorer · <a href="./">Home</a> · <a href="globe.html">3D Globe</a></div></footer>
+</body>
+</html>

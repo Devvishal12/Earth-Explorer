@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>State or region profile | Earth Explorer</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="vendor/MarkerCluster.css">
+<script src="theme.js"></script><link rel="stylesheet" href="earth.css">
+<script defer src="vendor/leaflet.js"></script>
+<script defer src="vendor/leaflet.markercluster.js"></script>
+<script type="module" src="state-profile.js"></script>
+</head>
+<body class="city-profile-page">
+<header class="atlas-masthead"><div class="shell atlas-bar">
+<a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a>
+<nav aria-label="Main navigation"><a href="places.html">Cities</a><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a href="globe.html">3D Globe</a></nav>
+</div></header>
+<main class="shell city-profile-content">
+<div class="page-head"><a class="back" id="state-back" href="places.html">← Back to the city directory</a>
+<p class="kicker" id="state-country"></p><h1 id="state-title">State or region profile</h1><p id="state-status" role="status">Loading region…</p></div>
+<div id="state-body" hidden>
+<figure id="state-hero" class="topic-photo" hidden></figure>
+<dl class="city-stats">
+<div><dt>Capital or administrative seat</dt><dd id="state-capital">Loading…</dd></div>
+<div><dt>Population</dt><dd id="state-population">Loading…</dd></div>
+</dl>
+<nav class="city-section-nav" aria-label="On this page"><a href="#state-map">City map</a><a href="#history">History</a><a href="#administration" id="administration-tab" hidden>Current administration</a><a href="#major-cities" id="major-cities-tab" hidden>Major cities</a><a href="#culture">Culture</a><a href="#places">Famous places</a></nav>
+<section id="state-map" class="city-section"><h2>Explore cities</h2>
+<p id="state-map-note">Zoom in on a cluster to reveal city markers. Select a marker to open that city's profile.</p>
+<div id="state-city-map" aria-label="Interactive map of cities" hidden></div>
+<p><a id="state-city-list" href="places.html">Browse or search all cataloged cities in this region</a></p></section>
+<section id="administration" class="city-section" hidden><h2 id="administration-heading">Current administration</h2><p id="administration-summary"></p><div id="administration-sources"></div><h3 id="territorial-claim-heading">India’s territorial claim</h3><p id="territorial-claim"></p><div id="territorial-claim-sources"></div></section>
+<section id="major-cities" class="city-section" hidden><h2>Major cities and towns</h2><ul class="places-list"></ul></section>
+<section id="history" class="city-section"><h2>History</h2><p>Loading history…</p></section>
+<section id="culture" class="city-section"><h2>Culture</h2><p>Loading culture…</p></section>
+<section id="places" class="city-section"><h2>Famous places</h2><p id="state-places-status">Loading places…</p><div id="state-places" class="city-place-grid"></div></section>
+</div>
+</main>
+<footer><div class="shell">Earth Explorer · <a href="https://www.geonames.org/export/">GeoNames city data</a> · <a href="https://www.naturalearthdata.com/">Natural Earth region identifiers</a></div></footer>
+</body>
+</html>

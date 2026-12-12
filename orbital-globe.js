@@ -1,0 +1,332 @@
+import * as THREE from './vendor/three.module.min.js';
+
+const radians = Math.PI / 180;
+const clamp = THREE.MathUtils.clamp;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+function surfacePoint(longitude, latitude, radius = 1) {
+  const lon = longitude * radians;
+  const lat = latitude * radians;
+  return new THREE.Vector3(
+    radius * Math.cos(lat) * Math.sin(lon),
+    radius * Math.sin(lat),
+    radius * Math.cos(lat) * Math.cos(lon),
+  );
+}
+
+function starField() {
+  const positions = [];
+  const colors = [];
+  let seed = 8477;
+  const random = () => ((seed = (seed * 48271) % 2147483647) / 2147483647);
+  for (let i = 0; i < 3800; i++) {
+    const point = surfacePoint(random() * 360, Math.asin(random() * 2 - 1) / radians, 25 + random() * 55);
+    positions.push(point.x, point.y, point.z);
+    const brightness = .18 + Math.pow(random(), 2.2) * .8;
+    colors.push(brightness * .79, brightness * .87, brightness);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  return new THREE.Points(geometry, new THREE.PointsMaterial({
+    size: 1.35, sizeAttenuation: false, vertexColors: true, depthWrite: false,
+  }));
+}
+
+function countryBorder(country) {
+  const vertices = [];
+  for (const [, polygon] of country.polygons) {
+    for (const ring of polygon) {
+      const points = ring.map(([longitude, latitude]) => surfacePoint(longitude, latitude, 1.003));
+      for (let i = 1; i < points.length; i++) {
+        const a = points[i - 1];
+        const b = points[i];
+        const steps = Math.max(1, Math.ceil(a.angleTo(b) / (.8 * radians)));
+        let previous = a;
+        for (let j = 1; j <= steps; j++) {
+          const next = a.clone().lerp(b, j / steps).normalize().multiplyScalar(1.003);
+          vertices.push(...previous.toArray(), ...next.toArray());
+          previous = next;
+        }
+      }
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  return geometry;
+}
+
+export function createOrbitalGlobe(host) {
+  const renderer = new THREE.WebGLRenderer({antialias: true, alpha: false});
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = .77;
+  const poster = host.querySelector('#globe-poster');
+  host.append(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#030712');
+  scene.add(starField());
+  const camera = new THREE.PerspectiveCamera(43, 1, .008, 100);
+  const ray = new THREE.Raycaster();
+  const surface = new THREE.Sphere(new THREE.Vector3(), 1);
+  const sphere = new THREE.SphereGeometry(1, 128, 88);
+  sphere.rotateY(-Math.PI / 2);
+  const material = new THREE.MeshStandardMaterial({color:'#7298bd', roughness:1});
+  const earth = new THREE.Mesh(sphere, material);
+  scene.add(earth);
+  const loader = new THREE.TextureLoader();
+  let dirty = true;
+  let baseReady = false;
+  let detailStarted = false;
+
+  function setDayTexture(texture, anisotropy) {
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = Math.min(anisotropy,renderer.capabilities.getMaxAnisotropy());
+    material.map?.dispose();
+    material.color.set('#ffffff');
+    material.map = texture;
+    material.needsUpdate = true;
+    baseReady = true;
+    dirty = true;
+  }
+
+  loader.load('./assets/globe-day-preview.webp',texture => setDayTexture(texture,2),undefined,loadDetails);
+
+  function loadDetails() {
+    if (detailStarted) return;
+    detailStarted = true;
+    loader.load('./assets/globe-day.webp',texture => setDayTexture(texture,8));
+    loader.load('./assets/globe-elevation.webp',texture => {
+      texture.anisotropy = Math.min(4,renderer.capabilities.getMaxAnisotropy());
+      material.bumpMap = texture;
+      material.bumpScale = .022;
+      material.needsUpdate = true;
+      dirty = true;
+    });
+    loader.load('./assets/globe-clouds.webp',texture => {
+      texture.anisotropy = Math.min(4,renderer.capabilities.getMaxAnisotropy());
+      cloudMaterial.alphaMap = texture;
+      cloudMaterial.needsUpdate = true;
+      clouds.visible = true;
+      dirty = true;
+    });
+  }
+
+  const cloudGeometry = new THREE.SphereGeometry(1.008,128,88);
+  cloudGeometry.rotateY(-Math.PI/2);
+  const cloudMaterial = new THREE.MeshLambertMaterial({
+    color:'#edf4ff',transparent:true,depthWrite:false,opacity:.86,
+  });
+  const clouds = new THREE.Mesh(cloudGeometry,cloudMaterial);
+  clouds.visible = false;
+  scene.add(clouds);
+  scene.add(new THREE.AmbientLight('#c8dbf5', .44));
+  const sun = new THREE.DirectionalLight('#fff4df', 2.05);
+  scene.add(sun);
+  const atmosphere = new THREE.Mesh(new THREE.SphereGeometry(1.018,96,64),new THREE.ShaderMaterial({
+    side:THREE.BackSide,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+    vertexShader:'varying vec3 n; varying vec3 v; void main(){vec4 p=modelViewMatrix*vec4(position,1.0); n=normalize(normalMatrix*normal);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}',
+    fragmentShader:`varying vec3 n; varying vec3 v;
+      void main(){
+        float rim=pow(1.0-abs(dot(normalize(n),normalize(v))),4.0);
+        gl_FragColor=vec4(0.16,0.34,0.62,rim*0.39);
+      }`,
+  }));
+  scene.add(atmosphere);
+  const border = new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:'#b6f7ff'}));
+  border.visible = false;
+  scene.add(border);
+
+  const view = {lon:24,lat:13,radius:3.2};
+  let framingOverview = true;
+  const forward = new THREE.Vector3();
+  const horizontal = new THREE.Vector3();
+  const elevation = new THREE.Vector3();
+  const worldUp = new THREE.Vector3(0,1,0);
+  let animation;
+  let rotating = !reducedMotion.matches;
+  let hoverZoom = false;
+  let lastRender = 0;
+  let showingBorder;
+  const pointers = new Map();
+  const temp = new THREE.Vector3();
+  let pinch = 0;
+
+  function fitDistance() {
+    const halfAngle = Math.atan(Math.tan(camera.fov*radians/2)*Math.min(1,camera.aspect)*.85);
+    return 1.02/Math.sin(halfAngle);
+  }
+
+  function resize() {
+    if (!host.clientWidth || !host.clientHeight) return;
+    renderer.setSize(host.clientWidth, host.clientHeight);
+    camera.aspect = host.clientWidth / host.clientHeight;
+    camera.updateProjectionMatrix();
+    if (framingOverview && !animation) view.radius = fitDistance();
+    dirty = true;
+  }
+
+  function aim() {
+    camera.position.copy(surfacePoint(view.lon,view.lat,view.radius));
+    camera.lookAt(0,0,0);
+    camera.updateMatrixWorld();
+    forward.copy(camera.position).normalize();
+    horizontal.crossVectors(worldUp,forward).normalize();
+    elevation.crossVectors(forward,horizontal).normalize();
+    sun.position.copy(forward).multiplyScalar(.66).addScaledVector(horizontal,-.76).addScaledVector(elevation,.45).normalize();
+  }
+
+  new ResizeObserver(resize).observe(host);
+  resize();
+  aim();
+
+  function stop() {
+    if (!animation) return;
+    animation.done(false);
+    animation = undefined;
+  }
+
+  function fly(point, radius, duration, signal, overview = false) {
+    stop();
+    framingOverview = overview;
+    if (signal?.aborted) return Promise.resolve(false);
+    const [lon,lat] = point;
+    const target = {lon:view.lon + (((lon-view.lon+540)%360+360)%360)-180,lat:clamp(lat,-86,86),radius};
+    if (reducedMotion.matches) {
+      Object.assign(view,target);
+      dirty = true;
+      aim();
+      return Promise.resolve(true);
+    }
+    return new Promise(done => {
+      animation = {start:performance.now(), from:{...view}, target,duration,done,signal};
+    });
+  }
+
+  function frame(time) {
+    requestAnimationFrame(frame);
+    if (host.hidden || document.hidden || !baseReady) return;
+    const elapsed = Math.min(70,time-lastRender);
+    const spinning = rotating && !pointers.size && !hoverZoom;
+    if (animation?.signal?.aborted) stop();
+    if (animation) {
+      const {start,from,target,duration,done} = animation;
+      const t = clamp((time-start)/duration,0,1);
+      const eased = t*t*(3-2*t);
+      view.lon = THREE.MathUtils.lerp(from.lon,target.lon,eased);
+      view.lat = THREE.MathUtils.lerp(from.lat,target.lat,eased);
+      view.radius = Math.exp(THREE.MathUtils.lerp(Math.log(from.radius),Math.log(target.radius),eased));
+      dirty = true;
+      if (t >= 1) {
+        animation = undefined;
+        done(true);
+      }
+    } else if (spinning && time-lastRender >= 32) {
+      view.lon = (view.lon+elapsed*.0045)%360;
+      if (!reducedMotion.matches) clouds.rotation.y += elapsed*.000003;
+      dirty = true;
+    }
+    if (!dirty) return;
+    aim();
+    renderer.render(scene,camera);
+    lastRender = time;
+    dirty = false;
+    if (poster && !poster.hidden) {
+      poster.hidden = true;
+      setTimeout(loadDetails,700);
+    }
+  }
+  requestAnimationFrame(frame);
+
+  function pointAt(clientX,clientY) {
+    const rect = renderer.domElement.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    ray.setFromCamera(new THREE.Vector2(2*(clientX-rect.left)/rect.width-1,1-2*(clientY-rect.top)/rect.height),camera);
+    const point = ray.ray.intersectSphere(surface,temp);
+    return point && [Math.atan2(point.x,point.z)/radians,Math.asin(clamp(point.y,-1,1))/radians];
+  }
+
+  function outline(country) {
+    if (showingBorder === country) return;
+    showingBorder = country;
+    border.visible = !!country;
+    dirty = true;
+    if (country) {
+      border.geometry.dispose();
+      border.geometry = countryBorder(country);
+    }
+  }
+
+  host.addEventListener('pointerdown',event => {
+    if (event.button !== 0) return;
+    stop();
+    host.setPointerCapture(event.pointerId);
+    pointers.set(event.pointerId,[event.clientX,event.clientY]);
+    pinch = 0;
+  });
+  host.addEventListener('pointermove',event => {
+    const old = pointers.get(event.pointerId);
+    if (!old) return;
+    dirty = true;
+    pointers.set(event.pointerId,[event.clientX,event.clientY]);
+    if (pointers.size === 2) {
+      const [a,b] = [...pointers.values()];
+      const next = Math.hypot(a[0]-b[0],a[1]-b[1]);
+      if (pinch > 0 && next > 0) {
+        framingOverview = false;
+        view.radius = clamp(1+(view.radius-1)*pinch/next,1.08,Math.max(6,fitDistance()*1.5));
+      }
+      pinch = next;
+      return;
+    }
+    const sensitivity = .24 * Math.max(.2,(view.radius-1)/2);
+    view.lon -= (event.clientX-old[0])*sensitivity;
+    view.lat = clamp(view.lat+(event.clientY-old[1])*sensitivity,-86,86);
+  });
+  function release(event) {
+    pointers.delete(event.pointerId);
+    pinch = 0;
+  }
+  host.addEventListener('pointerup',release);
+  host.addEventListener('pointercancel',release);
+  host.addEventListener('lostpointercapture',release);
+  host.addEventListener('wheel',event => {
+    event.preventDefault();
+    stop();
+    framingOverview = false;
+    dirty = true;
+    view.radius = clamp(1+(view.radius-1)*Math.exp(event.deltaY*.001),1.08,Math.max(6,fitDistance()*1.5));
+  },{passive:false});
+  host.addEventListener('keydown',event => {
+    const moves = {ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,8],ArrowDown:[0,-8]};
+    const move = moves[event.key];
+    if (move) {
+      event.preventDefault();
+      fly([view.lon+move[0],view.lat+move[1]],view.radius,180);
+    } else if (event.key === '+' || event.key === '-' || event.key === '=') {
+      event.preventDefault();
+      fly([view.lon,view.lat],clamp(view.radius+(event.key === '-' ? .25 : -.25),1.08,Math.max(6,fitDistance()*1.5)),180);
+    }
+  });
+
+  return {
+    pointAt,outline,fly,
+    setRotation(active) { rotating = active; },
+    inspect(point) {
+      if (hoverZoom === !!point) return;
+      hoverZoom = !!point;
+      if (point && !animation && view.radius > 2.85) {
+        const lonShift = ((point[0]-view.lon+540)%360)-180;
+        const target = [view.lon + lonShift*.22, THREE.MathUtils.lerp(view.lat,point[1],.22)];
+        fly(target,view.radius*.92,300);
+      }
+    },
+    overview() {
+      hoverZoom = false;
+      outline(undefined);
+      return fly([view.lon,view.lat],fitDistance(),650,undefined,true);
+    },
+  };
+}
