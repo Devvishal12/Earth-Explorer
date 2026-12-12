@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/atomic-time",
+      "destination": "https://www.time.gov/zzz__a488368fede6a4f6af987757331e9d095b79c293.cgi"
+    }
+  ]
+}

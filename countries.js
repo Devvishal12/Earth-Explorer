@@ -1,3 +1,4 @@
+import {mountGlobeClock} from './globe-clock.js';
 import {discoverCountryLandmarks} from './country-landmarks.js';
 import {createOrbitalGlobe} from './orbital-globe.js';
 import {flyToSurface, returnToOrbit} from './surface-flight.js';
@@ -26,9 +27,10 @@ const flyButton = document.querySelector('#country-fly');
 const landmarkList = document.querySelector('#country-landmark-list');
 const landmarkStatus = document.querySelector('#country-landmarks-status');
 let discovery;
+const clock = mountGlobeClock();
 let globe;
 try {
-  globe = createOrbitalGlobe(host);
+  globe = createOrbitalGlobe(host, clock.now);
 } catch {
   host.classList.add('orbit-fallback');
   document.querySelector('.country-picker span').textContent = 'Choose a country to explore its surface';
@@ -51,6 +53,24 @@ const topics = [
 let pending;
 let pointer;
 let active;
+let rotationEnabled = !motion.matches;
+
+function updateRotation() {
+  const running = Boolean(globe && rotationEnabled && !active);
+  spin.setAttribute('aria-pressed', String(running));
+  spin.disabled = !globe || Boolean(active);
+  globe?.setRotation(running);
+}
+
+spin.addEventListener('click', () => {
+  rotationEnabled = !rotationEnabled;
+  updateRotation();
+});
+motion.addEventListener('change', () => {
+  rotationEnabled = !motion.matches;
+  updateRotation();
+});
+updateRotation();
 
 function insideRing(x, y, ring) {
   let inside = false;
@@ -151,8 +171,7 @@ async function showCountry(country, landing = false) {
   const request = new AbortController();
   pending = request;
   picker.value = country.id;
-  spin.setAttribute('aria-pressed','false');
-  globe?.setRotation(false);
+  updateRotation();
   clearHover();
   loadLandmarkList(country,request.signal);
   if (landing) flyToCountryLandmark();
@@ -230,6 +249,7 @@ reset.addEventListener('click', () => {
   pending?.abort();
   pending = undefined;
   active = undefined;
+  updateRotation();
   picker.value = '';
   returnToOrbit();
   clearHover();
@@ -301,18 +321,6 @@ try {
     pointer = undefined;
     const country = countryAt(event);
     if (country) showCountry(country,true);
-  });
-  spin.setAttribute('aria-pressed',String(!!globe && !motion.matches));
-  spin.disabled = !globe;
-  spin.addEventListener('click', () => {
-    const next = spin.getAttribute('aria-pressed') !== 'true';
-    spin.setAttribute('aria-pressed',String(next));
-    globe?.setRotation(next);
-  });
-  motion.addEventListener('change', () => {
-    const next = !motion.matches && !active;
-    spin.setAttribute('aria-pressed',String(next));
-    globe?.setRotation(next);
   });
   flyButton.addEventListener('click', () => flyToCountryLandmark());
   document.querySelector('#surface-back').addEventListener('click', () => {

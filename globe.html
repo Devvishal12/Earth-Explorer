@@ -38,9 +38,17 @@
       <span>Find a country</span>
       <select id="country-select" disabled><option value="">Choose a country or territory</option></select>
     </label>
+    <section class="globe-clock" aria-label="Atomic clock">
+      <div class="globe-clock-row">
+        <span>Atomic time · UTC</span>
+        <time id="globe-utc" aria-live="off"></time>
+        <button id="globe-clock-sync" type="button" aria-label="Sync clock with NIST" title="Sync clock with NIST">↻</button>
+      </div>
+      <p id="globe-clock-status" role="status"></p>
+    </section>
     <div class="globe-bottom">
       <a class="globe-imagery" href="https://earthobservatory.nasa.gov/features/BlueMarble">NASA Blue Marble</a>
-      <button id="spin" type="button" aria-pressed="true">Auto-rotate</button>
+      <button id="spin" type="button" aria-pressed="false" title="One revolution per 24 hours">Real-time rotation</button>
     </div>
   </div>
   <aside class="country-profile" id="country-profile" aria-labelledby="country-name" hidden>

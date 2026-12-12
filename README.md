@@ -5,7 +5,7 @@ A standalone static website with a NASA Earth globe, searchable articles and sev
 Run a local preview from this folder.
 
 ```sh
-python -m http.server 3001
+python serve.py --port 3001
 ```
 
 Open http://localhost:3001. For a separate Vercel project, import this repository and use the **Other** framework preset. The repository root contains `index.html` and requires no build command.
@@ -13,6 +13,8 @@ Open http://localhost:3001. For a separate Vercel project, import this repositor
 The globe is adapted from the [NASA Earth with Clouds model](https://science.nasa.gov/resource/earth-with-clouds-3d-model/). The [model-viewer](https://github.com/google/model-viewer) license is bundled in `vendor/`. Articles link to their sources.
 
 ## Country globe
+
+The UTC clock uses the NIST time.gov reference through the local preview server or the Vercel rewrite. It shows device time if it cannot obtain a reference. Real-time rotation turns the globe eastward once per 24 hours and resumes from the viewing angle after a manual drag. Opening a country profile pauses rotation until you close it.
 
 Click or tap a country on the globe, or use the country picker for keyboard access and small territories. The catalog uses Natural Earth's 1:50m boundaries and country fact fields from [mledoze/countries](https://github.com/mledoze/countries). Country section excerpts are fetched from Wikipedia and link back to their source articles.
 

@@ -1,3 +1,4 @@
+import {initialLongitude, rotationDegrees} from './globe-clock.js';
 import * as THREE from './vendor/three.module.min.js';
 
 const radians = Math.PI / 180;
@@ -56,7 +57,7 @@ function countryBorder(country) {
   return geometry;
 }
 
-export function createOrbitalGlobe(host) {
+export function createOrbitalGlobe(host, utcNow) {
   const renderer = new THREE.WebGLRenderer({antialias: true, alpha: false});
   renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -139,7 +140,7 @@ export function createOrbitalGlobe(host) {
   border.visible = false;
   scene.add(border);
 
-  const view = {lon:24,lat:13,radius:3.2};
+  const view = {lon:initialLongitude(utcNow()),lat:13,radius:3.2};
   let framingOverview = true;
   const forward = new THREE.Vector3();
   const horizontal = new THREE.Vector3();
@@ -147,6 +148,7 @@ export function createOrbitalGlobe(host) {
   const worldUp = new THREE.Vector3(0,1,0);
   let animation;
   let rotating = !reducedMotion.matches;
+  let rotationAnchor = utcNow();
   let hoverZoom = false;
   let lastRender = 0;
   let showingBorder;
@@ -208,10 +210,10 @@ export function createOrbitalGlobe(host) {
   function frame(time) {
     requestAnimationFrame(frame);
     if (host.hidden || document.hidden || !baseReady) return;
-    const elapsed = Math.min(70,time-lastRender);
-    const spinning = rotating && !pointers.size && !hoverZoom;
+    const spinning = rotating && !pointers.size;
     if (animation?.signal?.aborted) stop();
     if (animation) {
+      rotationAnchor = undefined;
       const {start,from,target,duration,done} = animation;
       const t = clamp((time-start)/duration,0,1);
       const eased = t*t*(3-2*t);
@@ -223,9 +225,14 @@ export function createOrbitalGlobe(host) {
         animation = undefined;
         done(true);
       }
-    } else if (spinning && time-lastRender >= 32) {
-      view.lon = (view.lon+elapsed*.0045)%360;
-      if (!reducedMotion.matches) clouds.rotation.y += elapsed*.000003;
+    } else if (!spinning) {
+      rotationAnchor = undefined;
+    } else if (rotationAnchor === undefined) {
+      rotationAnchor = utcNow();
+    } else if (time-lastRender >= 1000) {
+      const sampled = utcNow();
+      view.lon = (view.lon - rotationDegrees(sampled - rotationAnchor)) % 360;
+      rotationAnchor = sampled;
       dirty = true;
     }
     if (!dirty) return;
@@ -264,6 +271,7 @@ export function createOrbitalGlobe(host) {
     stop();
     host.setPointerCapture(event.pointerId);
     pointers.set(event.pointerId,[event.clientX,event.clientY]);
+    rotationAnchor = undefined;
     pinch = 0;
   });
   host.addEventListener('pointermove',event => {
@@ -313,7 +321,11 @@ export function createOrbitalGlobe(host) {
 
   return {
     pointAt,outline,fly,
-    setRotation(active) { rotating = active; },
+    setRotation(active) {
+      if (active === rotating) return;
+      rotating = active;
+      rotationAnchor = active ? utcNow() : undefined;
+    },
     inspect(point) {
       if (hoverZoom === !!point) return;
       hoverZoom = !!point;
