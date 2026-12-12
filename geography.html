@@ -4,7 +4,7 @@
 <title>Geography | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="earth.js"></script><link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="geography.css"><script defer src="vendor/leaflet.js"></script><script type="module" src="geography.js"></script></head>
 <body data-topic="geography">
 <header><div class="shell"><div class="bar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a><div class="atlas-header-actions"><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a class="topic-globe" href="globe.html">3D Globe</a></div></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>
-<main class="shell"><div class="page-head"><a class="back" href="./">← Earth Explorer</a><h1>Geography</h1><p>Read the planet through its history, landscapes and climate.</p><nav class="geo-jump" aria-label="On this page"><a href="#earth-history">Earth history</a><a href="#world-atlas">World atlas</a><a href="#country-geography">Country geography</a></nav></div><section class="geo-stories" id="earth-history" aria-labelledby="earth-history-title">
+<main class="shell"><div class="page-head"><a class="back" href="./">← Earth Explorer</a><h1>Geography</h1><p>Read the planet through its history, landscapes and climate.</p><nav class="geo-jump" aria-label="On this page"><a href="#earth-history">Earth history</a><a href="#world-atlas">World atlas</a><a href="#rivers-and-mountains">Rivers and mountains</a><a href="#country-geography">Country geography</a></nav></div><section class="geo-stories" id="earth-history" aria-labelledby="earth-history-title">
   <h2 id="earth-history-title">Earth history</h2>
   <div class="grid geo-history-grid">
     <article class="tile"><div class="tile-copy">
@@ -54,6 +54,8 @@
     <label><input type="checkbox" id="geo-terrain" checked> Terrain</label>
     <label><input type="checkbox" id="geo-borders" checked> Borders</label>
     <label><input type="checkbox" id="geo-water"> Rivers and lakes</label>
+    <label><input type="checkbox" id="geo-ganga"> Ganga</label>
+    <label><input type="checkbox" id="geo-mountains"> Mountain peaks</label>
     <label><input type="checkbox" id="geo-climate"> Climate examples</label>
     <label><input type="checkbox" id="geo-density"> Population density</label>
     <label><input type="checkbox" id="geo-plates"> Tectonic plates</label>
@@ -90,6 +92,7 @@
     <p class="geo-credit">Purple markers show Holocene volcanoes. Latest known eruption years are from the catalog snapshot. Source: <a href="https://doi.org/10.5479/si.GVP.VOTW5-2026.5.4">Global Volcanism Program, Smithsonian Institution · Volcanoes of the World 5.4.1</a>. Nearby boundaries are estimated from <a href="https://doi.org/10.1029/2001GC000252">PB2002</a>.</p>
   </section>
   <div id="geo-map" aria-label="Interactive world map"></div>
+  <p id="geo-landform-status" class="geo-credit" role="status" hidden></p>
   <p id="geo-plate-credit" class="geo-credit" hidden>Click a boundary to see which plates meet. Red lines are convergent, cyan lines are divergent, and gold lines are transform. White arrows show modeled motion at sample points. Boundaries and classifications adapted from <a href="https://doi.org/10.1029/2001GC000252">Peter Bird (PB2002)</a>, via <a href="https://github.com/fraxen/tectonicplates">Hugo Ahlenius / Nordpil</a> (<a href="https://opendatacommons.org/licenses/by/1-0/">ODC Attribution 1.0</a>). Motion is estimated from <a href="https://doi.org/10.1029/2011GC003751">NNR-MORVEL56</a> via the <a href="https://www.unavco.org/software/geodetic-utilities/plate-motion-calculator/plate-motion-calculator.html">EarthScope Plate Motion Calculator</a>.</p>
   <p id="geo-legend" hidden>People per km² · Pale blue &lt;25 · Blue 25–99 · Violet 100–499 · Deep violet 500+ · Dashed outline: no data</p>
   <div id="geo-profile" class="geo-profile" hidden></div>
@@ -124,6 +127,34 @@
     <p class="geo-credit">Light areas show reconstructed continental outlines. Cyan lines show modeled plate boundaries and coral lines mark subduction zones. Snapshots are spaced 5 million years apart. Coastlines show the positions of reconstructed continental outlines. Ancient shorelines varied with sea level.</p>
     <p class="geo-credit">Adapted from <a href="https://doi.org/10.1029/2018TC005462">Müller et al. (2019)</a> via <a href="https://gws.gplates.org/">GPlates Web Service</a>. The geometry is simplified for the atlas. <a href="https://doi.org/10.5281/zenodo.10525286">Model data and license</a>.</p>
   </section>
+</section>
+<section class="geo-stories" id="rivers-and-mountains" aria-labelledby="landform-title">
+  <h2 id="landform-title">Rivers and mountains</h2>
+  <div class="geo-landform-grid">
+    <article class="tile">
+      <div class="tile-copy">
+        <h3>Ganga</h3>
+        <p>The Ganga flows about 2,500 km from the Himalayas toward the Bay of Bengal. The Bhagirathi rises at the Gangotri Glacier and meets the Alaknanda at Devprayag, where the river takes the name Ganga.</p>
+        <dl class="geo-plate-facts">
+          <dt>Route</dt><dd>Uttarakhand → Uttar Pradesh → Bihar → along Jharkhand → West Bengal → Bangladesh, where the main channel is called the Padma.</dd>
+          <dt>Tributaries</dt><dd>The Yamuna joins at Prayagraj. The Ghaghara, Gandak and Kosi also feed the river from the north.</dd>
+          <dt>Delta</dt><dd>The Ganga–Brahmaputra–Meghna river system forms a delta that includes the Sundarbans mangroves.</dd>
+        </dl>
+        <button type="button" data-landform="ganga">Trace the Ganga on the map</button>
+        <p class="geo-credit"><a href="https://www.britannica.com/place/Ganges-River">River geography</a> · <a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-rivers-lake-centerlines/">Map geometry</a></p>
+      </div>
+    </article>
+    <article class="tile">
+      <img src="assets/geography.webp" alt="Mount Everest from Gokyo Ri in the Himalayas" width="1280" height="853" loading="lazy">
+      <div class="tile-copy">
+        <h3>Mountains of India and the world</h3>
+        <p>Explore Himalayan and Western Ghats peaks alongside summits in the Andes, Alps, Alaska Range and other major ranges. Each marker gives the peak’s elevation, range and location.</p>
+        <p>The Himalayas rose as the Indian and Eurasian plates collided. The Andes formed along a subduction zone, while Tanzania’s Kilimanjaro is a volcanic massif.</p>
+        <button type="button" data-landform="mountains">Explore mountain peaks on the map</button>
+        <p class="geo-credit"><a href="https://pubs.usgs.gov/gip/dynamic/understanding.html">USGS plate boundaries</a> · <a href="https://commons.wikimedia.org/wiki/File:Mt._Everest_from_Gokyo_Ri_November_5%2C_2012.jpg">Photo credit</a></p>
+      </div>
+    </article>
+  </div>
 </section>
 <section class="geo-stories" aria-labelledby="story-title">
   <h2 id="story-title">Landscapes and people</h2>

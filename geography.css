@@ -76,3 +76,10 @@
 .geo-drift-range{display:flex;justify-content:space-between;color:var(--muted);font-size:.8rem;margin-bottom:10px}
 .geo-drift-caption{font-weight:550;margin:10px 0}
 #geo-drift-status:empty{display:none}
+.geo-landform-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:14px}
+.geo-landform-grid .tile img{aspect-ratio:2.8}
+.geo-landform-grid button{margin-top:6px}
+.geo-mountain-mark{display:block;width:18px;height:18px;background:#f9d694;clip-path:polygon(50% 4%,98% 94%,2% 94%)}
+.geo-mountain-icon{filter:drop-shadow(0 1px 2px #111)}
+@media(max-width:650px){.geo-landform-grid{grid-template-columns:1fr}}
+.geo-river-stop{border:2px solid #193041;border-radius:50%;background:#9feeff;box-shadow:0 0 0 1px #a9e4ff}
