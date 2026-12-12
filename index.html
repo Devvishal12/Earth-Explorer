@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Earth Explorer</title><link rel="stylesheet" href="earth.css"><script type="module" src="earth.js"></script></head>
+<body>
+<header><div class="shell"><div class="bar"><a class="brand" href="./"><span>◉</span> EARTH EXPLORER</a></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>
+<main><section class="hero"><div class="shell hero-grid">
+<div><p class="kicker">Earth encyclopedia</p><h1>Know your planet.</h1><p>Explore Earth’s places, people, oceans and stories.</p>
+<label class="search">Search Earth Explorer<input type="search" id="earth-search" placeholder="Try Japan, coral reefs or tectonics"></label><div id="search-results" hidden></div></div>
+<div class="globe"><model-viewer src="assets/earth.glb" poster="assets/earth.webp" alt="3D globe of Earth" camera-controls touch-action="pan-y" interaction-prompt="none"></model-viewer><p>Drag to rotate · <a href="https://science.nasa.gov/resource/earth-with-clouds-3d-model/">NASA Earth model</a></p></div>
+</div></section><section class="shell directory"><h2>Explore by topic</h2><div class="grid" id="earth-cards"></div></section></main>
+<footer><div class="shell">Earth Explorer · Source links are included with each entry.</div></footer>
+</body>
+</html>
