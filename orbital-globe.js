@@ -178,6 +178,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   let lastRotationFrame = 0;
   let sunlightSecond;
   let spinPreview;
+  let manualPreview;
   let showingBorder;
   const pointers = new Map();
   const temp = new THREE.Vector3();
@@ -206,14 +207,22 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
 
   function updateSunlight(utcMs) {
     const second = Math.floor(utcMs / 1000);
-    if (!spinPreview && second === sunlightSecond) return;
+    if (!spinPreview && !manualPreview && second === sunlightSecond) return;
     sunlightSecond = second;
     // Auto-spin compresses a solar day into one visual revolution.
     const simulatedElapsed = spinPreview?.elapsed || 0;
     const {lon,lat} = sunPositionAt(utcMs + simulatedElapsed * 1199);
     const t = Math.min(1,simulatedElapsed / 850);
     const offset = spinPreview ? spinPreview.offset * t * t * (3 - 2 * t) : 0;
-    sun.position.copy(surfacePoint(lon + offset,lat));
+    if (manualPreview) {
+      const turn = view.lon - manualPreview.origin;
+      const progress = Math.min(1,Math.abs(turn) / 26);
+      const eased = progress * progress * (3 - 2 * progress);
+      const position = manualPreview.startLon + turn + manualPreview.twilightShift * eased;
+      sun.position.copy(surfacePoint(position,manualPreview.latitude));
+    } else {
+      sun.position.copy(surfacePoint(lon + offset,lat));
+    }
     dirty = true;
   }
 
@@ -248,7 +257,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     requestAnimationFrame(frame);
     if (host.hidden || document.hidden || !baseReady) return;
     const utcMs = utcNow();
-    const spinning = rotationMode && !pointers.size;
+    const spinning = (rotationMode === 'real' || rotationMode === 'auto') && !pointers.size;
     if (animation?.signal?.aborted) stop();
     if (animation) {
       rotationAnchor = undefined;
@@ -282,7 +291,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       lastRotationFrame = time;
       dirty = true;
     }
-    if (!spinPreview || dirty) updateSunlight(utcMs);
+    if ((!spinPreview && !manualPreview) || dirty) updateSunlight(utcMs);
     if (!dirty) return;
     aim();
     renderer.render(scene,camera);
@@ -343,7 +352,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     const dx = event.clientX - old[0];
     const dy = event.clientY - old[1];
     if (!dx && !dy) return;
-    if (rotationMode === 'real') {
+    if (rotationMode !== 'manual') {
       manualTravel += Math.hypot(dx,dy);
       if (manualTravel <= 6) return;
       onManualView();
@@ -371,7 +380,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     const move = moves[event.key];
     if (move) {
       event.preventDefault();
-      if (rotationMode === 'real') onManualView();
+      if (rotationMode !== 'manual') onManualView();
       fly([view.lon+move[0],view.lat+move[1]],view.radius,180);
     } else if (event.key === '+' || event.key === '-' || event.key === '=') {
       event.preventDefault();
@@ -400,6 +409,13 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       rotationMode = mode;
       rotationAnchor = undefined;
       sunlightSecond = undefined;
+      if (mode === 'manual') {
+        const startLon = Math.atan2(sun.position.x,sun.position.z) / radians;
+        const twilightShift = ((view.lon + 78 - startLon) % 360 + 540) % 360 - 180;
+        manualPreview = {origin:view.lon,startLon,latitude:Math.asin(clamp(sun.position.y,-1,1))/radians,twilightShift};
+      } else {
+        manualPreview = undefined;
+      }
       if (mode === 'auto') {
         const start = sunPositionAt(utcNow());
         const offset = ((view.lon + 78 - start.lon) % 360 + 540) % 360 - 180;
@@ -416,7 +432,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     inspect(point) {
       if (hoverZoom === !!point) return;
       hoverZoom = !!point;
-      if (point && rotationMode !== 'real' && !animation && view.radius > 2.85) {
+      if (point && rotationMode !== 'real' && rotationMode !== 'manual' && !animation && view.radius > 2.85) {
         const lonShift = ((point[0]-view.lon+540)%360)-180;
         const target = [view.lon + lonShift*.22, THREE.MathUtils.lerp(view.lat,point[1],.22)];
         fly(target,view.radius*.92,300);
