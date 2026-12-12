@@ -99,6 +99,14 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     if (detailStarted) return;
     detailStarted = true;
     loader.load('./assets/globe-day.webp',texture => setDayTexture(texture,8));
+    loader.load('./assets/globe-night.webp',texture => {
+      texture.anisotropy = Math.min(4,renderer.capabilities.getMaxAnisotropy());
+      material.emissiveMap = texture;
+      material.emissive.set('#ffdea4');
+      material.emissiveIntensity = 1.1;
+      material.needsUpdate = true;
+      dirty = true;
+    });
     loader.load('./assets/globe-elevation.webp',texture => {
       texture.anisotropy = Math.min(4,renderer.capabilities.getMaxAnisotropy());
       material.bumpMap = texture;
@@ -126,6 +134,17 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   scene.add(new THREE.AmbientLight('#829cc9', .055));
   const sun = new THREE.DirectionalLight('#fff4df', 2.05);
   scene.add(sun);
+  material.onBeforeCompile = shader => {
+    shader.uniforms.citySunDirection = {value:sun.position};
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 citySurface;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\ncitySurface = mat3(modelMatrix) * position;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec3 citySunDirection;\nvarying vec3 citySurface;')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        float solarAltitude = dot(normalize(citySurface), normalize(citySunDirection));
+        totalEmissiveRadiance *= 1.0 - smoothstep(-0.12, 0.0, solarAltitude);`);
+  };
   const atmosphere = new THREE.Mesh(new THREE.SphereGeometry(1.018,96,64),new THREE.ShaderMaterial({
     side:THREE.BackSide,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
     uniforms:{sunDirection:{value:sun.position}},
