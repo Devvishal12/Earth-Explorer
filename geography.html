@@ -4,7 +4,43 @@
 <title>Geography | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="earth.js"></script><link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="geography.css"><script defer src="vendor/leaflet.js"></script><script type="module" src="geography.js"></script></head>
 <body data-topic="geography">
 <header><div class="shell"><div class="bar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a><div class="atlas-header-actions"><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a class="topic-globe" href="globe.html">3D Globe</a></div></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>
-<main class="shell"><div class="page-head"><a class="back" href="./">← Earth Explorer</a><h1>Geography</h1><p>Read the planet through its places, landscapes and climate.</p></div><section class="geo-atlas" aria-labelledby="map-title">
+<main class="shell"><div class="page-head"><a class="back" href="./">← Earth Explorer</a><h1>Geography</h1><p>Read the planet through its history, landscapes and climate.</p><nav class="geo-jump" aria-label="On this page"><a href="#earth-history">Earth history</a><a href="#world-atlas">World atlas</a><a href="#country-geography">Country geography</a></nav></div><section class="geo-stories" id="earth-history" aria-labelledby="earth-history-title">
+  <h2 id="earth-history-title">Earth history</h2>
+  <div class="grid geo-history-grid">
+    <article class="tile"><div class="tile-copy">
+      <h3>How Earth formed</h3>
+      <ol class="geo-history-list">
+        <li><strong>About 4.6 billion years ago</strong><p>A cloud of gas and dust collapsed. The Sun formed at the center, and rocky material in the surrounding disk began to clump together.</p></li>
+        <li><strong>About 4.5 billion years ago</strong><p>Collisions grew the early Earth. Heat allowed dense metal to sink and form the core. One leading model holds that a giant impact produced the debris that formed the Moon.</p></li>
+        <li><strong>Early crust and oceans</strong><p>As the surface cooled, a solid crust and liquid water became possible. Zircon crystals about 4.4 billion years old preserve clues to early crust and water.</p></li>
+        <li><strong>About 2.4 billion years ago</strong><p>Oxygen produced by photosynthetic microbes began accumulating substantially in the atmosphere during the Great Oxidation Event.</p></li>
+      </ol>
+      <a href="https://science.nasa.gov/earth/facts/">NASA Earth facts</a> · <a href="https://science.nasa.gov/moon/formation/">NASA Moon formation</a>
+    </div></article>
+    <article class="tile"><div class="tile-copy">
+      <h3>Plate tectonics</h3>
+      <p>Earth’s rigid outer shell is divided into moving plates. Major plates include the Pacific, North American, South American, Eurasian, African and Antarctic plates. The Indian and Australian plates are sometimes grouped as the Indo-Australian Plate.</p>
+      <ul class="geo-history-list">
+        <li><strong>Divergent</strong><p>Plates separate and new crust forms, as at the Mid-Atlantic Ridge.</p></li>
+        <li><strong>Convergent</strong><p>Plates collide. One can sink beneath another, as along the Andes, or two continents can build mountains, as in the Himalayas.</p></li>
+        <li><strong>Transform</strong><p>Plates slide past each other. Stress can build and release in earthquakes along faults such as the San Andreas.</p></li>
+      </ul>
+      <a href="https://pubs.usgs.gov/gip/dynamic/dynamic.html">USGS plate tectonics</a>
+    </div></article>
+    <article class="tile"><div class="tile-copy">
+      <h3>Five mass extinctions</h3>
+      <ol class="geo-history-list">
+        <li><strong>End-Ordovician · ~444 million years ago</strong><p>Glaciation, sea-level changes and ocean oxygen loss disrupted marine ecosystems.</p></li>
+        <li><strong>Late Devonian · ~372–359 million years ago</strong><p>Several extinction pulses damaged reefs and other marine life. Widespread low-oxygen waters were involved.</p></li>
+        <li><strong>End-Permian · ~252 million years ago</strong><p>Siberian Traps volcanism drove warming and changes in ocean chemistry during the largest known mass extinction.</p></li>
+        <li><strong>End-Triassic · ~201 million years ago</strong><p>Large volcanic eruptions during the breakup of Pangaea released gases and disrupted climate and oceans.</p></li>
+        <li><strong>End-Cretaceous · 66 million years ago</strong><p>The Chicxulub asteroid impact caused global disruption. Non-avian dinosaurs and many other groups disappeared.</p></li>
+      </ol>
+      <a href="https://www.nhm.ac.uk/discover/what-is-mass-extinction-and-are-we-facing-a-sixth-one.html">Natural History Museum overview</a> · <a href="https://stratigraphy.org/chart">Geologic time chart</a>
+    </div></article>
+  </div>
+</section>
+<section class="geo-atlas" id="world-atlas" aria-labelledby="map-title">
   <div class="geo-heading"><h2 id="map-title">World atlas</h2><button type="button" id="geo-reset">World view</button></div>
   <div class="geo-controls">
     <label>Continent or region<select id="geo-region"><option value="">World</option></select></label>
@@ -36,6 +72,16 @@
   <h2 id="compare-title">Compare countries</h2>
   <div class="geo-controls"><label>First country<select id="geo-first"></select></label><label>Second country<select id="geo-second"></select></label></div>
   <div id="geo-comparison" aria-live="polite"></div>
+</section>
+<section class="geo-atlas geo-country-directory" id="country-geography" aria-labelledby="geo-directory-title">
+  <div class="geo-heading"><h2 id="geo-directory-title">Geography by country</h2></div>
+  <div class="geo-controls"><label>Search countries and territories<input id="geo-directory-search" type="search" placeholder="e.g. India or Nepal"></label></div>
+  <p id="geo-directory-status" role="status">Loading country directory…</p>
+  <div class="geo-directory-layout">
+    <div id="geo-directory-list" class="geo-directory-list" aria-label="Countries and territories"></div>
+    <article id="geo-directory-detail" class="geo-profile" aria-label="Selected country geography"></article>
+  </div>
+  <p class="geo-credit">Physical geography fields are adapted from <a href="https://github.com/factbook/factbook.json">archived World Factbook data</a>. Entries absent from that archive have concise geographic notes and a separate reference link.</p>
 </section>
 <section id="entries" aria-label="Geography articles"></section></main>
 <footer><div class="shell">Earth Explorer · Source links are included with each entry.</div></footer>
