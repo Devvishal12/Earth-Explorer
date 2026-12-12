@@ -53,6 +53,7 @@
     <label><input type="checkbox" id="geo-climate"> Climate examples</label>
     <label><input type="checkbox" id="geo-density"> Population density</label>
     <label><input type="checkbox" id="geo-plates"> Tectonic plates</label>
+    <label><input type="checkbox" id="geo-earthquakes"> Earthquake Explorer</label>
   </fieldset>
   <p id="geo-status" role="status">Loading country boundaries…</p>
   <p id="geo-relief-status" class="geo-credit" hidden>Some terrain tiles are unavailable. Country outlines and data layers are still accessible.</p>
@@ -61,6 +62,18 @@
     <select id="geo-plate-select" disabled><option value="">Choose a plate</option></select>
     <p id="geo-plate-status" role="status"></p>
   </div>
+  <section id="geo-quake-controls" class="geo-quake-controls" aria-labelledby="geo-quake-title" hidden>
+    <div class="geo-heading"><h3 id="geo-quake-title">Earthquake Explorer</h3><button id="geo-quake-refresh" type="button">Refresh USGS feed</button></div>
+    <div class="geo-controls">
+      <label>Start date (UTC)<input id="geo-quake-start" type="date" disabled></label>
+      <label>End date (UTC)<input id="geo-quake-end" type="date" disabled></label>
+    </div>
+    <label class="geo-quake-slider">Show events through <output id="geo-quake-cutoff" for="geo-quake-time"></output>
+      <input id="geo-quake-time" type="range" min="0" max="1" value="1" disabled>
+    </label>
+    <p id="geo-quake-status" role="status"></p>
+    <p class="geo-credit">Larger circles indicate stronger events. Coverage is magnitude 2.5+ over the past 30 days. <a href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php">USGS Earthquake Hazards Program</a></p>
+  </section>
   <div id="geo-map" aria-label="Interactive world map"></div>
   <p id="geo-plate-credit" class="geo-credit" hidden>Click a boundary to see which plates meet. Red lines are convergent, cyan lines are divergent, and gold lines are transform. White arrows show modeled motion at sample points. Boundaries and classifications adapted from <a href="https://doi.org/10.1029/2001GC000252">Peter Bird (PB2002)</a>, via <a href="https://github.com/fraxen/tectonicplates">Hugo Ahlenius / Nordpil</a> (<a href="https://opendatacommons.org/licenses/by/1-0/">ODC Attribution 1.0</a>). Motion is estimated from <a href="https://doi.org/10.1029/2011GC003751">NNR-MORVEL56</a> via the <a href="https://www.unavco.org/software/geodetic-utilities/plate-motion-calculator/plate-motion-calculator.html">EarthScope Plate Motion Calculator</a>.</p>
   <p id="geo-legend" hidden>People per km² · Pale blue &lt;25 · Blue 25–99 · Violet 100–499 · Deep violet 500+ · Dashed outline: no data</p>
