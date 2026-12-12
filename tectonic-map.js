@@ -1,5 +1,15 @@
 import {getPlaceData} from './place-data.js';
 
+const boundaryClasses = {
+  CCB: ['Convergent', 'Continental convergence', '#ff7b8b'],
+  OCB: ['Convergent', 'Oceanic convergence', '#ff7b8b'],
+  SUB: ['Convergent', 'Subduction zone', '#ff7b8b'],
+  CRB: ['Divergent', 'Continental rift', '#66e4ff'],
+  OSR: ['Divergent', 'Oceanic spreading ridge', '#66e4ff'],
+  CTF: ['Transform', 'Continental transform fault', '#ffda80'],
+  OTF: ['Transform', 'Oceanic transform fault', '#ffda80'],
+};
+
 const compass = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
 
 function motionAt({lat, lng}, [x, y, z]) {
@@ -13,7 +23,7 @@ function motionAt({lat, lng}, [x, y, z]) {
   const bearing = (Math.atan2(east, north) * 180 / Math.PI + 360) % 360;
   const direction = speed < .05 ? 'Indeterminate near the rotation pole' :
     compass[Math.round(bearing / 22.5) % compass.length] + ' (' + (Math.round(bearing) % 360) + '°)';
-  return {speed, direction};
+  return {speed, direction, bearing};
 }
 
 export function addTectonicLayer(L, map) {
@@ -24,6 +34,11 @@ export function addTectonicLayer(L, map) {
   const credit = document.getElementById('geo-plate-credit');
   const pane = map.createPane('tectonics');
   pane.style.zIndex = '430';
+  const boundaryPane = map.createPane('tectonic-boundaries');
+  boundaryPane.style.zIndex = '440';
+  const arrowPane = map.createPane('tectonic-arrows');
+  arrowPane.style.zIndex = '435';
+  arrowPane.style.pointerEvents = 'none';
   const layers = L.layerGroup();
   const popup = L.popup({maxWidth:290, className:'geo-plate-popup'});
   const plates = new Map();
@@ -81,10 +96,44 @@ export function addTectonicLayer(L, map) {
       plate.shapes.push(shape);
     }
 
+    for (const plate of plates.values()) {
+      const [lng, lat] = plate.motion.point;
+      const point = L.latLng(lat, lng);
+      const {speed, bearing} = motionAt(point, plate.motion.rotation);
+      if (speed < .05) continue;
+      const arrow = document.createElement('span');
+      arrow.className = 'geo-motion-arrow';
+      arrow.style.transform = 'rotate(' + bearing + 'deg)';
+      const icon = L.divIcon({
+        html:arrow, className:'geo-motion-icon', iconSize:[22, 22], iconAnchor:[11, 11],
+      });
+      L.marker(point, {icon, pane:'tectonic-arrows', interactive:false, keyboard:false}).addTo(layers);
+    }
+
     L.geoJSON(data.boundaries, {
-      pane:'tectonics',
-      interactive:false,
-      style:{color:'#ffd581', weight:1.5, opacity:.95},
+      pane:'tectonic-boundaries',
+      style: feature => ({
+        color:boundaryClasses[feature.properties.class][2], weight:2, opacity:.95,
+      }),
+    }).addTo(layers);
+
+    // A wider transparent stroke makes the same boundary easier to tap.
+    L.geoJSON(data.boundaries, {
+      pane:'tectonic-boundaries',
+      style:{weight:12, opacity:0},
+      onEachFeature(feature, path) {
+        path.on('click', ({latlng}) => {
+          const [a,b] = feature.properties.plates;
+          const [type, classification] = boundaryClasses[feature.properties.class];
+          const content = document.createElement('div');
+          const heading = document.createElement('strong');
+          heading.textContent = plates.get(a).name + ' Plate and ' + plates.get(b).name + ' Plate';
+          const description = document.createElement('p');
+          description.textContent = type + ' · ' + classification;
+          content.append(heading, description);
+          popup.setLatLng(latlng).setContent(content).openOn(map);
+        });
+      },
     }).addTo(layers);
     const ordered = [...plates].sort((a, b) => a[1].name.localeCompare(b[1].name));
     picker.append(...ordered.map(([code, plate]) => new Option(plate.name + ' Plate', code)));
@@ -122,7 +171,7 @@ export function addTectonicLayer(L, map) {
       await request;
       if (!toggle.checked) return;
       layers.addTo(map);
-      status.textContent = 'Select a plate on the map or from the list to see its motion.';
+      status.textContent = 'Select a plate to see its motion, or click a colored boundary to see its type.';
     } catch {
       request = undefined;
       status.textContent = 'Tectonic boundaries could not load. Toggle the layer to retry.';

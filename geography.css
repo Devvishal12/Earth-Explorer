@@ -50,3 +50,5 @@
 .geo-plate-popup :is(.leaflet-popup-content-wrapper,.leaflet-popup-tip){background:var(--surface);color:var(--ink)}
 .geo-plate-popup .leaflet-popup-content p{margin:4px 0;color:var(--muted)}
 .geo-plate-popup .leaflet-popup-close-button{color:var(--muted)}
+.geo-motion-icon{pointer-events:none}
+.geo-motion-arrow{display:block;width:22px;height:22px;background:#fff;clip-path:polygon(50% 0,87% 45%,61% 38%,61% 100%,39% 100%,39% 38%,13% 45%)}
