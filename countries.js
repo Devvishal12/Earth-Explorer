@@ -48,8 +48,8 @@ const rotationStatus = document.querySelector('#globe-rotation-status');
 const controlsToggle = document.querySelector('#globe-controls-toggle');
 const controlsContent = document.querySelector('#globe-controls-content');
 controlsToggle.addEventListener('click', () => {
-  const collapsed = controlsContent.hidden === false;
-  controlsContent.hidden = collapsed;
+  const collapsed = !controlsContent.inert;
+  controlsContent.inert = collapsed;
   controlsToggle.closest('.map-controls').classList.toggle('controls-collapsed', collapsed);
   controlsToggle.setAttribute('aria-expanded', String(!collapsed));
   const label = collapsed ? 'Expand globe controls' : 'Collapse globe controls';
@@ -86,7 +86,7 @@ function updateRotation() {
   }
   rotationStatus.textContent = !globe ? '3D globe unavailable' : active ? 'Paused while viewing country' :
     running === 'real' ? 'Aligned to mean solar time · 24 h per turn' :
-    running === 'auto' ? 'One turn every 72 seconds' : 'Rotation paused';
+    running === 'auto' ? 'Day–night preview · 72 s per turn' : 'Rotation paused';
   globe?.setRotation(running);
 }
 
@@ -286,7 +286,7 @@ reset.addEventListener('click', () => {
   globe?.overview();
   profile.hidden = true;
   host.closest('.globe-stage').classList.remove('profile-open');
-  (controlsContent.hidden ? controlsToggle : picker).focus();
+  (controlsContent.inert ? controlsToggle : picker).focus();
 });
 
 document.addEventListener('keydown', event => {

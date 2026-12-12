@@ -319,11 +319,11 @@ body[data-topic] .bar{justify-content:space-between}
 #globe-clock-sync{padding:0 5px;line-height:1.35;color:#d2e9ed;background:transparent;border:1px solid #52717b;border-radius:5px}
 #globe-clock-status{font-size:.65rem;margin:4px 0 0;color:#bed0e6}
 #spin:disabled{opacity:.6;cursor:default}
-#globe-controls{padding-top:34px}
-#globe-controls.controls-collapsed{width:auto;padding:0;background:transparent;border:0}
+#globe-controls{padding-top:40px;transition:background .22s ease,border-color .22s ease}
+#globe-controls.controls-collapsed{background:transparent;border-color:transparent;backdrop-filter:none;pointer-events:none}
 #globe-controls-toggle,#auto-spin{border:1px solid #36515b;border-radius:7px;background:#132933;color:#d2dfde}
-#globe-controls-toggle{position:absolute;top:5px;left:8px;display:grid;place-items:center;width:32px;height:25px;padding:0;font-size:1.25rem;line-height:1}
-.controls-collapsed #globe-controls-toggle{position:static;width:40px;height:40px;background:#10212ded}
+#globe-controls-toggle{position:absolute;top:5px;left:8px;display:grid;place-items:center;width:34px;height:30px;padding:0;font-size:1.25rem;line-height:1;pointer-events:auto}
+.controls-collapsed #globe-controls-toggle{background:#10212ded}
 .globe-rotation-buttons{display:flex;gap:6px;margin-top:8px}
 .globe-rotation-buttons button{flex:1;min-height:31px;font-size:.75rem}
 #auto-spin[aria-pressed=true]{color:var(--mint);border-color:#66927f}
@@ -339,4 +339,7 @@ body[data-topic] .bar{justify-content:space-between}
 .globe-cloud-timeline input{display:block;width:100%;margin:4px 0;accent-color:#a8d7c4}
 .globe-cloud-timeline output{display:block;color:#bce6d6}
 .globe-cloud-timeline p{margin:4px 0;color:#bed0e6}
-#globe-controls-content{max-height:calc(100dvh - 114px);overflow-y:auto}
+#globe-controls-content{display:grid;grid-template-rows:1fr;opacity:1;visibility:visible;transform:translateX(0);transition:grid-template-rows .22s ease,opacity .18s ease,transform .22s ease,visibility 0s}
+.globe-controls-body{min-height:0;max-height:calc(100dvh - 114px);overflow:auto}
+.controls-collapsed #globe-controls-content{grid-template-rows:0fr;opacity:0;visibility:hidden;transform:translateX(-7px);transition-delay:0s,0s,0s,.22s}
+@media(prefers-reduced-motion:reduce){#globe-controls,#globe-controls-content,.controls-collapsed #globe-controls-content{transition:none}}

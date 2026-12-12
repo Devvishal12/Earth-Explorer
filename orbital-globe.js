@@ -138,7 +138,11 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       .replace('#include <common>', '#include <common>\nuniform vec3 citySunDirection;\nvarying vec3 citySurface;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         float solarAltitude = dot(normalize(citySurface), normalize(citySunDirection));
-        totalEmissiveRadiance *= 1.0 - smoothstep(-0.12, 0.0, solarAltitude);`);
+        totalEmissiveRadiance *= 1.0 - smoothstep(-0.16, 0.0, solarAltitude);
+        // Scattered light softens the transition before direct sunlight reaches the surface.
+        float twilight = smoothstep(-0.20, 0.17, solarAltitude) *
+          (1.0 - smoothstep(0.12, 0.52, solarAltitude));
+        totalEmissiveRadiance += diffuseColor.rgb * vec3(0.12, 0.077, 0.059) * twilight;`);
   };
   const atmosphere = new THREE.Mesh(new THREE.SphereGeometry(1.018,96,64),new THREE.ShaderMaterial({
     side:THREE.BackSide,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
@@ -173,6 +177,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   let hoverZoom = false;
   let lastRotationFrame = 0;
   let sunlightSecond;
+  let spinPreview;
   let showingBorder;
   const pointers = new Map();
   const temp = new THREE.Vector3();
@@ -201,10 +206,14 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
 
   function updateSunlight(utcMs) {
     const second = Math.floor(utcMs / 1000);
-    if (second === sunlightSecond) return;
+    if (!spinPreview && second === sunlightSecond) return;
     sunlightSecond = second;
-    const {lon,lat} = sunPositionAt(utcMs);
-    sun.position.copy(surfacePoint(lon,lat));
+    // Auto-spin compresses a solar day into one visual revolution.
+    const simulatedElapsed = spinPreview?.elapsed || 0;
+    const {lon,lat} = sunPositionAt(utcMs + simulatedElapsed * 1199);
+    const t = Math.min(1,simulatedElapsed / 850);
+    const offset = spinPreview ? spinPreview.offset * t * t * (3 - 2 * t) : 0;
+    sun.position.copy(surfacePoint(lon + offset,lat));
     dirty = true;
   }
 
@@ -239,7 +248,6 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     requestAnimationFrame(frame);
     if (host.hidden || document.hidden || !baseReady) return;
     const utcMs = utcNow();
-    updateSunlight(utcMs);
     const spinning = rotationMode && !pointers.size;
     if (animation?.signal?.aborted) stop();
     if (animation) {
@@ -267,11 +275,14 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       rotationAnchor = time;
       lastRotationFrame = time;
     } else if (time - lastRotationFrame >= 32) {
-      view.lon = (view.lon - (time - rotationAnchor) * .005) % 360;
+      const elapsed = time - rotationAnchor;
+      view.lon = (view.lon - elapsed * .005) % 360;
+      spinPreview.elapsed += elapsed;
       rotationAnchor = time;
       lastRotationFrame = time;
       dirty = true;
     }
+    if (!spinPreview || dirty) updateSunlight(utcMs);
     if (!dirty) return;
     aim();
     renderer.render(scene,camera);
@@ -388,6 +399,14 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       if (mode === rotationMode) return;
       rotationMode = mode;
       rotationAnchor = undefined;
+      sunlightSecond = undefined;
+      if (mode === 'auto') {
+        const start = sunPositionAt(utcNow());
+        const offset = ((view.lon + 78 - start.lon) % 360 + 540) % 360 - 180;
+        spinPreview = {elapsed:0,offset};
+      } else {
+        spinPreview = undefined;
+      }
       if (mode === 'real') {
         stop();
         Object.assign(view,solarViewAt(utcNow()));
