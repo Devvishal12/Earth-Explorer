@@ -1,0 +1,163 @@
+export const eras = {
+  early:'Early societies',
+  ancient:'Ancient world',
+  medieval:'Medieval world',
+  modern:'Early modern world',
+  recent:'Modern world',
+};
+
+// Dates use signed years for sorting and separate display labels for approximate periods.
+export const events = [
+  {
+    year:-9000, date:'c. 9000 BCE', era:'early', region:'West Asia', at:[31.87,35.44],
+    title:'Early settlement at Jericho', place:'Tell es-Sultan, West Bank',
+    summary:'At this oasis north of the Dead Sea, people established a settled community early in the Neolithic. The archaeological mound preserves evidence of early village life and monumental construction.',
+    source:['UNESCO · Ancient Jericho','https://whc.unesco.org/en/list/1687/'],
+  },
+  {
+    year:-7000, date:'c. 7000 BCE', era:'early', region:'South Asia', at:[29.39,67.62],
+    title:'Early farming at Mehrgarh', place:'Balochistan, Pakistan',
+    summary:'The site preserves evidence of early farming and herding in South Asia, long before the mature cities of the Indus civilization.',
+    source:['UNESCO · Mehrgarh tentative listing','https://whc.unesco.org/en/tentativelists/1876/'],
+  },
+  {
+    year:-2600, date:'c. 2600 BCE', era:'ancient', region:'South Asia', at:[23.89,70.21], india:true,
+    title:'Indus city of Dholavira', place:'Gujarat, India',
+    summary:'Dholavira was a major Harappan city. Its walls, reservoirs and water-management system show how an urban society adapted to a dry island environment.',
+    source:['UNESCO · Dholavira','https://whc.unesco.org/en/list/1645/'],
+  },
+  {
+    year:-2580, date:'c. 2580 BCE', era:'ancient', region:'Africa', at:[29.98,31.13],
+    title:'The Great Pyramid of Giza', place:'Giza, Egypt',
+    summary:'Built for Khufu during Egypt’s Old Kingdom, the Great Pyramid formed part of a broader royal funerary complex at Giza.',
+    source:['UNESCO · Memphis and its Necropolis','https://whc.unesco.org/en/list/86/'],
+    photo:['assets/history.webp','Giza pyramid complex','https://commons.wikimedia.org/wiki/File:Pyramids_of_the_Giza_Necropolis.jpg'],
+  },
+  {
+    year:-250, date:'c. 250 BCE', era:'ancient', region:'South Asia', at:[23.48,77.74], india:true,
+    title:'Ashoka and the monuments at Sanchi', place:'Madhya Pradesh, India',
+    summary:'The earliest monument at Sanchi dates to the Mauryan period and is associated with Ashoka. The Buddhist complex grew over later centuries, when builders added and enlarged stupas, gateways and monasteries.',
+    source:['UNESCO · Buddhist Monuments at Sanchi','https://whc.unesco.org/en/list/524/'],
+  },
+  {
+    year:-221, date:'221 BCE', era:'ancient', region:'East Asia', at:[34.38,109.26],
+    title:'Qin unification', place:'Near Xi’an, China',
+    summary:'Qin Shi Huang unified the rival kingdoms and became the first emperor of a unified China. His mausoleum contains the Terracotta Army.',
+    source:['UNESCO · Mausoleum of the First Qin Emperor','https://whc.unesco.org/en/list/441/'],
+  },
+  {
+    year:80, date:'80 CE', era:'ancient', region:'Europe', at:[41.89,12.49],
+    title:'The Colosseum opens', place:'Rome, Italy',
+    summary:'The Flavian Amphitheatre opened under Emperor Titus. Public spectacles took place there in a building designed to hold tens of thousands of spectators.',
+    source:['Britannica · Colosseum','https://www.britannica.com/topic/Colosseum'],
+  },
+  {
+    year:450, date:'c. 450 CE', era:'ancient', region:'South Asia', at:[25.14,85.44], india:true,
+    title:'Learning at Nalanda', place:'Bihar, India',
+    summary:'Nalanda developed into a major Buddhist monastic and educational center. Archaeology preserves monasteries, shrines and evidence of intellectual exchange across Asia.',
+    source:['UNESCO · Nalanda Mahavihara','https://whc.unesco.org/en/list/1502/'],
+  },
+  {
+    year:1010, date:'c. 1010 CE', era:'medieval', region:'South Asia', at:[10.78,79.13], india:true,
+    title:'Brihadisvara Temple and Chola rule', place:'Thanjavur, India',
+    summary:'Rajaraja I commissioned the Brihadisvara Temple at Thanjavur. Its scale, inscriptions and sculpture record the power and artistic practices of the Chola period.',
+    source:['UNESCO · Great Living Chola Temples','https://whc.unesco.org/en/list/250/'],
+  },
+  {
+    year:1150, date:'c. 1150 CE', era:'medieval', region:'Southeast Asia', at:[13.41,103.87],
+    title:'Angkor Wat', place:'Siem Reap, Cambodia',
+    summary:'The temple was built under Suryavarman II. It survives within the large urban and hydraulic landscape of Angkor, once a center of Khmer power.',
+    source:['UNESCO · Angkor','https://whc.unesco.org/en/list/668/'],
+  },
+  {
+    year:1206, date:'1206 CE', era:'medieval', region:'South Asia', at:[28.52,77.19], india:true,
+    title:'The Delhi Sultanate begins', place:'Delhi, India',
+    summary:'Qutb al-Din Aibak took power in Delhi in 1206. The Qutb complex includes monuments built under Aibak and later rulers of the sultanate.',
+    source:['UNESCO · Qutb Minar and its Monuments','https://whc.unesco.org/en/list/233/'],
+  },
+  {
+    year:1336, date:'1336 CE', era:'medieval', region:'South Asia', at:[15.34,76.46], india:true,
+    title:'Vijayanagara and Hampi', place:'Karnataka, India',
+    summary:'Vijayanagara grew into a major South Indian empire. Hampi’s temples, markets and waterworks reflect the size and complexity of its capital.',
+    source:['UNESCO · Group of Monuments at Hampi','https://whc.unesco.org/en/list/241/'],
+  },
+  {
+    year:1450, date:'c. 1450 CE', era:'medieval', region:'Americas', at:[-13.16,-72.54],
+    title:'Inca settlement at Machu Picchu', place:'Cusco region, Peru',
+    summary:'The Inca built this mountain settlement in the fifteenth century. Its stone architecture, terraces and channels were adapted to the steep Andes.',
+    source:['UNESCO · Historic Sanctuary of Machu Picchu','https://whc.unesco.org/en/list/274/'],
+  },
+  {
+    year:1450, date:'c. 1450 CE', era:'medieval', region:'Africa', at:[-20.27,30.93],
+    title:'Trade at Great Zimbabwe', place:'Masvingo Province, Zimbabwe',
+    summary:'Great Zimbabwe’s stone enclosures stood at the center of a major medieval trading society. Imported goods connect the site to long-distance networks reaching the Indian Ocean.',
+    source:['UNESCO · Great Zimbabwe National Monument','https://whc.unesco.org/en/list/364/'],
+  },
+  {
+    year:1526, date:'1526 CE', era:'modern', region:'South Asia', at:[29.39,76.97], india:true,
+    title:'First Battle of Panipat', place:'Haryana, India',
+    summary:'Babur defeated Ibrahim Lodi at Panipat. The victory made way for the establishment of Mughal rule in northern India.',
+    source:['Britannica · First Battle of Panipat','https://www.britannica.com/event/First-Battle-of-Panipat'],
+  },
+  {
+    year:1648, date:'c. 1648 CE', era:'modern', region:'South Asia', at:[27.17,78.04], india:true,
+    title:'The Taj Mahal', place:'Agra, India',
+    summary:'Shah Jahan commissioned this mausoleum for Mumtaz Mahal. Its garden, marble dome and inlaid stonework are major examples of Mughal architecture.',
+    source:['UNESCO · Taj Mahal','https://whc.unesco.org/en/list/252/'],
+    photo:['assets/culture.webp','The Taj Mahal in Agra','https://commons.wikimedia.org/wiki/File:Taj_Mahal_(Edited).jpeg'],
+  },
+  {
+    year:1674, date:'1674 CE', era:'modern', region:'South Asia', at:[18.23,73.44], india:true,
+    title:'Shivaji’s coronation', place:'Raigad Fort, Maharashtra, India',
+    summary:'Shivaji was crowned at Raigad. His rule consolidated a Maratha kingdom whose successors expanded Maratha power across much of the subcontinent.',
+    source:['Britannica · Shivaji','https://www.britannica.com/biography/Shivaji'],
+  },
+  {
+    year:1776, date:'1776 CE', era:'modern', region:'Americas', at:[39.95,-75.15],
+    title:'United States Declaration of Independence', place:'Philadelphia, United States',
+    summary:'The Continental Congress adopted the declaration in Philadelphia, announcing separation from Britain during the American Revolutionary War.',
+    source:['US National Archives · Declaration of Independence','https://www.archives.gov/founding-docs/declaration'],
+  },
+  {
+    year:1840, date:'1840 CE', era:'recent', region:'Oceania', at:[-35.26,174.08],
+    title:'Treaty of Waitangi', place:'Waitangi, Aotearoa New Zealand',
+    summary:'Representatives of the British Crown and Māori rangatira began signing the treaty at Waitangi. Differences between the Māori and English texts have shaped debates about sovereignty and rights.',
+    source:['New Zealand History · Treaty of Waitangi','https://nzhistory.govt.nz/politics/treaty/the-treaty-in-brief'],
+  },
+  {
+    year:1857, date:'1857 CE', era:'recent', region:'South Asia', at:[28.98,77.70], india:true,
+    title:'Uprising of 1857', place:'Meerut, India',
+    summary:'An uprising by soldiers in Meerut spread to Delhi and other regions. The British government took direct control from the East India Company the following year.',
+    source:['Britannica · Indian Mutiny','https://www.britannica.com/event/Indian-Mutiny'],
+  },
+  {
+    year:1919, date:'1919 CE', era:'recent', region:'Europe', at:[48.80,2.12],
+    title:'Treaty of Versailles', place:'Versailles, France',
+    summary:'This peace treaty set terms for Germany after the First World War. It included territorial losses and reparations and helped establish the League of Nations.',
+    source:['US Office of the Historian · Paris Peace Conference','https://history.state.gov/milestones/1914-1920/paris-peace'],
+  },
+  {
+    year:1930, date:'1930 CE', era:'recent', region:'South Asia', at:[20.89,72.81], india:true,
+    title:'Salt March reaches Dandi', place:'Gujarat, India',
+    summary:'Gandhi and fellow marchers reached Dandi, where he broke the British salt law. The march helped expand civil disobedience across India.',
+    source:['Britannica · Salt March','https://www.britannica.com/event/Salt-March'],
+  },
+  {
+    year:1945, date:'1945 CE', era:'recent', region:'East Asia', at:[34.39,132.45],
+    title:'Atomic bombing of Hiroshima', place:'Hiroshima, Japan',
+    summary:'The United States dropped an atomic bomb on Hiroshima on 6 August 1945 during the final weeks of the Second World War. The Peace Memorial stands near the hypocenter.',
+    source:['UNESCO · Hiroshima Peace Memorial','https://whc.unesco.org/en/list/775/'],
+  },
+  {
+    year:1947, date:'1947 CE', era:'recent', region:'South Asia', at:[28.61,77.21], india:true,
+    title:'Independence and Partition', place:'New Delhi, India',
+    summary:'British India was partitioned into the independent dominions of India and Pakistan. New borders displaced millions and were accompanied by widespread violence.',
+    source:['Britannica · Partition of India','https://www.britannica.com/event/Partition-of-India'],
+  },
+  {
+    year:1994, date:'1994 CE', era:'recent', region:'Africa', at:[-25.74,28.21],
+    title:'South Africa’s first democratic elections', place:'Pretoria, South Africa',
+    summary:'South Africans voted in the country’s first nonracial national elections. Nelson Mandela became president as apartheid rule ended.',
+    source:['South African Government · Freedom Day','https://www.gov.za/FreedomDay2024'],
+  },
+];

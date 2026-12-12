@@ -1,10 +1,46 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>History | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="earth.js"></script></head>
+<title>History | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="earth.js"></script><link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="history-atlas.css"><script defer src="vendor/leaflet.js"></script><script type="module" src="history-atlas.js"></script></head>
 <body data-topic="history">
 <header><div class="shell"><div class="bar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a><div class="atlas-header-actions"><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a class="topic-globe" href="globe.html">3D Globe</a></div></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>
-<main class="shell"><div class="page-head"><a class="back" href="./">← Earth Explorer</a><h1>History</h1><p>Trace human societies through time, across continents.</p></div><figure class="topic-photo"><img src="assets/history.webp" width="1280" height="533" alt="Giza pyramid complex" fetchpriority="high"><figcaption>Giza pyramid complex · <a href="https://commons.wikimedia.org/wiki/File:Pyramids_of_the_Giza_Necropolis.jpg">Photo credits and license</a></figcaption></figure><section id="entries" aria-label="History articles"></section></main>
+<main class="shell">
+  <div class="page-head">
+    <a class="back" href="./">← Earth Explorer</a>
+    <h1>History</h1>
+    <p>Explore how human societies changed across time and place.</p>
+    <nav class="history-jump" aria-label="On this page">
+      <a href="#historical-atlas">Historical atlas</a>
+      <a href="#entries">History articles</a>
+    </nav>
+  </div>
+  <section id="historical-atlas" class="history-atlas" aria-labelledby="atlas-title">
+    <div class="history-heading">
+      <div><h2 id="atlas-title">Historical atlas</h2><p>Choose an era or region, then move through the timeline.</p></div>
+      <button type="button" id="history-india" aria-pressed="false">India focus</button>
+    </div>
+    <div class="history-filters">
+      <label for="history-era">Era<select id="history-era"><option value="">All eras</option></select></label>
+      <label for="history-region">Region<select id="history-region"><option value="">All regions</option></select></label>
+    </div>
+    <div class="history-timeline">
+      <label for="history-time">Event timeline <output id="history-date" for="history-time"></output></label>
+      <input id="history-time" type="range" min="0" max="0" value="0" step="1" disabled>
+      <div class="history-timeline-extents" aria-hidden="true"><span id="history-first"></span><span id="history-last"></span></div>
+    </div>
+    <p id="history-status" class="history-note" role="status"></p>
+    <div class="history-workspace">
+      <div id="history-event-list" class="history-event-list" aria-label="Historical events"></div>
+      <div>
+        <div id="history-map" aria-label="Map of historical event locations"></div>
+        <p id="history-map-fallback" class="history-note" hidden>Map unavailable. Choose an event in the timeline to read its profile.</p>
+        <p class="history-note">Markers show event locations on modern geography. They can represent a wider region.</p>
+        <article id="history-detail" class="history-detail" aria-label="Selected event profile" hidden></article>
+      </div>
+    </div>
+  </section>
+  <section id="entries" aria-label="History articles"></section>
+</main>
 <footer><div class="shell">Earth Explorer · Source links are included with each entry.</div></footer>
 </body>
 </html>
