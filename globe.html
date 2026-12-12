@@ -33,7 +33,9 @@
       <button class="map-link" id="globe-fullscreen" type="button" hidden>Full screen</button>
     </div>
   </header>
-  <div class="map-controls">
+  <div class="map-controls" id="globe-controls">
+    <button id="globe-controls-toggle" type="button" aria-expanded="true" aria-controls="globe-controls-content" aria-label="Collapse globe controls" title="Collapse globe controls"><span aria-hidden="true">‹</span></button>
+    <div id="globe-controls-content">
     <label class="country-picker" for="country-select">
       <span>Find a country</span>
       <select id="country-select" disabled><option value="">Choose a country or territory</option></select>
@@ -46,9 +48,14 @@
       </div>
       <p id="globe-clock-status" role="status"></p>
     </section>
+    <div class="globe-rotation-buttons" role="group" aria-label="Globe rotation">
+      <button id="spin" type="button" aria-pressed="false">Real time</button>
+      <button id="auto-spin" type="button" aria-pressed="false">Auto-spin</button>
+    </div>
     <div class="globe-bottom">
+      <p id="globe-rotation-status" role="status"></p>
       <a class="globe-imagery" href="https://earthobservatory.nasa.gov/features/BlueMarble">NASA Blue Marble</a>
-      <button id="spin" type="button" aria-pressed="false" title="One revolution per 24 hours">Real-time rotation</button>
+    </div>
     </div>
   </div>
   <aside class="country-profile" id="country-profile" aria-labelledby="country-name" hidden>

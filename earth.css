@@ -319,3 +319,12 @@ body[data-topic] .bar{justify-content:space-between}
 #globe-clock-sync{padding:0 5px;line-height:1.35;color:#d2e9ed;background:transparent;border:1px solid #52717b;border-radius:5px}
 #globe-clock-status{font-size:.65rem;margin:4px 0 0;color:#bed0e6}
 #spin:disabled{opacity:.6;cursor:default}
+#globe-controls{padding-top:34px}
+#globe-controls.controls-collapsed{width:auto;padding:0;background:transparent;border:0}
+#globe-controls-toggle,#auto-spin{border:1px solid #36515b;border-radius:7px;background:#132933;color:#d2dfde}
+#globe-controls-toggle{position:absolute;top:5px;left:8px;display:grid;place-items:center;width:32px;height:25px;padding:0;font-size:1.25rem;line-height:1}
+.controls-collapsed #globe-controls-toggle{position:static;width:40px;height:40px;background:#10212ded}
+.globe-rotation-buttons{display:flex;gap:6px;margin-top:8px}
+.globe-rotation-buttons button{flex:1;min-height:31px;font-size:.75rem}
+#auto-spin[aria-pressed=true]{color:var(--mint);border-color:#66927f}
+#auto-spin:disabled{opacity:.6;cursor:default}

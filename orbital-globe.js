@@ -147,10 +147,10 @@ export function createOrbitalGlobe(host, utcNow) {
   const elevation = new THREE.Vector3();
   const worldUp = new THREE.Vector3(0,1,0);
   let animation;
-  let rotating = !reducedMotion.matches;
-  let rotationAnchor = utcNow();
+  let rotationMode = null;
+  let rotationAnchor;
   let hoverZoom = false;
-  let lastRender = 0;
+  let lastRotationFrame = 0;
   let showingBorder;
   const pointers = new Map();
   const temp = new THREE.Vector3();
@@ -210,7 +210,7 @@ export function createOrbitalGlobe(host, utcNow) {
   function frame(time) {
     requestAnimationFrame(frame);
     if (host.hidden || document.hidden || !baseReady) return;
-    const spinning = rotating && !pointers.size;
+    const spinning = rotationMode && !pointers.size;
     if (animation?.signal?.aborted) stop();
     if (animation) {
       rotationAnchor = undefined;
@@ -228,17 +228,20 @@ export function createOrbitalGlobe(host, utcNow) {
     } else if (!spinning) {
       rotationAnchor = undefined;
     } else if (rotationAnchor === undefined) {
-      rotationAnchor = utcNow();
-    } else if (time-lastRender >= 1000) {
-      const sampled = utcNow();
-      view.lon = (view.lon - rotationDegrees(sampled - rotationAnchor)) % 360;
+      rotationAnchor = rotationMode === 'real' ? utcNow() : time;
+      lastRotationFrame = time;
+    } else if (time-lastRotationFrame >= (rotationMode === 'real' ? 1000 : 32)) {
+      const sampled = rotationMode === 'real' ? utcNow() : time;
+      const elapsed = sampled - rotationAnchor;
+      const degrees = rotationMode === 'real' ? rotationDegrees(elapsed) : elapsed * .005;
+      view.lon = (view.lon - degrees) % 360;
       rotationAnchor = sampled;
+      lastRotationFrame = time;
       dirty = true;
     }
     if (!dirty) return;
     aim();
     renderer.render(scene,camera);
-    lastRender = time;
     dirty = false;
     if (poster && !poster.hidden) {
       poster.hidden = true;
@@ -246,6 +249,9 @@ export function createOrbitalGlobe(host, utcNow) {
     }
   }
   requestAnimationFrame(frame);
+  document.addEventListener('visibilitychange', () => {
+    if (rotationMode === 'auto') rotationAnchor = undefined;
+  });
 
   function pointAt(clientX,clientY) {
     const rect = renderer.domElement.getBoundingClientRect();
@@ -321,10 +327,10 @@ export function createOrbitalGlobe(host, utcNow) {
 
   return {
     pointAt,outline,fly,
-    setRotation(active) {
-      if (active === rotating) return;
-      rotating = active;
-      rotationAnchor = active ? utcNow() : undefined;
+    setRotation(mode) {
+      if (mode === rotationMode) return;
+      rotationMode = mode;
+      rotationAnchor = undefined;
     },
     inspect(point) {
       if (hoverZoom === !!point) return;

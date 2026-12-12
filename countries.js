@@ -38,7 +38,23 @@ try {
 const picker = document.querySelector('#country-select');
 const reset = document.querySelector('#country-reset');
 const topicControls = document.querySelector('#country-topics');
-const spin = document.querySelector('#spin');
+const rotationButtons = new Map([
+  ['real', document.querySelector('#spin')],
+  ['auto', document.querySelector('#auto-spin')],
+]);
+const rotationStatus = document.querySelector('#globe-rotation-status');
+const controlsToggle = document.querySelector('#globe-controls-toggle');
+const controlsContent = document.querySelector('#globe-controls-content');
+controlsToggle.addEventListener('click', () => {
+  const collapsed = controlsContent.hidden === false;
+  controlsContent.hidden = collapsed;
+  controlsToggle.closest('.map-controls').classList.toggle('controls-collapsed', collapsed);
+  controlsToggle.setAttribute('aria-expanded', String(!collapsed));
+  const label = collapsed ? 'Expand globe controls' : 'Collapse globe controls';
+  controlsToggle.setAttribute('aria-label', label);
+  controlsToggle.title = label;
+  controlsToggle.firstElementChild.textContent = collapsed ? '›' : '‹';
+});
 const profile = document.querySelector('#country-profile');
 const status = document.querySelector('#country-status');
 const sections = document.querySelector('#country-sections');
@@ -53,21 +69,28 @@ const topics = [
 let pending;
 let pointer;
 let active;
-let rotationEnabled = !motion.matches;
+let rotationMode = motion.matches ? null : 'real';
 
 function updateRotation() {
-  const running = Boolean(globe && rotationEnabled && !active);
-  spin.setAttribute('aria-pressed', String(running));
-  spin.disabled = !globe || Boolean(active);
+  const running = globe && !active ? rotationMode : null;
+  for (const [mode, button] of rotationButtons) {
+    button.setAttribute('aria-pressed', String(running === mode));
+    button.disabled = !globe || Boolean(active);
+  }
+  rotationStatus.textContent = !globe ? '3D globe unavailable' : active ? 'Paused while viewing country' :
+    running === 'real' ? '15° per hour · 24 hours per turn' :
+    running === 'auto' ? 'One turn every 72 seconds' : 'Rotation paused';
   globe?.setRotation(running);
 }
 
-spin.addEventListener('click', () => {
-  rotationEnabled = !rotationEnabled;
-  updateRotation();
-});
+for (const [mode, button] of rotationButtons) {
+  button.addEventListener('click', () => {
+    rotationMode = rotationMode === mode ? null : mode;
+    updateRotation();
+  });
+}
 motion.addEventListener('change', () => {
-  rotationEnabled = !motion.matches;
+  rotationMode = motion.matches ? null : 'real';
   updateRotation();
 });
 updateRotation();
@@ -256,7 +279,7 @@ reset.addEventListener('click', () => {
   globe?.overview();
   profile.hidden = true;
   host.closest('.globe-stage').classList.remove('profile-open');
-  picker.focus();
+  (controlsContent.hidden ? controlsToggle : picker).focus();
 });
 
 document.addEventListener('keydown', event => {
