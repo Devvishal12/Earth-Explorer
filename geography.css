@@ -59,3 +59,5 @@
 .geo-quake-slider input{display:block;width:100%;margin:4px 0;accent-color:var(--accent)}
 .geo-quake-slider output{color:var(--accent)}
 #geo-quake-status{margin:6px 0;font-size:.85rem;color:var(--muted)}
+#geo-volcano-form button{flex:0 0 auto}
+#geo-volcano-status{margin:6px 0;font-size:.85rem;color:var(--muted)}

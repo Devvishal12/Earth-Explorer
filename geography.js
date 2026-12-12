@@ -1,3 +1,4 @@
+import {addVolcanoLayer} from './volcano-map.js';
 import {addEarthquakeLayer} from './earthquake-map.js';
 import {addTectonicLayer} from './tectonic-map.js';
 import {getPlaceData, normalizePlaceName} from './place-data.js';
@@ -29,6 +30,7 @@ async function initializeAtlas() {
   const map = L.map(byId('map'), {minZoom:2, maxZoom:11, scrollWheelZoom:false}).setView([21, 8], 2);
   addTectonicLayer(L, map);
   addEarthquakeLayer(L, map);
+  addVolcanoLayer(L, map);
   const relief = L.tileLayer(
     'https://server.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}',
     {maxNativeZoom:13, attribution:'Relief © Esri'}
