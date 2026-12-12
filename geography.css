@@ -61,3 +61,18 @@
 #geo-quake-status{margin:6px 0;font-size:.85rem;color:var(--muted)}
 #geo-volcano-form button{flex:0 0 auto}
 #geo-volcano-status{margin:6px 0;font-size:.85rem;color:var(--muted)}
+.geo-atlas-modes{display:flex;flex-wrap:wrap;gap:8px}
+.geo-atlas-modes button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);font-weight:650}
+.geo-drift-heading h3{margin:0;font-size:1.3rem}
+#geo-drift-age{font-weight:650;color:var(--accent)}
+.geo-drift-stage{overflow:hidden;border-radius:12px;border:1px solid #39505b;background:#122630}
+.geo-drift-stage svg{display:block;width:100%;height:auto}
+.geo-drift-grid,.geo-drift-land,.geo-drift-boundaries,.geo-drift-subduction{vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.geo-drift-grid{fill:none;stroke:#96c5cc;stroke-opacity:.17;stroke-width:.65}
+.geo-drift-land{fill:#a6b99a;stroke:#d9e8cc;stroke-width:.65}
+.geo-drift-boundaries,.geo-drift-subduction{fill:none;stroke-width:1.15}
+.geo-drift-boundaries{stroke:#6fe1ef}
+.geo-drift-subduction{stroke:#ff997d}
+.geo-drift-range{display:flex;justify-content:space-between;color:var(--muted);font-size:.8rem;margin-bottom:10px}
+.geo-drift-caption{font-weight:550;margin:10px 0}
+#geo-drift-status:empty{display:none}

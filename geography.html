@@ -41,7 +41,11 @@
   </div>
 </section>
 <section class="geo-atlas" id="world-atlas" aria-labelledby="map-title">
-  <div class="geo-heading"><h2 id="map-title">World atlas</h2><button type="button" id="geo-reset">World view</button></div>
+  <div class="geo-heading"><h2 id="map-title">World atlas</h2><div class="geo-atlas-modes">
+    <button type="button" id="geo-reset">World view</button>
+    <button type="button" id="geo-drift-toggle" aria-pressed="false" aria-controls="geo-drift">Continental Drift Timeline</button>
+  </div></div>
+  <div id="geo-present-map">
   <div class="geo-controls">
     <label>Continent or region<select id="geo-region"><option value="">World</option></select></label>
     <form id="geo-search"><label for="geo-country">Find a country or territory</label><div><input id="geo-country" list="geo-countries" placeholder="e.g. India" autocomplete="off"><datalist id="geo-countries"></datalist><button>Find</button></div></form>
@@ -90,6 +94,36 @@
   <p id="geo-legend" hidden>People per km² · Pale blue &lt;25 · Blue 25–99 · Violet 100–499 · Deep violet 500+ · Dashed outline: no data</p>
   <div id="geo-profile" class="geo-profile" hidden></div>
   <p class="geo-credit">Rivers and lakes: <a href="https://www.naturalearthdata.com/">Natural Earth</a>. Climate markers show representative locations.</p>
+  </div>
+  <section id="geo-drift" aria-labelledby="geo-drift-title" hidden>
+    <div class="geo-heading geo-drift-heading">
+      <div><h3 id="geo-drift-title">Continental drift</h3><output id="geo-drift-age" for="geo-drift-time">200 million years ago</output></div>
+      <button id="geo-drift-play" type="button" disabled>Play</button>
+    </div>
+    <div class="geo-drift-stage">
+      <svg id="geo-drift-map" viewBox="-180 -90 360 180" role="img" aria-labelledby="geo-drift-map-title">
+        <title id="geo-drift-map-title">Reconstructed continental outlines and tectonic boundaries</title>
+        <path class="geo-drift-grid" d="M-150 -90v180m30 -180v180m30 -180v180m30 -180v180m30 -180v180m30 -180v180m30 -180v180m30 -180v180m30 -180v180m30 -180v180m30 -180v180M-180 -60h360m-360 30h360m-360 30h360m-360 30h360m-360 30h360"/>
+        <path id="geo-drift-land" class="geo-drift-land"/>
+        <path id="geo-drift-boundaries" class="geo-drift-boundaries"/>
+        <path id="geo-drift-subduction" class="geo-drift-subduction"/>
+      </svg>
+    </div>
+    <label class="geo-quake-slider">Geologic time
+      <input id="geo-drift-time" type="range" min="0" max="200" step="5" value="0" disabled>
+    </label>
+    <div class="geo-drift-range" aria-hidden="true"><span>200 million years ago</span><span>Today</span></div>
+    <div id="geo-drift-jumps" class="geo-atlas-modes" aria-label="Timeline milestones">
+      <button type="button" data-drift-age="200" disabled>Pangaea breakup</button>
+      <button type="button" data-drift-age="100" disabled>Atlantic opens</button>
+      <button type="button" data-drift-age="50" disabled>India–Eurasia collision</button>
+      <button type="button" data-drift-age="0" disabled>Today</button>
+    </div>
+    <p id="geo-drift-status" role="status"></p>
+    <p id="geo-drift-caption" class="geo-drift-caption"></p>
+    <p class="geo-credit">Light areas show reconstructed continental outlines. Cyan lines show modeled plate boundaries and coral lines mark subduction zones. Snapshots are spaced 5 million years apart. Coastlines show the positions of reconstructed continental outlines. Ancient shorelines varied with sea level.</p>
+    <p class="geo-credit">Adapted from <a href="https://doi.org/10.1029/2018TC005462">Müller et al. (2019)</a> via <a href="https://gws.gplates.org/">GPlates Web Service</a>. The geometry is simplified for the atlas. <a href="https://doi.org/10.5281/zenodo.10525286">Model data and license</a>.</p>
+  </section>
 </section>
 <section class="geo-stories" aria-labelledby="story-title">
   <h2 id="story-title">Landscapes and people</h2>

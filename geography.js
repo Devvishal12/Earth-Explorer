@@ -1,3 +1,4 @@
+import {addContinentalDrift} from './continental-drift.js';
 import {addVolcanoLayer} from './volcano-map.js';
 import {addEarthquakeLayer} from './earthquake-map.js';
 import {addTectonicLayer} from './tectonic-map.js';
@@ -28,6 +29,7 @@ async function initializeAtlas() {
   if (!L) throw new Error('Map library unavailable');
 
   const map = L.map(byId('map'), {minZoom:2, maxZoom:11, scrollWheelZoom:false}).setView([21, 8], 2);
+  addContinentalDrift(map);
   addTectonicLayer(L, map);
   addEarthquakeLayer(L, map);
   addVolcanoLayer(L, map);
