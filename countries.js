@@ -60,7 +60,6 @@ controlsToggle.addEventListener('click', () => {
 const profile = document.querySelector('#country-profile');
 const status = document.querySelector('#country-status');
 const sections = document.querySelector('#country-sections');
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const topics = [
   ['Geography', /^(geography|physical geography|landscape|terrain)/i],
@@ -71,7 +70,7 @@ const topics = [
 let pending;
 let pointer;
 let active;
-let rotationMode = motion.matches ? null : 'real';
+let rotationMode = 'real';
 
 function startManualDayPreview() {
   rotationMode = 'manual';
@@ -97,10 +96,6 @@ for (const [mode, button] of rotationButtons) {
     updateRotation();
   });
 }
-motion.addEventListener('change', () => {
-  rotationMode = motion.matches ? null : 'real';
-  updateRotation();
-});
 updateRotation();
 
 function insideRing(x, y, ring) {
