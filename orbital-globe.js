@@ -114,21 +114,16 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       material.needsUpdate = true;
       dirty = true;
     });
-    loader.load('./assets/globe-clouds.webp',texture => {
-      texture.anisotropy = Math.min(4,renderer.capabilities.getMaxAnisotropy());
-      cloudMaterial.alphaMap = texture;
-      cloudMaterial.needsUpdate = true;
-      clouds.visible = true;
-      dirty = true;
-    });
+
   }
 
   const cloudGeometry = new THREE.SphereGeometry(1.008,128,88);
   cloudGeometry.rotateY(-Math.PI/2);
   const cloudMaterial = new THREE.MeshLambertMaterial({
-    color:'#edf4ff',transparent:true,depthWrite:false,opacity:.86,
+    color:'#edf4ff',emissive:'#39435d',emissiveIntensity:.2,transparent:true,depthWrite:false,opacity:.86,
   });
   const clouds = new THREE.Mesh(cloudGeometry,cloudMaterial);
+  let cloudsEnabled = false;
   clouds.visible = false;
   scene.add(clouds);
   scene.add(new THREE.AmbientLight('#829cc9', .055));
@@ -375,6 +370,20 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
 
   return {
     pointAt,outline,fly,
+    setCloudVisibility(enabled) {
+      cloudsEnabled = enabled;
+      clouds.visible = enabled && Boolean(cloudMaterial.alphaMap);
+      dirty = true;
+    },
+    setCloudTexture(canvas) {
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.anisotropy = Math.min(4,renderer.capabilities.getMaxAnisotropy());
+      cloudMaterial.alphaMap?.dispose();
+      cloudMaterial.alphaMap = texture;
+      cloudMaterial.needsUpdate = true;
+      clouds.visible = cloudsEnabled;
+      dirty = true;
+    },
     setRotation(mode) {
       if (mode === rotationMode) return;
       rotationMode = mode;

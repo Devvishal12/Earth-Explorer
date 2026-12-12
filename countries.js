@@ -1,3 +1,4 @@
+import {mountGlobeClouds} from './globe-clouds.js';
 import {mountGlobeClock} from './globe-clock.js';
 import {discoverCountryLandmarks} from './country-landmarks.js';
 import {createOrbitalGlobe} from './orbital-globe.js';
@@ -35,6 +36,7 @@ try {
   host.classList.add('orbit-fallback');
   document.querySelector('.country-picker span').textContent = 'Choose a country to explore its surface';
 }
+mountGlobeClouds(globe);
 const picker = document.querySelector('#country-select');
 const reset = document.querySelector('#country-reset');
 const topicControls = document.querySelector('#country-topics');
