@@ -1,4 +1,4 @@
-import {initialLongitude, rotationDegrees} from './globe-clock.js';
+import {solarViewAt} from './globe-clock.js';
 import * as THREE from './vendor/three.module.min.js';
 
 const radians = Math.PI / 180;
@@ -57,7 +57,7 @@ function countryBorder(country) {
   return geometry;
 }
 
-export function createOrbitalGlobe(host, utcNow) {
+export function createOrbitalGlobe(host, utcNow, onManualView) {
   const renderer = new THREE.WebGLRenderer({antialias: true, alpha: false});
   renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -140,7 +140,7 @@ export function createOrbitalGlobe(host, utcNow) {
   border.visible = false;
   scene.add(border);
 
-  const view = {lon:initialLongitude(utcNow()),lat:13,radius:3.2};
+  const view = {...solarViewAt(utcNow()),radius:3.2};
   let framingOverview = true;
   const forward = new THREE.Vector3();
   const horizontal = new THREE.Vector3();
@@ -155,6 +155,7 @@ export function createOrbitalGlobe(host, utcNow) {
   const pointers = new Map();
   const temp = new THREE.Vector3();
   let pinch = 0;
+  let manualTravel = 0;
 
   function fitDistance() {
     const halfAngle = Math.atan(Math.tan(camera.fov*radians/2)*Math.min(1,camera.aspect)*.85);
@@ -227,15 +228,18 @@ export function createOrbitalGlobe(host, utcNow) {
       }
     } else if (!spinning) {
       rotationAnchor = undefined;
+    } else if (rotationMode === 'real') {
+      if (time - lastRotationFrame >= 1000) {
+        Object.assign(view,solarViewAt(utcNow()));
+        lastRotationFrame = time;
+        dirty = true;
+      }
     } else if (rotationAnchor === undefined) {
-      rotationAnchor = rotationMode === 'real' ? utcNow() : time;
+      rotationAnchor = time;
       lastRotationFrame = time;
-    } else if (time-lastRotationFrame >= (rotationMode === 'real' ? 1000 : 32)) {
-      const sampled = rotationMode === 'real' ? utcNow() : time;
-      const elapsed = sampled - rotationAnchor;
-      const degrees = rotationMode === 'real' ? rotationDegrees(elapsed) : elapsed * .005;
-      view.lon = (view.lon - degrees) % 360;
-      rotationAnchor = sampled;
+    } else if (time - lastRotationFrame >= 32) {
+      view.lon = (view.lon - (time - rotationAnchor) * .005) % 360;
+      rotationAnchor = time;
       lastRotationFrame = time;
       dirty = true;
     }
@@ -278,6 +282,7 @@ export function createOrbitalGlobe(host, utcNow) {
     host.setPointerCapture(event.pointerId);
     pointers.set(event.pointerId,[event.clientX,event.clientY]);
     rotationAnchor = undefined;
+    manualTravel = 0;
     pinch = 0;
   });
   host.addEventListener('pointermove',event => {
@@ -295,9 +300,17 @@ export function createOrbitalGlobe(host, utcNow) {
       pinch = next;
       return;
     }
+    const dx = event.clientX - old[0];
+    const dy = event.clientY - old[1];
+    if (!dx && !dy) return;
+    if (rotationMode === 'real') {
+      manualTravel += Math.hypot(dx,dy);
+      if (manualTravel <= 6) return;
+      onManualView();
+    }
     const sensitivity = .24 * Math.max(.2,(view.radius-1)/2);
-    view.lon -= (event.clientX-old[0])*sensitivity;
-    view.lat = clamp(view.lat+(event.clientY-old[1])*sensitivity,-86,86);
+    view.lon -= dx * sensitivity;
+    view.lat = clamp(view.lat + dy * sensitivity,-86,86);
   });
   function release(event) {
     pointers.delete(event.pointerId);
@@ -318,6 +331,7 @@ export function createOrbitalGlobe(host, utcNow) {
     const move = moves[event.key];
     if (move) {
       event.preventDefault();
+      if (rotationMode === 'real') onManualView();
       fly([view.lon+move[0],view.lat+move[1]],view.radius,180);
     } else if (event.key === '+' || event.key === '-' || event.key === '=') {
       event.preventDefault();
@@ -331,11 +345,16 @@ export function createOrbitalGlobe(host, utcNow) {
       if (mode === rotationMode) return;
       rotationMode = mode;
       rotationAnchor = undefined;
+      if (mode === 'real') {
+        stop();
+        Object.assign(view,solarViewAt(utcNow()));
+        dirty = true;
+      }
     },
     inspect(point) {
       if (hoverZoom === !!point) return;
       hoverZoom = !!point;
-      if (point && !animation && view.radius > 2.85) {
+      if (point && rotationMode !== 'real' && !animation && view.radius > 2.85) {
         const lonShift = ((point[0]-view.lon+540)%360)-180;
         const target = [view.lon + lonShift*.22, THREE.MathUtils.lerp(view.lat,point[1],.22)];
         fly(target,view.radius*.92,300);

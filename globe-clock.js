@@ -5,8 +5,19 @@ export function rotationDegrees(elapsedMs) {
   return (elapsedMs / dayMs) * 360;
 }
 
-export function initialLongitude(utcMs) {
-  return 180 - rotationDegrees(utcMs % dayMs);
+export function solarViewAt(utcMs) {
+  const year = new Date(utcMs).getUTCFullYear();
+  const yearStart = Date.UTC(year, 0, 1);
+  const yearLength = Date.UTC(year + 1, 0, 1) - yearStart;
+  // Seasonal solar declination from NOAA's fractional-year approximation.
+  const angle = 2 * Math.PI * (utcMs - yearStart - dayMs / 2) / yearLength;
+  const declination = .006918 - .399912 * Math.cos(angle) + .070257 * Math.sin(angle) -
+    .006758 * Math.cos(2 * angle) + .000907 * Math.sin(2 * angle) -
+    .002697 * Math.cos(3 * angle) + .00148 * Math.sin(3 * angle);
+  return {
+    lon:180 - rotationDegrees(utcMs % dayMs),
+    lat:declination * 180 / Math.PI,
+  };
 }
 
 export function mountGlobeClock() {

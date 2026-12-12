@@ -30,7 +30,7 @@ let discovery;
 const clock = mountGlobeClock();
 let globe;
 try {
-  globe = createOrbitalGlobe(host, clock.now);
+  globe = createOrbitalGlobe(host, clock.now, pauseRealTimeForManualView);
 } catch {
   host.classList.add('orbit-fallback');
   document.querySelector('.country-picker span').textContent = 'Choose a country to explore its surface';
@@ -71,6 +71,11 @@ let pointer;
 let active;
 let rotationMode = motion.matches ? null : 'real';
 
+function pauseRealTimeForManualView() {
+  rotationMode = null;
+  updateRotation();
+}
+
 function updateRotation() {
   const running = globe && !active ? rotationMode : null;
   for (const [mode, button] of rotationButtons) {
@@ -78,7 +83,7 @@ function updateRotation() {
     button.disabled = !globe || Boolean(active);
   }
   rotationStatus.textContent = !globe ? '3D globe unavailable' : active ? 'Paused while viewing country' :
-    running === 'real' ? '15° per hour · 24 hours per turn' :
+    running === 'real' ? 'Aligned to mean solar time · 24 h per turn' :
     running === 'auto' ? 'One turn every 72 seconds' : 'Rotation paused';
   globe?.setRotation(running);
 }
