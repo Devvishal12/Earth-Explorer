@@ -1,3 +1,4 @@
+import {mountCapitalClock} from './capital-clock.js';
 import {mountGlobeClouds} from './globe-clouds.js';
 import {mountGlobeClock} from './globe-clock.js';
 import {discoverCountryLandmarks} from './country-landmarks.js';
@@ -29,6 +30,7 @@ const landmarkList = document.querySelector('#country-landmark-list');
 const landmarkStatus = document.querySelector('#country-landmarks-status');
 let discovery;
 const clock = mountGlobeClock();
+const showCapitalTime = mountCapitalClock(clock.now);
 let globe;
 try {
   globe = createOrbitalGlobe(host, clock.now, startManualDayPreview);
@@ -204,6 +206,7 @@ async function showCountry(country) {
   host.closest('.globe-stage').classList.add('profile-open');
   document.querySelector('#country-name').textContent = country.name;
   renderOverview(country, request.signal);
+  showCapitalTime(country, request.signal);
   const directoryLink = document.querySelector('#browse-country-cities');
   directoryLink.href = 'places.html';
   countryDirectory.then(async directory => {
@@ -278,6 +281,7 @@ async function showCountry(country) {
 reset.addEventListener('click', () => {
   pending?.abort();
   pending = undefined;
+  showCapitalTime();
   globe?.setStateBoundaries();
   active = undefined;
   updateRotation();

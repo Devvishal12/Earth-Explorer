@@ -105,6 +105,14 @@ body[data-topic] .bar{justify-content:space-between}
 .country-photo{margin:0 0 14px}
 .country-photo img{width:100%;aspect-ratio:1.65;object-fit:cover;display:block;border-radius:8px;background:var(--image-placeholder)}
 .country-photo figcaption{font-size:.75rem;color:var(--muted);line-height:1.4;margin-top:4px}
+.capital-clock{margin:0 0 14px;padding:10px 12px;border:1px solid var(--field-line);border-radius:10px;background:var(--surface-alt)}
+.capital-clock h3{margin:0 0 8px;font-size:.92rem}
+.capital-clock dl,.capital-clock dd,.capital-clock p{margin:0}
+.capital-clock dl>div+div{margin-top:8px}
+.capital-clock dt,.capital-clock small,.capital-clock p{font-size:.75rem;color:var(--muted)}
+.capital-clock time{font-variant-numeric:tabular-nums;font-size:1.2rem;font-weight:650}
+.capital-clock dd span{margin-inline-start:.55rem;font-size:.8rem}
+.capital-clock small{display:block;overflow-wrap:anywhere}
 .country-overview{margin-bottom:14px}
 .country-facts{margin:0;display:grid;gap:8px}
 .country-facts>div{background:var(--surface-alt);border-radius:8px;padding:8px}
