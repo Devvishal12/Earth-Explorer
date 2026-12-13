@@ -73,7 +73,7 @@ async function articlePages(titles,signal,intro = true) {
   });
 }
 
-function addPhoto(card,page,description,eager = false) {
+function addPhoto(card,page,description,eager = false,captionText) {
   const photo = page?.thumbnail?.source;
   const file = page?.pageimage;
   if (!photo || !file || !/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(photo) ||
@@ -85,6 +85,7 @@ function addPhoto(card,page,description,eager = false) {
   image.loading = eager ? 'eager' : 'lazy';
   const caption = document.createElement('figcaption');
   const host = photo.includes('/commons/') ? 'https://commons.wikimedia.org' : wiki;
+  if (captionText) caption.append(captionText + ' · ');
   caption.append(link('Photo credit and license',host + '/wiki/File:' + encodeURIComponent(file.replaceAll(' ','_'))));
   image.addEventListener('error',() => {
     const original = new URL(photo);
@@ -179,8 +180,10 @@ async function showDish(name,location,entry,card) {
   dishSources.replaceChildren();
   renderDishDetails(entry,!entry);
 
-  const photo = card.querySelector('figure');
-  if (photo) {
+  const photo = card.querySelector('figure:has(img)');
+  if (entry?.photo) {
+    addPhoto(dishPhoto,entry.photo,entry.photoCaption || 'Photo or illustration of ' + name,true,entry.photoCaption);
+  } else if (photo) {
     const preview = photo.cloneNode(true);
     const image = preview.querySelector('img');
     if (image) {
@@ -197,7 +200,7 @@ async function showDish(name,location,entry,card) {
   if (!dishDialog.open) dishDialog.showModal();
   dishDialog.scrollTop = 0;
 
-  if (entry && photo) return;
+  if (entry && dishPhoto.childElementCount) return;
   try {
     const signal = AbortSignal.any([cancellation,AbortSignal.timeout(12000)]);
     const [page] = await articlePages([article],signal,Boolean(entry));
@@ -308,20 +311,25 @@ async function mountFoodMap() {
         const entry = dishData[name];
         const card = foodCard(name,text,wikiLink(entry?.article || name));
         enableDishProfile(card,name,title.textContent,entry);
+        if (entry?.photo) addPhoto(card,entry.photo,entry.photoCaption || 'Food associated with ' + name,false,entry.photoCaption);
         return card;
       });
       status.textContent = dishes.length + (dishes.length === 1 ? ' food entry for ' : ' food entries for ') + place.name + '.';
       try {
-        const pages = await articlePages(dishes.map(([name]) => dishData[name]?.article || name),signal);
+        const unresolved = dishes.map(([name],index) => ({name,index,entry:dishData[name]}))
+          .filter(({entry}) => !entry?.photo);
+        if (!unresolved.length) return;
+        const pages = await articlePages(unresolved.map(({name,entry}) => entry?.article || name),signal);
         if (cancellation.aborted) return;
-        elements.forEach((card,index) => {
-          const page = pages[index];
+        unresolved.forEach(({index,name},position) => {
+          const card = elements[index];
+          const page = pages[position];
           if (page) {
             card.querySelector('a').href = wikiLink(page.title);
-            addPhoto(card,page,'Food associated with ' + dishes[index][0]);
+            addPhoto(card,page,'Food associated with ' + name);
           } else {
             const reference = card.querySelector('a');
-            reference.href = wiki + '/wiki/Special:Search?search=' + encodeURIComponent(dishes[index][0] + ' ' + place.name);
+            reference.href = wiki + '/wiki/Special:Search?search=' + encodeURIComponent(name + ' ' + place.name);
             reference.textContent = 'Search food references';
           }
         });
