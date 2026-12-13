@@ -123,7 +123,8 @@
   },
   "11": {
     "source": "https://en.wikipedia.org/wiki/List_of_Byzantine_emperors",
-    "coverage": "Byzantine emperors at year resolution. The list follows the Nicaean continuation during the Latin occupation. Co-emperors and disputed claims may overlap.",
+    "coverage": "Byzantine emperors, selected co-emperors and several rival claimants. Nicaea represents the Eastern continuation during the Latin occupation. The date of John Komnenos’s brief claim is disputed.",
+    "references": [{"label": "Roman and Byzantine chronological tables", "url": "https://en.wikipedia.org/wiki/List_of_Roman_emperors"}],
     "reigns": [
       ["Theodosius I \"the Great\"", 379, 395],
       ["Arcadius", 395, 408],
@@ -131,7 +132,9 @@
       ["Marcian Marcianus", 450, 457],
       ["Leo I \"the Thracian\"", 457, 474],
       ["Zeno", 474, 475],
+      ["Leo II (co-emperor)", 474, 474, {"label": "Roman and Byzantine succession · individual reigns", "url": "https://en.wikipedia.org/wiki/List_of_Roman_emperors"}],
       ["Basiliscus", 475, 476],
+      ["Marcus (co-emperor with Basiliscus)", 475, 476, {"label": "Roman and Byzantine succession · individual reigns", "url": "https://en.wikipedia.org/wiki/List_of_Roman_emperors"}],
       ["Zeno (second reign)", 476, 491],
       ["Anastasius I \"Dicorus\"", 491, 518],
       ["Justin I \"the Thracian\" Justinus", 518, 527],
@@ -142,6 +145,8 @@
       ["Phocas Focas", 602, 610],
       ["Heraclius", 610, 641],
       ["Constans II \"the Bearded\" Constantinus", 641, 668],
+      ["Constantine III (Heraclius Constantine)", 641, 641, {"label": "Roman and Byzantine succession · individual reigns", "url": "https://en.wikipedia.org/wiki/List_of_Roman_emperors"}],
+      ["Heraclonas (Heraclius II)", 641, 641, {"label": "Roman and Byzantine succession · individual reigns", "url": "https://en.wikipedia.org/wiki/List_of_Roman_emperors"}],
       ["Constantine IV \"the Younger\" Constantinus", 668, 685],
       ["Justinian II \"Rhinotmetus\" Justinianus", 685, 695],
       ["Leontius", 695, 698],
@@ -158,6 +163,7 @@
       ["Irene", 797, 802],
       ["Nikephoros I \"the Logothete\"", 802, 811],
       ["Michael I Rangabe", 811, 813],
+      ["Staurakios", 811, 811, {"label": "Roman and Byzantine succession · individual reigns", "url": "https://en.wikipedia.org/wiki/List_of_Roman_emperors"}],
       ["Leo V \"the Armenian\"", 813, 820],
       ["Michael II \"the Amorian\"", 820, 829],
       ["Theophilos", 829, 842],
@@ -184,6 +190,7 @@
       ["Eudokia Makrembolitissa (regent)", 1067, 1068],
       ["Romanos IV Diogenes", 1068, 1071],
       ["Michael VII Doukas \"Parapinakes\"", 1071, 1078],
+      ["Eudokia Makrembolitissa (second regency)", 1071, 1071, {"label": "Roman and Byzantine succession · individual reigns", "url": "https://en.wikipedia.org/wiki/List_of_Roman_emperors"}],
       ["Nikephoros III Botaneiates", 1078, 1081],
       ["Alexios I Komnenos", 1081, 1118],
       ["John II Komnenos \"the Good\"", 1118, 1143],
@@ -214,7 +221,8 @@
       ["Manuel II Palaiologos", 1391, 1425],
       ["John VII Palaiologos", 1403, 1408],
       ["John VIII Palaiologos", 1425, 1448],
-      ["Constantine XI Palaiologos", 1449, 1453]
+      ["Constantine XI Palaiologos", 1449, 1453],
+      ["John Komnenos the Fat (claimant)", null, null, {"label": "Roman and Byzantine succession · individual reigns", "url": "https://en.wikipedia.org/wiki/List_of_Roman_emperors"}]
     ]
   },
   "12": {
@@ -1223,7 +1231,7 @@
   "133": {
     "source": "https://en.wikipedia.org/wiki/Pala_Empire#List_of_rulers",
     "coverage": "The succession is partly established by inscriptions, including the Jagjivanpur copperplate that names Mahendrapala. The published absolute chronologies disagree, so unconfirmed calendar endpoints remain Unknown.",
-    "references": [{"label": "Banglapedia · Pala Dynasty", "url": "https://en.banglapedia.org/index.php/Pala_Dynasty"}, {"label": "Banglapedia · Jagjivanpur inscription", "url": "https://en.banglapedia.org/index.php/Jagjivanpur"}],
+    "references": [{"label": "Banglapedia · Pala Dynasty", "url": "https://en.banglapedia.org/index.php/Pala_Dynasty"}, {"label": "Banglapedia · Jagjivanpur inscription", "url": "https://en.banglapedia.org/index.php/Jagjivanpur"}, {"label": "Pala regnal chronology · comparison of historians", "url": "https://en.wikipedia.org/wiki/Pala_Empire#List_of_rulers"}],
     "reigns": [
       ["Palapala", 1165, null],
       ["Gopala I", null, null, {"label": "Banglapedia · Pala Dynasty", "url": "https://en.banglapedia.org/index.php/Pala_Dynasty"}],
@@ -1288,7 +1296,7 @@
   },
   "136": {
     "source": "https://en.wikipedia.org/wiki/List_of_emperors_of_Tibet",
-    "coverage": "Dated imperial Tibetan rulers. Earlier traditional kings and undated entries are omitted.",
+    "coverage": "Imperial reigns through Langdarma, plus the two figures named in post-imperial succession disputes. The latter do not have confirmed reign ranges in the atlas’s imperial period.",
     "approximate": true,
     "reigns": [
       ["Namri Songtsen", 570, 618],
@@ -1302,7 +1310,9 @@
       ["Murub or Muné Tsenpo", 797, 799],
       ["Mutik Tsenpo (Sadnalegs)", 800, 815],
       ["Ralpachen", 815, 838],
-      ["Langdarma", 841, 842]
+      ["Langdarma", 841, 842],
+      ["Yumten (succession claimant)", null, null, {"label": "Era of Fragmentation · Tibetan succession after Langdarma", "url": "https://en.wikipedia.org/wiki/Era_of_Fragmentation"}],
+      ["Ösung (succession claimant)", null, null, {"label": "Era of Fragmentation · Tibetan succession after Langdarma", "url": "https://en.wikipedia.org/wiki/Era_of_Fragmentation"}]
     ]
   },
   "137": {
@@ -1386,11 +1396,12 @@
   },
   "146": {
     "source": "https://en.wikipedia.org/wiki/Ghana_Empire",
-    "coverage": "Al-Bakri names Tunka Manin and his predecessor Bassi. The regnal chronology is disputed, and the possible conquest in 1076 is not treated as a confirmed end of Manin’s reign.",
-    "references": [{"label": "Britannica · Historical Ghana", "url": "https://www.britannica.com/place/Ghana-historical-West-African-empire"}, {"label": "World History Encyclopedia · Ghana Empire", "url": "https://www.worldhistory.org/Ghana_Empire/"}],
+    "coverage": "Al-Bakri records Bassi and Manin, and names Qanmar as ruler of the dependency of Alukan. Qanmar is not treated as emperor of Ghana. Unconfirmed endpoints remain Unknown.",
+    "references": [{"label": "Britannica · Historical Ghana", "url": "https://www.britannica.com/place/Ghana-historical-West-African-empire"}, {"label": "World History Encyclopedia · Ghana Empire", "url": "https://www.worldhistory.org/Ghana_Empire/"}, {"label": "Ghana Bassi · Alukan and Qanmar", "url": "https://en.wikipedia.org/wiki/Ghana_Bassi"}],
     "reigns": [
-      ["Ghana Bassi", null, null, {"label": "Tunka Manin · predecessor in al-Bakri’s account", "url": "https://en.wikipedia.org/wiki/Tunka_Manin"}],
-      ["Tunka Manin", null, null, {"label": "Tunka Manin · accession chronology", "url": "https://en.wikipedia.org/wiki/Tunka_Manin", "attestedYear": 1063, "attestation": "Around 1063 CE · One chronology places Manin’s coronation around this time. Exact reign endpoints remain Unknown."}]
+      ["Ghana Bassi", null, null, {"label": "Ghana Bassi · al-Bakri succession account", "url": "https://en.wikipedia.org/wiki/Ghana_Bassi", "attestedYear": 1063, "attestation": "Around 1063 CE · One chronology places the transition from Bassi to Manin around this year. It does not confirm the endpoints of Bassi’s reign."}],
+      ["Tunka Manin", null, null, {"label": "Tunka Manin · accession chronology", "url": "https://en.wikipedia.org/wiki/Tunka_Manin", "attestedYear": 1063, "attestation": "Around 1063 CE · One chronology places Manin’s coronation around this time. Exact reign endpoints remain Unknown."}],
+      ["Qanmar (ruler of Alukan, a Ghana dependency)", null, null, {"label": "Ghana Bassi · Alukan and Qanmar", "url": "https://en.wikipedia.org/wiki/Ghana_Bassi"}]
     ]
   },
   "147": {
@@ -1685,6 +1696,7 @@
   "165": {
     "source": "https://en.wikipedia.org/wiki/Ajuran_Sultanate",
     "coverage": "The sources identify Rasul ibn Ali and the ruling Garen house. Membership in that house does not establish an individual’s tenure, so unconfirmed reign dates remain Unknown.",
+    "references": [{"label": "Ajuran political structure and the Garen house", "url": "https://en.wikipedia.org/wiki/Ajuran_Sultanate#Government"}],
     "reigns": [
       ["Rasul ibn Ali", null, null, {"label": "Ajuran Sultanate · recorded imam", "url": "https://en.wikipedia.org/wiki/Ajuran_Sultanate"}]
     ]
@@ -1751,10 +1763,31 @@
   "167": {
     "source": "https://en.wikipedia.org/wiki/Kaabu",
     "coverage": "Kaabu histories name Sama Koli, Sala Sane and Janke Waali. The foundation of Kansala identifies Sala Sane without establishing his reign dates. Janke Waali’s death is associated with the final battle at Kansala in 1867.",
+    "references": [{"label": "Kaabu · Kansala and the political succession", "url": "https://en.wikipedia.org/wiki/Kaabu#Independence"}],
     "reigns": [
       ["Janke Waali", null, 1867, {"label": "Kaabu history · Battle of Kansala", "url": "https://en.wikipedia.org/wiki/Kaabu"}],
       ["Sama Koli", null, null],
       ["Sala Sane (founded Kansala)", null, null, {"label": "Kaabu history · founding of Kansala", "url": "https://en.wikipedia.org/wiki/Kaabu#Independence"}]
+    ]
+  },
+  "169": {
+    "source": "https://en.wikipedia.org/wiki/List_of_kings_of_Akkad",
+    "sourceTitle": "List of kings of Akkad · Middle Chronology",
+    "approximate": true,
+    "coverage": "The Sargonic and final kings according to the published Middle Chronology. Four named interregnum rulers come from the Sumerian King List. Their absolute reign endpoints are Unknown because published chronologies differ.",
+    "references": [{"label": "List of kings of Akkad · Middle and Short Chronologies", "url": "https://en.wikipedia.org/wiki/List_of_kings_of_Akkad"}],
+    "reigns": [
+      ["Sargon of Akkad", -2334, -2279],
+      ["Rimush", -2279, -2270],
+      ["Manishtushu", -2270, -2255],
+      ["Naram-Sin", -2254, -2218],
+      ["Shar-Kali-Sharri", -2217, -2193],
+      ["Dudu", -2189, -2169],
+      ["Shu-Turul", -2168, -2154],
+      ["Igigi", null, null, {"label": "Sumerian King List · Akkadian interregnum", "url": "https://en.wikipedia.org/wiki/List_of_kings_of_Akkad"}],
+      ["Imi", null, null, {"label": "Sumerian King List · Akkadian interregnum", "url": "https://en.wikipedia.org/wiki/List_of_kings_of_Akkad"}],
+      ["Nanum", null, null, {"label": "Sumerian King List · Akkadian interregnum", "url": "https://en.wikipedia.org/wiki/List_of_kings_of_Akkad"}],
+      ["Ilulu", null, null, {"label": "Sumerian King List · Akkadian interregnum", "url": "https://en.wikipedia.org/wiki/List_of_kings_of_Akkad"}]
     ]
   },
   "170": {
@@ -1845,10 +1878,11 @@
     "source": "https://en.wikipedia.org/wiki/List_of_Hittite_kings",
     "coverage": "Includes rulers in the Old, Middle and New Kingdom lists. The Met and published regnal chronologies disagree on several absolute dates. Conflicting endpoints are Unknown.",
     "approximate": true,
-    "references": [{"label": "Britannica · The Hittite empire", "url": "https://www.britannica.com/place/Anatolia/The-Hittite-empire"}, {"label": "The Metropolitan Museum of Art · Hittite chronology", "url": "https://www.metmuseum.org/essays/the-hittites"}],
+    "references": [{"label": "Britannica · The Hittite empire", "url": "https://www.britannica.com/place/Anatolia/The-Hittite-empire"}, {"label": "The Metropolitan Museum of Art · Hittite chronology", "url": "https://www.metmuseum.org/essays/the-hittites"}, {"label": "Egyptian–Hittite peace treaty · surviving copies", "url": "https://en.wikipedia.org/wiki/Egyptian%E2%80%93Hittite_peace_treaty"}],
     "reigns": [
       ["Muršili II", null, -1295],
       ["Muwatalli II", -1295, null, {"label": "The Metropolitan Museum of Art · Hittite chronology", "url": "https://www.metmuseum.org/essays/the-hittites"}],
+      ["Ḫattušili III", null, null, {"label": "Egyptian–Hittite peace treaty · surviving copies", "url": "https://en.wikipedia.org/wiki/Egyptian%E2%80%93Hittite_peace_treaty", "attestedYear": -1259, "attestation": "Around 1259 BCE · The Egyptian and Hittite copies name Ḫattušili III and Ramesses II. The approximate treaty date does not settle the conflicting reign endpoints."}],
       ["Ḫuzziya (I)", null, null],
       ["Labarna I", null, null],
       ["Ḫattušili I", null, null],
@@ -1873,7 +1907,6 @@
       ["Šuppiluliuma I", null, null],
       ["Arnuwanda II", null, null],
       ["Muršili III", null, null],
-      ["Ḫattušili III", null, null, {"label": "The Metropolitan Museum of Art · Hittite chronology", "url": "https://www.metmuseum.org/essays/the-hittites"}],
       ["Tudḫaliya IV", null, null, {"label": "The Metropolitan Museum of Art · Hittite chronology", "url": "https://www.metmuseum.org/essays/the-hittites"}],
       ["Arnuwanda III", null, null],
       ["Šuppiluliuma II", null, null]
@@ -2059,33 +2092,48 @@
   },
   "194": {
     "source": "https://en.wikipedia.org/wiki/Toltec_Empire",
-    "coverage": "Later traditions name Mixcóatl and Ce Acatl Topiltzin Quetzalcóatl. Historical identity and reign endpoints remain uncertain.",
-    "references": [{"label": "Britannica · Toltec", "url": "https://www.britannica.com/topic/Toltec"}],
+    "coverage": "These names appear in competing Toltec historical traditions. Some may be alternate names or legendary figures. Dates and a single sequence cannot be confirmed, so unverified reign endpoints remain Unknown.",
+    "references": [{"label": "Britannica · Toltec", "url": "https://www.britannica.com/topic/Toltec"}, {"label": "Toltec dynastic traditions · comparative lists", "url": "https://en.wikipedia.org/wiki/Toltec_Empire"}],
     "reigns": [
       ["Mixcóatl (traditional leader)", null, null, {"label": "Britannica · Toltec traditions", "url": "https://www.britannica.com/topic/Toltec"}],
-      ["Ce Acatl Topiltzin Quetzalcóatl (traditional ruler)", null, null, {"label": "Britannica · Toltec traditions", "url": "https://www.britannica.com/topic/Toltec"}]
+      ["Ce Acatl Topiltzin Quetzalcóatl (traditional ruler)", null, null, {"label": "Britannica · Toltec traditions", "url": "https://www.britannica.com/topic/Toltec"}],
+      ["Chalchiuhtlanetzin (traditional name)", null, null, {"label": "Toltec dynastic traditions · conflicting lists", "url": "https://en.wikipedia.org/wiki/Toltec_Empire"}],
+      ["Ixtlilcuechahauac (traditional name)", null, null, {"label": "Toltec dynastic traditions · conflicting lists", "url": "https://en.wikipedia.org/wiki/Toltec_Empire"}],
+      ["Huetzin (traditional name)", null, null, {"label": "Toltec dynastic traditions · conflicting lists", "url": "https://en.wikipedia.org/wiki/Toltec_Empire"}],
+      ["Totepeuh (traditional name)", null, null, {"label": "Toltec dynastic traditions · conflicting lists", "url": "https://en.wikipedia.org/wiki/Toltec_Empire"}],
+      ["Nacazcayotl (traditional name)", null, null, {"label": "Toltec dynastic traditions · conflicting lists", "url": "https://en.wikipedia.org/wiki/Toltec_Empire"}],
+      ["Mitl (traditional name)", null, null, {"label": "Toltec dynastic traditions · conflicting lists", "url": "https://en.wikipedia.org/wiki/Toltec_Empire"}],
+      ["Xiuhtzaltzin (traditional name)", null, null, {"label": "Toltec dynastic traditions · conflicting lists", "url": "https://en.wikipedia.org/wiki/Toltec_Empire"}],
+      ["Tecpancaltzin Iztaccaltzin (traditional name)", null, null, {"label": "Toltec dynastic traditions · conflicting lists", "url": "https://en.wikipedia.org/wiki/Toltec_Empire"}],
+      ["Ilhuitimal (traditional name)", null, null, {"label": "Toltec dynastic traditions · conflicting lists", "url": "https://en.wikipedia.org/wiki/Toltec_Empire"}],
+      ["Matlacxochitl (traditional name)", null, null, {"label": "Toltec dynastic traditions · conflicting lists", "url": "https://en.wikipedia.org/wiki/Toltec_Empire"}],
+      ["Nauhyotzin (traditional name)", null, null, {"label": "Toltec dynastic traditions · conflicting lists", "url": "https://en.wikipedia.org/wiki/Toltec_Empire"}],
+      ["Matlaccoatzin (traditional name)", null, null, {"label": "Toltec dynastic traditions · conflicting lists", "url": "https://en.wikipedia.org/wiki/Toltec_Empire"}],
+      ["Tlilcoatzin (traditional name)", null, null, {"label": "Toltec dynastic traditions · conflicting lists", "url": "https://en.wikipedia.org/wiki/Toltec_Empire"}],
+      ["Huemac (traditional name)", null, null, {"label": "Toltec dynastic traditions · conflicting lists", "url": "https://en.wikipedia.org/wiki/Toltec_Empire"}]
     ]
   },
   "198": {
     "source": "https://en.wikipedia.org/wiki/Wari_culture",
-    "coverage": "The Cleveland Museum of Art discussion identifies regional elites and centres but supplies no named Wari succession. The atlas does not turn archaeological phases into individual reigns.",
-    "references": [{"label": "Cleveland Museum of Art · Wari", "url": "https://www.clevelandart.org/exhibitions/wari-lords-ancient-andes"}],
+    "coverage": "Museum and archaeological accounts explore Wari elites and centres. The reviewed records do not name a sovereign succession with individual dates.",
+    "references": [{"label": "Cleveland Museum of Art · Wari", "url": "https://www.clevelandart.org/exhibitions/wari-lords-ancient-andes"}, {"label": "World History Encyclopedia · Wari Civilization", "url": "https://www.worldhistory.org/Wari_Civilization/"}],
     "reigns": []
   },
   "199": {
     "source": "https://en.wikipedia.org/wiki/Chimor",
-    "coverage": "Traditional ruler names survive. UNESCO documents Chan Chan as the Chimú capital, and Britannica dates the Inca conquest to approximately 1465–1470. These dates do not fix a precise reign for Minchancaman.",
-    "references": [{"label": "Britannica · Chimú", "url": "https://www.britannica.com/topic/Chimu"}, {"label": "UNESCO · Chan Chan Archaeological Zone", "url": "https://whc.unesco.org/en/list/366/"}],
+    "coverage": "The consulted history names Guacricur between Tacaynamo and Ñancempinco. Further intermediate rulers remain unnamed in that account, and no exact reign range is established for Guacricur.",
+    "references": [{"label": "Britannica · Chimú", "url": "https://www.britannica.com/topic/Chimu"}, {"label": "UNESCO · Chan Chan Archaeological Zone", "url": "https://whc.unesco.org/en/list/366/"}, {"label": "Chimor · early Chimú expansion and succession", "url": "https://en.wikipedia.org/wiki/Chimor"}],
     "reigns": [
       ["Tacaynamo", null, null],
       ["Ñancempinco", null, null],
-      ["Minchancaman", null, null, {"label": "Chimor · rulers and the Inca conquest", "url": "https://en.wikipedia.org/wiki/Chimor"}]
+      ["Minchancaman", null, null, {"label": "Chimor · rulers and the Inca conquest", "url": "https://en.wikipedia.org/wiki/Chimor"}],
+      ["Guacricur (traditional Chimú ruler)", null, null, {"label": "Chimor history · early succession", "url": "https://en.wikipedia.org/wiki/Chimor"}]
     ]
   },
   "202": {
     "source": "https://en.wikipedia.org/wiki/Tiwanaku",
-    "coverage": "UNESCO documents Tiwanaku’s ceremonial and political centre. The reviewed archaeology provides no named sovereign sequence with individual reign dates.",
-    "references": [{"label": "UNESCO · Tiwanaku archaeological site", "url": "https://whc.unesco.org/en/list/567/"}],
+    "coverage": "UNESCO and Britannica describe Tiwanaku’s political centre and archaeological sequence. No named sovereign succession is established in the reviewed records.",
+    "references": [{"label": "UNESCO · Tiwanaku archaeological site", "url": "https://whc.unesco.org/en/list/567/"}, {"label": "Britannica · Tiwanaku archaeology", "url": "https://www.britannica.com/place/Tiwanaku"}],
     "reigns": []
   },
   "203": {
@@ -2105,12 +2153,17 @@
   },
   "216": {
     "source": "https://en.wikipedia.org/wiki/Comanche",
-    "coverage": "The Comanche had autonomous bands and distinct leaders. Documented actions appear as timeline milestones. A milestone year does not establish a band leader’s accession or end year.",
-    "references": [{"label": "Britannica · Comanche bands and leaders", "url": "https://www.britannica.com/topic/Comanche-people"}, {"label": "Texas State Historical Association · Buffalo Hump", "url": "https://www.tshaonline.org/handbook/entries/buffalo-hump"}],
+    "coverage": "The Comanche had autonomous bands. Signed treaties record several named leaders. Timeline milestones date the documented event, and the leadership endpoints remain Unknown.",
+    "references": [{"label": "Britannica · Comanche bands and leaders", "url": "https://www.britannica.com/topic/Comanche-people"}, {"label": "Texas State Historical Association · Buffalo Hump", "url": "https://www.tshaonline.org/handbook/entries/buffalo-hump"}, {"label": "Oklahoma State University · Medicine Lodge treaty transcript", "url": "https://treaties.okstate.edu/treaties/treaty-with-the-kiowa-and-comanche-1867-0977"}, {"label": "Comanche Nation · Nation history and organization", "url": "https://comanchenation.com/about/"}],
     "reigns": [
-      ["Peta Nocona", null, null],
+      ["Buffalo Hump (Penateka war chief)", null, null, {"label": "Texas State Historical Association · Buffalo Hump", "url": "https://www.tshaonline.org/handbook/entries/buffalo-hump", "attestedYear": 1846, "attestation": "1846 CE · Buffalo Hump led the Comanche delegation that signed the Council Springs treaty. This documents his role in 1846, while leadership endpoints are Unknown."}],
+      ["Iron Jacket (Comanche chief)", null, null, {"label": "Texas State Historical Association · Iron Jacket", "url": "https://www.tshaonline.org/handbook/entries/iron-jacket", "attestedYear": 1858, "attestation": "1858 CE · Iron Jacket was killed in battle. The account records his activity in 1858 without establishing when he assumed band leadership."}],
+      ["Ten Bears (Yamparika leader)", null, null, {"label": "Oklahoma State University · 1867 treaty transcript", "url": "https://treaties.okstate.edu/treaties/treaty-with-the-kiowa-and-comanche-1867-0977", "attestedYear": 1867, "attestation": "1867 CE · The Medicine Lodge treaty names Ten Bears in the Comanche delegation. It does not establish his start or end year as band leader."}],
+      ["Horseback (Nokoni leader)", null, null, {"label": "Oklahoma State University · 1867 treaty transcript", "url": "https://treaties.okstate.edu/treaties/treaty-with-the-kiowa-and-comanche-1867-0977", "attestedYear": 1867, "attestation": "1867 CE · Horseback appears as Horse’s Back in the Comanche delegation on the treaty. His leadership endpoints remain Unknown."}],
+      ["Tosahwi (Penateka leader)", null, null, {"label": "Oklahoma State University · 1867 treaty transcript", "url": "https://treaties.okstate.edu/treaties/treaty-with-the-kiowa-and-comanche-1867-0977", "attestedYear": 1867, "attestation": "1867 CE · Tosahwi is recorded as To-sa-in or Silver Brooch in the Comanche delegation. His leadership endpoints remain Unknown."}],
+      ["Howea (Yamparika leader)", null, null, {"label": "Oklahoma State University · 1867 treaty transcript", "url": "https://treaties.okstate.edu/treaties/treaty-with-the-kiowa-and-comanche-1867-0977", "attestedYear": 1867, "attestation": "1867 CE · Howea is recorded as Ho-we-ar or Gap in the Woods in the Comanche delegation. The treaty does not give a reign range."}],
       ["Quanah Parker (Quahada leader)", null, null, {"label": "Texas State Historical Association · Quanah Parker", "url": "https://www.tshaonline.org/handbook/entries/parker-quanah", "attestedYear": 1874, "attestation": "1874 CE · Quanah Parker led the Quahada assault at Adobe Walls. The chronology does not provide the endpoints of his band leadership."}],
-      ["Buffalo Hump (Penateka war chief)", null, null, {"label": "Texas State Historical Association · Buffalo Hump", "url": "https://www.tshaonline.org/handbook/entries/buffalo-hump", "attestedYear": 1846, "attestation": "1846 CE · Buffalo Hump led the Comanche delegation that signed the Council Springs treaty. This documents his role in 1846, while leadership endpoints are Unknown."}]
+      ["Peta Nocona", null, null]
     ]
   },
   "229": {
@@ -2326,9 +2379,9 @@
     "coverage": "The Central Asian Hephthalite chronology is fragmentary. Toramāṇa and Mihirakula are included as the Indian Huna line discussed in Iranica. Their names and activity do not establish a continuous imperial succession or exact reign years.",
     "references": [{"label": "Britannica · Hephthalites", "url": "https://www.britannica.com/topic/Hephthalite"}, {"label": "Encyclopaedia Iranica · Hephthalites", "url": "https://www.iranicaonline.org/articles/hephthalites"}, {"label": "Britannica · Mihirakula", "url": "https://www.britannica.com/biography/Mihirakula"}],
     "reigns": [
-      ["Akhsunwar", null, null],
       ["Toramāṇa (Indian Huna ruler)", null, null, {"label": "Encyclopaedia Iranica · Hephthalites", "url": "https://www.iranicaonline.org/articles/hephthalites", "attestedYear": 510, "attestation": "Around 510 CE · Iranica places Toramāṇa’s expansion in northern and western India around this year. His reign endpoints remain Unknown."}],
-      ["Mihirakula (Indian Huna ruler)", null, null, {"label": "Encyclopaedia Iranica · Hephthalites", "url": "https://www.iranicaonline.org/articles/hephthalites", "attestedYear": 525, "attestation": "Around 525 CE · One published chronology places Mihirakula’s succession around this time. A confirmed reign range is unavailable."}]
+      ["Mihirakula (Indian Huna ruler)", null, null, {"label": "Encyclopaedia Iranica · Hephthalites", "url": "https://www.iranicaonline.org/articles/hephthalites", "attestedYear": 525, "attestation": "Around 525 CE · One published chronology places Mihirakula’s succession around this time. A confirmed reign range is unavailable."}],
+      ["Akhsunwar", null, null]
     ]
   },
   "359": {
@@ -2373,7 +2426,7 @@
     "source": "https://en.wikipedia.org/wiki/Satavahana_dynasty#List_of_rulers",
     "coverage": "Includes rulers attested in inscriptions, coins or competing king lists. Different identifications and chronological anchors prevent assigning reliable calendar endpoints to these reigns.",
     "approximate": true,
-    "references": [{"label": "Satavahana inscriptions and chronology · dynasty overview", "url": "https://en.wikipedia.org/wiki/Satavahana_dynasty#History"}],
+    "references": [{"label": "Satavahana inscriptions and chronology · dynasty overview", "url": "https://en.wikipedia.org/wiki/Satavahana_dynasty#History"}, {"label": "Satavahana chronology and inscriptions", "url": "https://en.wikipedia.org/wiki/Satavahana_dynasty"}],
     "reigns": [
       ["Gautamiputra Satakarni", null, null],
       ["Vasishthiputra Pulumavi", null, null],
@@ -2656,12 +2709,17 @@
   },
   "725": {
     "source": "https://en.wikipedia.org/wiki/Comanche",
-    "coverage": "The Comanche had autonomous bands and distinct leaders. Documented actions appear as timeline milestones. A milestone year does not establish a band leader’s accession or end year.",
-    "references": [{"label": "Britannica · Comanche bands and leaders", "url": "https://www.britannica.com/topic/Comanche-people"}, {"label": "Texas State Historical Association · Buffalo Hump", "url": "https://www.tshaonline.org/handbook/entries/buffalo-hump"}],
+    "coverage": "The Comanche had autonomous bands. Signed treaties record several named leaders. Timeline milestones date the documented event, and the leadership endpoints remain Unknown.",
+    "references": [{"label": "Britannica · Comanche bands and leaders", "url": "https://www.britannica.com/topic/Comanche-people"}, {"label": "Texas State Historical Association · Buffalo Hump", "url": "https://www.tshaonline.org/handbook/entries/buffalo-hump"}, {"label": "Oklahoma State University · Medicine Lodge treaty transcript", "url": "https://treaties.okstate.edu/treaties/treaty-with-the-kiowa-and-comanche-1867-0977"}, {"label": "Comanche Nation · Nation history and organization", "url": "https://comanchenation.com/about/"}],
     "reigns": [
-      ["Peta Nocona", null, null],
+      ["Buffalo Hump (Penateka war chief)", null, null, {"label": "Texas State Historical Association · Buffalo Hump", "url": "https://www.tshaonline.org/handbook/entries/buffalo-hump", "attestedYear": 1846, "attestation": "1846 CE · Buffalo Hump led the Comanche delegation that signed the Council Springs treaty. This documents his role in 1846, while leadership endpoints are Unknown."}],
+      ["Iron Jacket (Comanche chief)", null, null, {"label": "Texas State Historical Association · Iron Jacket", "url": "https://www.tshaonline.org/handbook/entries/iron-jacket", "attestedYear": 1858, "attestation": "1858 CE · Iron Jacket was killed in battle. The account records his activity in 1858 without establishing when he assumed band leadership."}],
+      ["Ten Bears (Yamparika leader)", null, null, {"label": "Oklahoma State University · 1867 treaty transcript", "url": "https://treaties.okstate.edu/treaties/treaty-with-the-kiowa-and-comanche-1867-0977", "attestedYear": 1867, "attestation": "1867 CE · The Medicine Lodge treaty names Ten Bears in the Comanche delegation. It does not establish his start or end year as band leader."}],
+      ["Horseback (Nokoni leader)", null, null, {"label": "Oklahoma State University · 1867 treaty transcript", "url": "https://treaties.okstate.edu/treaties/treaty-with-the-kiowa-and-comanche-1867-0977", "attestedYear": 1867, "attestation": "1867 CE · Horseback appears as Horse’s Back in the Comanche delegation on the treaty. His leadership endpoints remain Unknown."}],
+      ["Tosahwi (Penateka leader)", null, null, {"label": "Oklahoma State University · 1867 treaty transcript", "url": "https://treaties.okstate.edu/treaties/treaty-with-the-kiowa-and-comanche-1867-0977", "attestedYear": 1867, "attestation": "1867 CE · Tosahwi is recorded as To-sa-in or Silver Brooch in the Comanche delegation. His leadership endpoints remain Unknown."}],
+      ["Howea (Yamparika leader)", null, null, {"label": "Oklahoma State University · 1867 treaty transcript", "url": "https://treaties.okstate.edu/treaties/treaty-with-the-kiowa-and-comanche-1867-0977", "attestedYear": 1867, "attestation": "1867 CE · Howea is recorded as Ho-we-ar or Gap in the Woods in the Comanche delegation. The treaty does not give a reign range."}],
       ["Quanah Parker (Quahada leader)", null, null, {"label": "Texas State Historical Association · Quanah Parker", "url": "https://www.tshaonline.org/handbook/entries/parker-quanah", "attestedYear": 1874, "attestation": "1874 CE · Quanah Parker led the Quahada assault at Adobe Walls. The chronology does not provide the endpoints of his band leadership."}],
-      ["Buffalo Hump (Penateka war chief)", null, null, {"label": "Texas State Historical Association · Buffalo Hump", "url": "https://www.tshaonline.org/handbook/entries/buffalo-hump", "attestedYear": 1846, "attestation": "1846 CE · Buffalo Hump led the Comanche delegation that signed the Council Springs treaty. This documents his role in 1846, while leadership endpoints are Unknown."}]
+      ["Peta Nocona", null, null]
     ]
   },
   "730": {
@@ -2675,7 +2733,7 @@
   "764": {
     "source": "https://en.wikipedia.org/wiki/Yap_Empire",
     "coverage": "The reviewed Yap sources describe the chiefs of Gatchaper and Gagil and the sawey tribute system. The founder Yangolap is presented as mythical. The sources supply no dated line of individual chiefs for this atlas polity.",
-    "references": [{"label": "Britannica · Yap", "url": "https://www.britannica.com/place/Yap-islands-Micronesia"}, {"label": "Yapese Empire · sawey tribute system and chiefs of Gagil", "url": "https://en.wikipedia.org/wiki/Yapese_Empire"}],
+    "references": [{"label": "Britannica · Yap", "url": "https://www.britannica.com/place/Yap-islands-Micronesia"}, {"label": "Yapese Empire · sawey tribute system and chiefs of Gagil", "url": "https://en.wikipedia.org/wiki/Yapese_Empire"}, {"label": "Yap · history of the island and the tribute network", "url": "https://en.wikipedia.org/wiki/Yap#History"}],
     "reigns": []
   },
   "831": {
@@ -2706,7 +2764,7 @@
   "981": {
     "source": "https://en.wikipedia.org/wiki/Sosso_Empire",
     "coverage": "The defeat of Soumaoro Kanté at Kirina is conventionally dated to 1235. This identifies his activity at that point without confirming either end of his reign.",
-    "references": [{"label": "World History Encyclopedia · Sundiata Keita", "url": "https://www.worldhistory.org/Sundiata_Keita/"}],
+    "references": [{"label": "World History Encyclopedia · Sundiata Keita", "url": "https://www.worldhistory.org/Sundiata_Keita/"}, {"label": "Sosso history · Soumaoro and the fall of Sosso", "url": "https://en.wikipedia.org/wiki/Sosso_Empire"}],
     "reigns": [
       ["Soumaoro Kanté", null, null, {"label": "World History Encyclopedia · Sundiata Keita", "url": "https://www.worldhistory.org/Sundiata_Keita/", "attestedYear": 1235, "attestation": "Around 1235 CE · Soumaoro Kanté was defeated at Kirina. This is a documented historical milestone and does not fix his reign dates."}]
     ]
@@ -2714,6 +2772,7 @@
   "994": {
     "source": "https://en.wikipedia.org/wiki/Kitara_Empire",
     "coverage": "Kitara’s dynastic accounts differ by region. Isaza and Bukuku are named in predecessor accounts, and the Chwezi succession is preserved in oral histories. None of these accounts establishes exact reign years.",
+    "references": [{"label": "Kitara · conflicting accounts of the succession", "url": "https://en.wikipedia.org/wiki/Empire_of_Kitara#History"}],
     "reigns": [
       ["Isaza (traditional predecessor)", null, null, {"label": "Kitara · oral traditions", "url": "https://en.wikipedia.org/wiki/Kitara_Empire"}],
       ["Bukuku (traditional ruler)", null, null, {"label": "Kitara · oral traditions", "url": "https://en.wikipedia.org/wiki/Kitara_Empire"}],
