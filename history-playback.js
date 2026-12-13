@@ -147,7 +147,8 @@ export function mountBoundaryPlayback(L,map,atlasData,setFocus) {
     updateHistoryText(year);
     const active = rulerIndex ?? reigns.findLastIndex(ruler => ruler.reign_start <= year && ruler.reign_end >= year &&
       Number.isInteger(ruler.reign_start) && Number.isInteger(ruler.reign_end));
-    get('ruler-title').textContent = 'Ruler at this point';
+    get('ruler-title').textContent = reigns[active]?.attestedYear === year
+      ? 'Leader documented at this point' : 'Ruler at this point';
     rulers.value = active < 0 ? '' : String(active);
     pickRuler();
   }

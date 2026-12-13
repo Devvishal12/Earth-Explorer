@@ -341,7 +341,7 @@
   },
   "22": {
     "source": "https://en.wikipedia.org/wiki/Songhai_Empire",
-    "coverage": "Imperial Sonni and Askia lines. Later contenders are omitted.",
+    "coverage": "Imperial Sonni and Askia reigns, plus the two Dendi successors whose terms began in the fall year. Later Dendi reigns extend beyond this atlas entry.",
     "reigns": [
       ["Sonni Ali", 1464, 1492],
       ["Sonni Baru", 1492, 1493],
@@ -353,88 +353,107 @@
       ["Askia Dawud", 1549, 1582],
       ["Askia Al-Hajj", 1582, 1586],
       ["Askia Mohammed Bani", 1586, 1588],
-      ["Askia Ishaq II", 1588, 1591]
+      ["Askia Ishaq II", 1588, 1591],
+      ["Muhammad Gao (Dendi succession)", 1591, 1591, {"label": "Songhai Empire · Dendi succession", "url": "https://en.wikipedia.org/wiki/Songhai_Empire"}],
+      ["Nuh (Dendi successor)", 1591, 1599, {"label": "Songhai Empire · Dendi succession", "url": "https://en.wikipedia.org/wiki/Songhai_Empire"}]
     ]
   },
   "24": {
     "source": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia",
-    "coverage": "Dated Ethiopian emperors. Contested, repeated and coexisting reigns may overlap.",
+    "coverage": "Ethiopian succession with repeated and interrupted reigns split into separate entries. Rival claimants can overlap. The foreign occupation is not presented as part of an uninterrupted personal reign.",
+    "references": [{"label": "Italian occupation and liberation · Britannica Ethiopia", "url": "https://www.britannica.com/place/Ethiopia/Ethiopia-under-Haile-Selassie-I"}],
     "reigns": [
-      ["Yekuno Amlak", 1270, 1285],
-      ["Yagbe'u Seyon", 1285, 1294],
-      ["Senfa Ared IV", 1294, 1295],
-      ["Hezba Asgad", 1295, 1296],
-      ["Qedma Asgad", 1296, 1297],
-      ["Jan Asgad", 1297, 1298],
-      ["Saba Asgad", 1298, 1299],
-      ["Wedem Arad", 1299, 1314],
-      ["Amda Seyon I", 1314, 1344],
-      ["Newaya Krestos", 1344, 1372],
-      ["Newaya Maryam", 1372, 1382],
-      ["Dawit I", 1382, 1413],
-      ["Tewodros I", 1413, 1414],
-      ["Yeshaq I", 1414, 1429],
-      ["Andreyas", 1429, 1430],
-      ["Takla Maryam", 1430, 1433],
-      ["Sarwe Iyasus", 1433, 1433],
-      ["Amda Iyasus", 1433, 1434],
-      ["Zara Yaqob", 1434, 1468],
-      ["Baeda Maryam I", 1468, 1478],
-      ["Eskender", 1478, 1494],
-      ["Amda Seyon II", 1494, 1494],
-      ["Na'od", 1494, 1508],
-      ["Dawit II or Libne Dengel", 1508, 1540],
-      ["Gelawdewos", 1540, 1559],
-      ["Menas", 1559, 1563],
-      ["Sarsa Dengel", 1563, 1597],
-      ["Yaqob", 1597, 1603],
-      ["Za Dengel", 1603, 1604],
-      ["Susenyos ISusenyos the Catholic", 1606, 1632],
-      ["Fasilides", 1632, 1667],
-      ["Yohannes I", 1667, 1682],
-      ["Iyasu IIyasu the Great", 1682, 1706],
-      ["Yeshaq Iyasu", 1685, 1685],
-      ["Tekle Haymanot ITekle Haymanot the Cursed", 1706, 1708],
-      ["Amda Seyon", 1707, 1707],
-      ["Tewoflos", 1708, 1711],
-      ["Nebahne Yohannes", 1709, 1710],
-      ["Yostos", 1711, 1716],
-      ["Dawit IIIDawit the Singer", 1716, 1721],
-      ["Bakaffa", 1721, 1730],
-      ["Iyasu II", 1730, 1755],
-      ["Hezqeyas", 1736, 1737],
-      ["Iyoas I", 1755, 1769],
-      ["Yohannes II", 1769, 1769],
-      ["Tekle Haymanot II", 1769, 1770],
-      ["Susenyos II", 1770, 1770],
-      ["Salomon II", 1777, 1779],
-      ["Tekle Giyorgis I", 1779, 1784],
-      ["Iyasu III", 1784, 1788],
-      ["Iyasu", 1787, 1788],
-      ["Baeda Maryam", 1787, 1788],
-      ["Tekle Haymanot", 1788, 1789],
-      ["Hezqeyas", 1789, 1794],
-      ["Baeda Maryam II", 1795, 1795],
-      ["Salomon III", 1796, 1797],
-      ["Yonas", 1797, 1798],
-      ["Demetros", 1799, 1800],
-      ["Egwale Seyon", 1801, 1818],
-      ["Iyoas II", 1818, 1821],
-      ["Gigar", 1821, 1826],
-      ["Baeda Maryam III", 1826, 1826],
-      ["Iyasu IV", 1830, 1832],
-      ["Gebre Krestos", 1832, 1832],
-      ["Sahle Dengel", 1832, 1832],
-      ["Egwale Anbesa", 1832, 1832],
-      ["Yohannes III", 1840, 1841],
-      ["Tewodros II", 1855, 1868],
-      ["Tekle Giyorgis II", 1868, 1871],
-      ["Yohannes IV", 1871, 1889],
-      ["Menelik II", 1889, 1913],
-      ["Lij IyasuIyasu V", 1913, 1916],
-      ["Zewditu", 1916, 1930],
-      ["Haile Selassie", 1930, 1974],
-      ["Amha SelassieCrown Prince Asfaw Wossen", 1974, 1975]
+      ["Yekuno Amlak", 1270, 1285, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Yagbe'u Seyon", 1285, 1294, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Senfa Ared IV", 1294, 1295, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Hezba Asgad", 1295, 1296, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Qedma Asgad", 1296, 1297, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Jan Asgad", 1297, 1298, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Saba Asgad", 1298, 1299, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Wedem Arad", 1299, 1314, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Amda Seyon I", 1314, 1344, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Newaya Krestos", 1344, 1372, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Newaya Maryam", 1372, 1382, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Dawit I", 1382, 1413, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Tewodros I", 1413, 1414, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Yeshaq I", 1414, 1429, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Andreyas", 1429, 1430, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Takla Maryam", 1430, 1433, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Sarwe Iyasus", 1433, 1433, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Amda Iyasus", 1433, 1434, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Zara Yaqob", 1434, 1468, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Baeda Maryam I", 1468, 1478, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Eskender", 1478, 1494, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Amda Seyon II", 1494, 1494, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Na'od", 1494, 1508, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Dawit II or Libne Dengel", 1508, 1540, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Gelawdewos", 1540, 1559, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Menas", 1559, 1563, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Sarsa Dengel", 1563, 1597, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Yaqob (reign 1)", 1597, 1603, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Za Dengel", 1603, 1604, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Yaqob (reign 2)", 1604, 1606, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Susenyos ISusenyos the Catholic", 1606, 1632, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Fasilides", 1632, 1667, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Yohannes I", 1667, 1682, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Iyasu IIyasu the Great", 1682, 1706, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Yeshaq Iyasu", 1685, 1685, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Tekle Haymanot ITekle Haymanot the Cursed", 1706, 1708, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Amda Seyon", 1707, 1707, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Tewoflos", 1708, 1711, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Nebahne Yohannes", 1709, 1710, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Yostos", 1711, 1716, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Dawit IIIDawit the Singer", 1716, 1721, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Bakaffa", 1721, 1730, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Iyasu II", 1730, 1755, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Hezqeyas", 1736, 1737, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Iyoas I", 1755, 1769, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Yohannes II", 1769, 1769, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Tekle Haymanot II (reign 1)", 1769, 1770, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Tekle Haymanot II (reign 2)", 1770, 1777, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Susenyos II", 1770, 1770, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Salomon II", 1777, 1779, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Tekle Giyorgis I (reign 1)", 1779, 1784, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Iyasu III", 1784, 1788, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Iyasu", 1787, 1788, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Baeda Maryam", 1787, 1788, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Tekle Giyorgis I (reign 2)", 1788, 1789, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Tekle Haymanot", 1788, 1789, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Hezqeyas", 1789, 1794, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Tekle Giyorgis I (reign 3)", 1794, 1795, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Tekle Giyorgis I (reign 4)", 1795, 1796, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Baeda Maryam II", 1795, 1795, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Salomon III (reign 1)", 1796, 1797, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Yonas", 1797, 1798, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Tekle Giyorgis I (reign 5)", 1798, 1799, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Salomon III (reign 2)", 1799, 1799, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Demetros (reign 1)", 1799, 1800, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Tekle Giyorgis I (reign 6)", 1800, 1800, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Demetros (reign 2)", 1800, 1801, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Egwale Seyon", 1801, 1818, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Iyoas II", 1818, 1821, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Gigar (reign 1)", 1821, 1826, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Gigar (reign 2)", 1826, 1830, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Baeda Maryam III", 1826, 1826, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Iyasu IV", 1830, 1832, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Gebre Krestos (reign 1)", 1832, 1832, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Gebre Krestos (reign 2)", 1832, 1832, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Sahle Dengel (reign 1)", 1832, 1832, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Sahle Dengel (reign 2)", 1832, 1840, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Egwale Anbesa", 1832, 1832, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Yohannes III (reign 1)", 1840, 1841, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Sahle Dengel (reign 3)", 1841, 1845, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Sahle Dengel (reign 4)", 1845, 1850, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Yohannes III (reign 2)", 1845, 1845, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Yohannes III (reign 3)", 1850, 1851, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Sahle Dengel (reign 5)", 1851, 1855, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Tewodros II", 1855, 1868, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Tekle Giyorgis II", 1868, 1871, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Yohannes IV", 1871, 1889, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Menelik II", 1889, 1913, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Lij Iyasu Iyasu V", 1913, 1916, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Zewditu", 1916, 1930, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}],
+      ["Haile Selassie (includes years in exile)", 1930, 1974, {"label": "List of emperors of Ethiopia", "url": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia"}]
     ]
   },
   "28": {
@@ -982,24 +1001,17 @@
       ["Huvishka", 150, 190],
       ["Vasudeva I", 190, 230],
       ["Kanishka II", 230, 247],
-      ["Kanishka II", 230, 247],
-      ["Vashishka", 247, 267],
       ["Vashishka", 247, 267],
       ["Kanishka III", 267, 270],
-      ["Kanishka III", 267, 270],
-      ["Vasudeva II", 270, 300],
       ["Vasudeva II", 270, 300],
       ["Mahi", 300, 305],
-      ["Mahi", 300, 305],
       ["Shaka", 305, 335],
-      ["Shaka", 305, 335],
-      ["Kipunada", null, null],
       ["Kipunada", null, null]
     ]
   },
   "119": {
     "source": "https://en.wikipedia.org/wiki/Timurid_Empire",
-    "coverage": "Selected principal Timurid rulers. Regional branches often ruled concurrently.",
+    "coverage": "Principal Timurid rulers plus several named regional rulers and rival claimants. Offices and territories overlapped. This roster does not infer calendar endpoints for regional tenures from the central succession.",
     "reigns": [
       ["Timur", 1370, 1405],
       ["Khalil Sultan (Samarkand)", 1405, 1409],
@@ -1009,7 +1021,15 @@
       ["Abdullah Mirza", 1450, 1451],
       ["Abu Sa'id Mirza", 1451, 1469],
       ["Sultan Husayn Bayqara (Herat)", 1469, 1506],
-      ["Badi al-Zaman and Muzaffar Husayn (Herat)", 1506, 1507]
+      ["Badi al-Zaman and Muzaffar Husayn (Herat)", 1506, 1507],
+      ["Pir Muhammad ibn Jahangir", null, null, {"label": "Timurid Empire · imperial and regional rulers", "url": "https://en.wikipedia.org/wiki/Timurid_Empire"}],
+      ["Sultan Muhammad bin Baysonqor", null, null, {"label": "Timurid Empire · imperial and regional rulers", "url": "https://en.wikipedia.org/wiki/Timurid_Empire"}],
+      ["Abul-Qasim Babur Mirza", null, null, {"label": "Timurid Empire · imperial and regional rulers", "url": "https://en.wikipedia.org/wiki/Timurid_Empire"}],
+      ["Sultan Ahmed Mirza", null, null, {"label": "Timurid Empire · imperial and regional rulers", "url": "https://en.wikipedia.org/wiki/Timurid_Empire"}],
+      ["Sultan Mahmud Mirza", null, null, {"label": "Timurid Empire · imperial and regional rulers", "url": "https://en.wikipedia.org/wiki/Timurid_Empire"}],
+      ["Mirza Shah Mahmud", null, null, {"label": "Timurid Empire · imperial and regional rulers", "url": "https://en.wikipedia.org/wiki/Timurid_Empire"}],
+      ["Ibrahim Mirza bin Ala-ud-Daulah", null, null, {"label": "Timurid Empire · imperial and regional rulers", "url": "https://en.wikipedia.org/wiki/Timurid_Empire"}],
+      ["Yadgar Muhammad Mirza", null, null, {"label": "Timurid Empire · imperial and regional rulers", "url": "https://en.wikipedia.org/wiki/Timurid_Empire"}]
     ]
   },
   "120": {
@@ -1202,17 +1222,17 @@
   },
   "133": {
     "source": "https://en.wikipedia.org/wiki/Pala_Empire#List_of_rulers",
-    "coverage": "Includes rulers named in the Pala chronology comparison. Years that differ across published chronologies remain Unknown.",
-    "references": [{"label": "Banglapedia · Pala Dynasty", "url": "https://en.banglapedia.org/index.php/Pala_Dynasty"}],
+    "coverage": "The succession is partly established by inscriptions, including the Jagjivanpur copperplate that names Mahendrapala. The published absolute chronologies disagree, so unconfirmed calendar endpoints remain Unknown.",
+    "references": [{"label": "Banglapedia · Pala Dynasty", "url": "https://en.banglapedia.org/index.php/Pala_Dynasty"}, {"label": "Banglapedia · Jagjivanpur inscription", "url": "https://en.banglapedia.org/index.php/Jagjivanpur"}],
     "reigns": [
       ["Palapala", 1165, null],
-      ["Gopala I", null, null],
+      ["Gopala I", null, null, {"label": "Banglapedia · Pala Dynasty", "url": "https://en.banglapedia.org/index.php/Pala_Dynasty"}],
       ["Dharmapala", null, null],
-      ["Devapala", null, null],
-      ["Mahendrapala", null, null],
+      ["Devapala", null, null, {"label": "Banglapedia · Pala Dynasty", "url": "https://en.banglapedia.org/index.php/Pala_Dynasty"}],
+      ["Mahendrapala", null, null, {"label": "Banglapedia · Pala Dynasty", "url": "https://en.banglapedia.org/index.php/Pala_Dynasty"}],
       ["Shurapala I", null, null],
       ["Gopala II", null, null],
-      ["Vigrahapala I", null, null],
+      ["Vigrahapala I", null, null, {"label": "Banglapedia · Pala Dynasty", "url": "https://en.banglapedia.org/index.php/Pala_Dynasty"}],
       ["Narayanapala", null, null],
       ["Rajyapala", null, null],
       ["Gopala III", null, null],
@@ -1222,7 +1242,7 @@
       ["Vigrahapala III", null, null],
       ["Mahipala II", null, null],
       ["Shurapala II", null, null],
-      ["Ramapala", null, null],
+      ["Ramapala", null, null, {"label": "Banglapedia · Pala Dynasty", "url": "https://en.banglapedia.org/index.php/Pala_Dynasty"}],
       ["Kumarapala", null, null],
       ["Gopala IV", null, null],
       ["Madanapala", null, null],
@@ -1366,10 +1386,11 @@
   },
   "146": {
     "source": "https://en.wikipedia.org/wiki/Ghana_Empire",
-    "coverage": "Tunka Manin is attested in al-Bakri’s account. The cited chronology does not establish both accession and end dates.",
-    "references": [{"label": "Britannica · Historical Ghana", "url": "https://www.britannica.com/place/Ghana-historical-West-African-empire"}],
+    "coverage": "Al-Bakri names Tunka Manin and his predecessor Bassi. The regnal chronology is disputed, and the possible conquest in 1076 is not treated as a confirmed end of Manin’s reign.",
+    "references": [{"label": "Britannica · Historical Ghana", "url": "https://www.britannica.com/place/Ghana-historical-West-African-empire"}, {"label": "World History Encyclopedia · Ghana Empire", "url": "https://www.worldhistory.org/Ghana_Empire/"}],
     "reigns": [
-      ["Tunka Manin", null, null]
+      ["Ghana Bassi", null, null, {"label": "Tunka Manin · predecessor in al-Bakri’s account", "url": "https://en.wikipedia.org/wiki/Tunka_Manin"}],
+      ["Tunka Manin", null, null, {"label": "Tunka Manin · accession chronology", "url": "https://en.wikipedia.org/wiki/Tunka_Manin", "attestedYear": 1063, "attestation": "Around 1063 CE · One chronology places Manin’s coronation around this time. Exact reign endpoints remain Unknown."}]
     ]
   },
   "147": {
@@ -1663,9 +1684,9 @@
   },
   "165": {
     "source": "https://en.wikipedia.org/wiki/Ajuran_Sultanate",
-    "coverage": "Rasul ibn Ali is named in the sixteenth-century tradition. His accession and end dates are not established.",
+    "coverage": "The sources identify Rasul ibn Ali and the ruling Garen house. Membership in that house does not establish an individual’s tenure, so unconfirmed reign dates remain Unknown.",
     "reigns": [
-      ["Rasul ibn Ali", null, null]
+      ["Rasul ibn Ali", null, null, {"label": "Ajuran Sultanate · recorded imam", "url": "https://en.wikipedia.org/wiki/Ajuran_Sultanate"}]
     ]
   },
   "166": {
@@ -1729,10 +1750,11 @@
   },
   "167": {
     "source": "https://en.wikipedia.org/wiki/Kaabu",
-    "coverage": "Oral histories name Sama Koli as the first ruler. Janke Waali died during the final battle at Kansala, conventionally dated to 1867. Neither accession is securely dated.",
+    "coverage": "Kaabu histories name Sama Koli, Sala Sane and Janke Waali. The foundation of Kansala identifies Sala Sane without establishing his reign dates. Janke Waali’s death is associated with the final battle at Kansala in 1867.",
     "reigns": [
-      ["Janke Waali", null, 1867],
-      ["Sama Koli", null, null]
+      ["Janke Waali", null, 1867, {"label": "Kaabu history · Battle of Kansala", "url": "https://en.wikipedia.org/wiki/Kaabu"}],
+      ["Sama Koli", null, null],
+      ["Sala Sane (founded Kansala)", null, null, {"label": "Kaabu history · founding of Kansala", "url": "https://en.wikipedia.org/wiki/Kaabu#Independence"}]
     ]
   },
   "170": {
@@ -1821,10 +1843,12 @@
   },
   "172": {
     "source": "https://en.wikipedia.org/wiki/List_of_Hittite_kings",
-    "coverage": "Includes named rulers from the Old, Middle and New Kingdom lists. Years are approximate even where chronologies agree. Conflicting or unconfirmed endpoints are Unknown.",
+    "coverage": "Includes rulers in the Old, Middle and New Kingdom lists. The Met and published regnal chronologies disagree on several absolute dates. Conflicting endpoints are Unknown.",
     "approximate": true,
-    "references": [{"label": "Britannica · The Hittite empire", "url": "https://www.britannica.com/place/Anatolia/The-Hittite-empire"}],
+    "references": [{"label": "Britannica · The Hittite empire", "url": "https://www.britannica.com/place/Anatolia/The-Hittite-empire"}, {"label": "The Metropolitan Museum of Art · Hittite chronology", "url": "https://www.metmuseum.org/essays/the-hittites"}],
     "reigns": [
+      ["Muršili II", null, -1295],
+      ["Muwatalli II", -1295, null, {"label": "The Metropolitan Museum of Art · Hittite chronology", "url": "https://www.metmuseum.org/essays/the-hittites"}],
       ["Ḫuzziya (I)", null, null],
       ["Labarna I", null, null],
       ["Ḫattušili I", null, null],
@@ -1848,11 +1872,9 @@
       ["Tudḫaliya the Younger (?)", null, null],
       ["Šuppiluliuma I", null, null],
       ["Arnuwanda II", null, null],
-      ["Muršili II", null, -1295],
-      ["Muwatalli II", -1295, null],
       ["Muršili III", null, null],
-      ["Ḫattušili III", null, null],
-      ["Tudḫaliya IV", null, null],
+      ["Ḫattušili III", null, null, {"label": "The Metropolitan Museum of Art · Hittite chronology", "url": "https://www.metmuseum.org/essays/the-hittites"}],
+      ["Tudḫaliya IV", null, null, {"label": "The Metropolitan Museum of Art · Hittite chronology", "url": "https://www.metmuseum.org/essays/the-hittites"}],
       ["Arnuwanda III", null, null],
       ["Šuppiluliuma II", null, null]
     ]
@@ -2037,31 +2059,32 @@
   },
   "194": {
     "source": "https://en.wikipedia.org/wiki/Toltec_Empire",
-    "coverage": "Traditional ruler named in later sources. Historical identity and reign dates remain uncertain.",
+    "coverage": "Later traditions name Mixcóatl and Ce Acatl Topiltzin Quetzalcóatl. Historical identity and reign endpoints remain uncertain.",
     "references": [{"label": "Britannica · Toltec", "url": "https://www.britannica.com/topic/Toltec"}],
     "reigns": [
-      ["Ce Acatl Topiltzin Quetzalcoatl", null, null]
+      ["Mixcóatl (traditional leader)", null, null, {"label": "Britannica · Toltec traditions", "url": "https://www.britannica.com/topic/Toltec"}],
+      ["Ce Acatl Topiltzin Quetzalcóatl (traditional ruler)", null, null, {"label": "Britannica · Toltec traditions", "url": "https://www.britannica.com/topic/Toltec"}]
     ]
   },
   "198": {
     "source": "https://en.wikipedia.org/wiki/Wari_culture",
-    "coverage": "The consulted archaeological history does not identify a dated succession of rulers.",
+    "coverage": "The Cleveland Museum of Art discussion identifies regional elites and centres but supplies no named Wari succession. The atlas does not turn archaeological phases into individual reigns.",
     "references": [{"label": "Cleveland Museum of Art · Wari", "url": "https://www.clevelandart.org/exhibitions/wari-lords-ancient-andes"}],
     "reigns": []
   },
   "199": {
     "source": "https://en.wikipedia.org/wiki/Chimor",
-    "coverage": "Chimú traditions preserve named rulers. The Inca conquest is dated approximately 1465–1470, so it does not establish an exact end of reign for Minchancaman.",
-    "references": [{"label": "Britannica · Chimú", "url": "https://www.britannica.com/topic/Chimu"}],
+    "coverage": "Traditional ruler names survive. UNESCO documents Chan Chan as the Chimú capital, and Britannica dates the Inca conquest to approximately 1465–1470. These dates do not fix a precise reign for Minchancaman.",
+    "references": [{"label": "Britannica · Chimú", "url": "https://www.britannica.com/topic/Chimu"}, {"label": "UNESCO · Chan Chan Archaeological Zone", "url": "https://whc.unesco.org/en/list/366/"}],
     "reigns": [
       ["Tacaynamo", null, null],
       ["Ñancempinco", null, null],
-      ["Minchancaman", null, null]
+      ["Minchancaman", null, null, {"label": "Chimor · rulers and the Inca conquest", "url": "https://en.wikipedia.org/wiki/Chimor"}]
     ]
   },
   "202": {
     "source": "https://en.wikipedia.org/wiki/Tiwanaku",
-    "coverage": "The consulted archaeological history does not identify a dated succession of rulers.",
+    "coverage": "UNESCO documents Tiwanaku’s ceremonial and political centre. The reviewed archaeology provides no named sovereign sequence with individual reign dates.",
     "references": [{"label": "UNESCO · Tiwanaku archaeological site", "url": "https://whc.unesco.org/en/list/567/"}],
     "reigns": []
   },
@@ -2082,11 +2105,12 @@
   },
   "216": {
     "source": "https://en.wikipedia.org/wiki/Comanche",
-    "coverage": "The Comanche had multiple autonomous bands, rather than one empire-wide royal succession. The dates of these leaders' band authority are not fixed.",
-    "references": [{"label": "Britannica · Comanche bands and leaders", "url": "https://www.britannica.com/topic/Comanche-people"}],
+    "coverage": "The Comanche had autonomous bands and distinct leaders. Documented actions appear as timeline milestones. A milestone year does not establish a band leader’s accession or end year.",
+    "references": [{"label": "Britannica · Comanche bands and leaders", "url": "https://www.britannica.com/topic/Comanche-people"}, {"label": "Texas State Historical Association · Buffalo Hump", "url": "https://www.tshaonline.org/handbook/entries/buffalo-hump"}],
     "reigns": [
       ["Peta Nocona", null, null],
-      ["Quanah Parker", null, null]
+      ["Quanah Parker (Quahada leader)", null, null, {"label": "Texas State Historical Association · Quanah Parker", "url": "https://www.tshaonline.org/handbook/entries/parker-quanah", "attestedYear": 1874, "attestation": "1874 CE · Quanah Parker led the Quahada assault at Adobe Walls. The chronology does not provide the endpoints of his band leadership."}],
+      ["Buffalo Hump (Penateka war chief)", null, null, {"label": "Texas State Historical Association · Buffalo Hump", "url": "https://www.tshaonline.org/handbook/entries/buffalo-hump", "attestedYear": 1846, "attestation": "1846 CE · Buffalo Hump led the Comanche delegation that signed the Council Springs treaty. This documents his role in 1846, while leadership endpoints are Unknown."}]
     ]
   },
   "229": {
@@ -2202,16 +2226,43 @@
   },
   "323": {
     "source": "https://en.wikipedia.org/wiki/List_of_Khazar_rulers",
-    "coverage": "Selected rulers with date ranges. Khazar sources refer to different offices and often leave dates uncertain.",
+    "coverage": "Includes khagans, beks and named claimants from the consulted lists. Their offices and identities are not always certain. Dates are Unknown when the roster or correspondence does not establish the individual endpoints.",
     "approximate": true,
     "reigns": [
       ["Böri Shad?", 630, 650],
       ["Busir", 690, 715],
       ["Barjik", 715, 731],
-      ["Under the Umayyad Caliphate", 737, 740],
       ["Obadiah", 786, 809],
       ["Khan-Tuvan (a.k.a. Dyggvi)", 825, 830],
-      ["Joseph", 940, 965]
+      ["Joseph", 940, 965],
+      ["Ziebel", null, null, {"label": "Khazar khagans and beks · competing lists", "url": "https://en.wikipedia.org/wiki/List_of_Khazar_rulers"}],
+      ["Irbis?", null, null, {"label": "Khazar khagans and beks · competing lists", "url": "https://en.wikipedia.org/wiki/List_of_Khazar_rulers"}],
+      ["Khalga?", null, null, {"label": "Khazar khagans and beks · competing lists", "url": "https://en.wikipedia.org/wiki/List_of_Khazar_rulers"}],
+      ["Kaban?", null, null, {"label": "Khazar khagans and beks · competing lists", "url": "https://en.wikipedia.org/wiki/List_of_Khazar_rulers"}],
+      ["Prisbit", null, null, {"label": "Khazar khagans and beks · competing lists", "url": "https://en.wikipedia.org/wiki/List_of_Khazar_rulers"}],
+      ["Bihar", null, null, {"label": "Khazar khagans and beks · competing lists", "url": "https://en.wikipedia.org/wiki/List_of_Khazar_rulers"}],
+      ["Baghatur", null, null, {"label": "Khazar khagans and beks · competing lists", "url": "https://en.wikipedia.org/wiki/List_of_Khazar_rulers"}],
+      ["Tarkhan", null, null, {"label": "Khazar khagans and beks · competing lists", "url": "https://en.wikipedia.org/wiki/List_of_Khazar_rulers"}],
+      ["Zachariah", null, null, {"label": "Khazar khagans and beks · competing lists", "url": "https://en.wikipedia.org/wiki/List_of_Khazar_rulers"}],
+      ["Yazir Bulash", null, null, {"label": "Khazar khagans and beks · competing lists", "url": "https://en.wikipedia.org/wiki/List_of_Khazar_rulers"}],
+      ["Chorpan Tarkhan", null, null, {"label": "Khazar khagans and beks · competing lists", "url": "https://en.wikipedia.org/wiki/List_of_Khazar_rulers"}],
+      ["Alp Tarkhan", null, null, {"label": "Khazar khagans and beks · competing lists", "url": "https://en.wikipedia.org/wiki/List_of_Khazar_rulers"}],
+      ["Tar'mach", null, null, {"label": "Khazar khagans and beks · competing lists", "url": "https://en.wikipedia.org/wiki/List_of_Khazar_rulers"}],
+      ["Hazer Tarkhan", null, null, {"label": "Khazar khagans and beks · competing lists", "url": "https://en.wikipedia.org/wiki/List_of_Khazar_rulers"}],
+      ["Bulan Sabriel", null, null, {"label": "Khazar khagans and beks · competing lists", "url": "https://en.wikipedia.org/wiki/List_of_Khazar_rulers"}],
+      ["Hezekiah", null, null, {"label": "Khazar khagans and beks · competing lists", "url": "https://en.wikipedia.org/wiki/List_of_Khazar_rulers"}],
+      ["Manasseh I", null, null, {"label": "Khazar khagans and beks · competing lists", "url": "https://en.wikipedia.org/wiki/List_of_Khazar_rulers"}],
+      ["Chanukkah", null, null, {"label": "Khazar khagans and beks · competing lists", "url": "https://en.wikipedia.org/wiki/List_of_Khazar_rulers"}],
+      ["Isaac", null, null, {"label": "Khazar khagans and beks · competing lists", "url": "https://en.wikipedia.org/wiki/List_of_Khazar_rulers"}],
+      ["Zebulun", null, null, {"label": "Khazar khagans and beks · competing lists", "url": "https://en.wikipedia.org/wiki/List_of_Khazar_rulers"}],
+      ["Manasseh II", null, null, {"label": "Khazar khagans and beks · competing lists", "url": "https://en.wikipedia.org/wiki/List_of_Khazar_rulers"}],
+      ["Nisi ben Menasseh", null, null, {"label": "Khazar khagans and beks · competing lists", "url": "https://en.wikipedia.org/wiki/List_of_Khazar_rulers"}],
+      ["Aaron I", null, null, {"label": "Khazar khagans and beks · competing lists", "url": "https://en.wikipedia.org/wiki/List_of_Khazar_rulers"}],
+      ["Menahem", null, null, {"label": "Khazar khagans and beks · competing lists", "url": "https://en.wikipedia.org/wiki/List_of_Khazar_rulers"}],
+      ["Benjamin", null, null, {"label": "Khazar khagans and beks · competing lists", "url": "https://en.wikipedia.org/wiki/List_of_Khazar_rulers"}],
+      ["Aaron II", null, null, {"label": "Khazar khagans and beks · competing lists", "url": "https://en.wikipedia.org/wiki/List_of_Khazar_rulers"}],
+      ["David", null, null, {"label": "Khazar khagans and beks · competing lists", "url": "https://en.wikipedia.org/wiki/List_of_Khazar_rulers"}],
+      ["Georgius Tzul (of Kerch)", null, null, {"label": "Khazar khagans and beks · competing lists", "url": "https://en.wikipedia.org/wiki/List_of_Khazar_rulers"}]
     ]
   },
   "341": {
@@ -2272,16 +2323,19 @@
   },
   "348": {
     "source": "https://en.wikipedia.org/wiki/Hephthalites",
-    "coverage": "Hephthalite regnal chronology is fragmentary. Akhsunwar is a reported ruler, but exact dates are not established. Khingila is omitted because his identification as a Hephthalite ruler is disputed.",
-    "references": [{"label": "Britannica · Hephthalites", "url": "https://www.britannica.com/topic/Hephthalite"}],
+    "coverage": "The Central Asian Hephthalite chronology is fragmentary. Toramāṇa and Mihirakula are included as the Indian Huna line discussed in Iranica. Their names and activity do not establish a continuous imperial succession or exact reign years.",
+    "references": [{"label": "Britannica · Hephthalites", "url": "https://www.britannica.com/topic/Hephthalite"}, {"label": "Encyclopaedia Iranica · Hephthalites", "url": "https://www.iranicaonline.org/articles/hephthalites"}, {"label": "Britannica · Mihirakula", "url": "https://www.britannica.com/biography/Mihirakula"}],
     "reigns": [
-      ["Akhsunwar", null, null]
+      ["Akhsunwar", null, null],
+      ["Toramāṇa (Indian Huna ruler)", null, null, {"label": "Encyclopaedia Iranica · Hephthalites", "url": "https://www.iranicaonline.org/articles/hephthalites", "attestedYear": 510, "attestation": "Around 510 CE · Iranica places Toramāṇa’s expansion in northern and western India around this year. His reign endpoints remain Unknown."}],
+      ["Mihirakula (Indian Huna ruler)", null, null, {"label": "Encyclopaedia Iranica · Hephthalites", "url": "https://www.iranicaonline.org/articles/hephthalites", "attestedYear": 525, "attestation": "Around 525 CE · One published chronology places Mihirakula’s succession around this time. A confirmed reign range is unavailable."}]
     ]
   },
   "359": {
     "source": "https://en.wikipedia.org/wiki/Toungoo_dynasty",
-    "coverage": "Toungoo and restored Toungoo kings from the imperial period.",
+    "coverage": "Toungoo and restored Toungoo kings from Mingyi Nyo’s declaration of independence in 1510 through the fall of the dynasty.",
     "reigns": [
+      ["Mingyi Nyo (independent reign)", 1510, 1530, {"label": "Toungoo chronology · Mingyi Nyo", "url": "https://en.wikipedia.org/wiki/Toungoo_dynasty"}],
       ["Tabinshwehti", 1530, 1550],
       ["Bayinnaung", 1550, 1581],
       ["Nanda Bayin", 1581, 1599],
@@ -2317,8 +2371,9 @@
   },
   "378": {
     "source": "https://en.wikipedia.org/wiki/Satavahana_dynasty#List_of_rulers",
-    "coverage": "Includes rulers attested in inscriptions, coins or competing king lists. The lists differ on how to align their reigns to calendar years, so unconfirmed endpoints remain Unknown.",
+    "coverage": "Includes rulers attested in inscriptions, coins or competing king lists. Different identifications and chronological anchors prevent assigning reliable calendar endpoints to these reigns.",
     "approximate": true,
+    "references": [{"label": "Satavahana inscriptions and chronology · dynasty overview", "url": "https://en.wikipedia.org/wiki/Satavahana_dynasty#History"}],
     "reigns": [
       ["Gautamiputra Satakarni", null, null],
       ["Vasishthiputra Pulumavi", null, null],
@@ -2601,11 +2656,12 @@
   },
   "725": {
     "source": "https://en.wikipedia.org/wiki/Comanche",
-    "coverage": "The Comanche had multiple autonomous bands, rather than one empire-wide royal succession. The dates of these leaders' band authority are not fixed.",
-    "references": [{"label": "Britannica · Comanche bands and leaders", "url": "https://www.britannica.com/topic/Comanche-people"}],
+    "coverage": "The Comanche had autonomous bands and distinct leaders. Documented actions appear as timeline milestones. A milestone year does not establish a band leader’s accession or end year.",
+    "references": [{"label": "Britannica · Comanche bands and leaders", "url": "https://www.britannica.com/topic/Comanche-people"}, {"label": "Texas State Historical Association · Buffalo Hump", "url": "https://www.tshaonline.org/handbook/entries/buffalo-hump"}],
     "reigns": [
       ["Peta Nocona", null, null],
-      ["Quanah Parker", null, null]
+      ["Quanah Parker (Quahada leader)", null, null, {"label": "Texas State Historical Association · Quanah Parker", "url": "https://www.tshaonline.org/handbook/entries/parker-quanah", "attestedYear": 1874, "attestation": "1874 CE · Quanah Parker led the Quahada assault at Adobe Walls. The chronology does not provide the endpoints of his band leadership."}],
+      ["Buffalo Hump (Penateka war chief)", null, null, {"label": "Texas State Historical Association · Buffalo Hump", "url": "https://www.tshaonline.org/handbook/entries/buffalo-hump", "attestedYear": 1846, "attestation": "1846 CE · Buffalo Hump led the Comanche delegation that signed the Council Springs treaty. This documents his role in 1846, while leadership endpoints are Unknown."}]
     ]
   },
   "730": {
@@ -2618,8 +2674,8 @@
   },
   "764": {
     "source": "https://en.wikipedia.org/wiki/Yap_Empire",
-    "coverage": "The consulted source describes a tribute network and chiefly hierarchy, without a dated succession for the polity.",
-    "references": [{"label": "Britannica · Yap", "url": "https://www.britannica.com/place/Yap-islands-Micronesia"}],
+    "coverage": "The reviewed Yap sources describe the chiefs of Gatchaper and Gagil and the sawey tribute system. The founder Yangolap is presented as mythical. The sources supply no dated line of individual chiefs for this atlas polity.",
+    "references": [{"label": "Britannica · Yap", "url": "https://www.britannica.com/place/Yap-islands-Micronesia"}, {"label": "Yapese Empire · sawey tribute system and chiefs of Gagil", "url": "https://en.wikipedia.org/wiki/Yapese_Empire"}],
     "reigns": []
   },
   "831": {
@@ -2649,16 +2705,18 @@
   },
   "981": {
     "source": "https://en.wikipedia.org/wiki/Sosso_Empire",
-    "coverage": "The fall of Soumaoro is associated with Kirina, conventionally dated around 1235. A circa 1200 accession appears in secondary accounts, but a confirmed start year is unavailable.",
+    "coverage": "The defeat of Soumaoro Kanté at Kirina is conventionally dated to 1235. This identifies his activity at that point without confirming either end of his reign.",
     "references": [{"label": "World History Encyclopedia · Sundiata Keita", "url": "https://www.worldhistory.org/Sundiata_Keita/"}],
     "reigns": [
-      ["Soumaoro Kanté", null, null]
+      ["Soumaoro Kanté", null, null, {"label": "World History Encyclopedia · Sundiata Keita", "url": "https://www.worldhistory.org/Sundiata_Keita/", "attestedYear": 1235, "attestation": "Around 1235 CE · Soumaoro Kanté was defeated at Kirina. This is a documented historical milestone and does not fix his reign dates."}]
     ]
   },
   "994": {
     "source": "https://en.wikipedia.org/wiki/Kitara_Empire",
-    "coverage": "Chwezi succession comes from oral traditions that differ by region. No exact regnal years are established.",
+    "coverage": "Kitara’s dynastic accounts differ by region. Isaza and Bukuku are named in predecessor accounts, and the Chwezi succession is preserved in oral histories. None of these accounts establishes exact reign years.",
     "reigns": [
+      ["Isaza (traditional predecessor)", null, null, {"label": "Kitara · oral traditions", "url": "https://en.wikipedia.org/wiki/Kitara_Empire"}],
+      ["Bukuku (traditional ruler)", null, null, {"label": "Kitara · oral traditions", "url": "https://en.wikipedia.org/wiki/Kitara_Empire"}],
       ["Ndahura", null, null],
       ["Mulindwa (regent in some traditions)", null, null],
       ["Wamara", null, null]
