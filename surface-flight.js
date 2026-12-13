@@ -33,12 +33,14 @@ function showCapitalLandmarks(landmarks) {
   cityLandmarks = L.layerGroup().addTo(map);
   const icon = L.divIcon({
     className:'surface-pin surface-landmark-pin',html:'',iconSize:[20,20],iconAnchor:[10,10],
-    tooltipAnchor:[0,-10],
+    tooltipAnchor:[10,0],
   });
   for (const {name,point,article,file,path,info,photoURL} of landmarks) {
     const pin = L.marker(point,{icon,title:name}).addTo(cityLandmarks);
     pin.getElement().setAttribute('aria-label',name);
-    pin.bindTooltip(name);
+    const label = document.createElement('span');
+    label.textContent = name;
+    pin.bindTooltip(label,{permanent:true,direction:'right',className:'surface-landmark-label',opacity:1});
     pin.on('click', () => {
       const card = document.createElement('article');
       const heading = document.createElement('strong');
@@ -95,6 +97,9 @@ function createMap() {
   const L = window.L;
   if (!L) throw new Error('Map library unavailable');
   map = L.map(mapNode,{maxZoom:20,worldCopyJump:true});
+  map.on('zoomend', () => {
+    mapNode.classList.toggle('show-landmark-labels',map.getZoom() >= 12);
+  });
   aerial = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{
     maxZoom:20,maxNativeZoom:19,
     attribution:'Imagery © Esri, Maxar, Earthstar Geographics and the GIS User Community',
