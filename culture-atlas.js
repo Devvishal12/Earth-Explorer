@@ -62,7 +62,8 @@ function renderFestivalGrid(events, state) {
     }
   }
   festivalMonthView.hidden = false;
-  festivalGridTitle.textContent = calendarMonth(gridMonth) + ' ' + festivalYear;
+  const place = calendarStates.get(state) || calendarCountries.get(festivalCountry.value);
+  festivalGridTitle.textContent = calendarMonth(gridMonth) + ' ' + festivalYear + (place ? ' · ' + place : '');
   festivalPrevMonth.disabled = gridMonth === 1;
   festivalNextMonth.disabled = gridMonth === 12;
   festivalClearDate.hidden = !selectedDate;
@@ -122,7 +123,8 @@ function showFestivalResults() {
   if (month) gridMonth = Number(month);
   else if (!selectedDate) {
     const firstMatch = matches.flatMap(event => eventDates(event,state)).sort()[0];
-    gridMonth = firstMatch ? Number(firstMatch.slice(5,7)) : 1;
+    const seasonalMonth = matches[0]?.dataset.months.split(' ')[0];
+    gridMonth = Number(firstMatch?.slice(5,7) || seasonalMonth || 1);
   }
   const visibleEvents = new Set(matches.filter(event =>
     selectedDate ? eventDates(event,state).includes(selectedDate) :
@@ -233,7 +235,11 @@ function updateCalendarFilters() {
   filterFestivals();
 }
 
-festivalCountry.addEventListener('change',updateCalendarFilters);
+festivalCountry.addEventListener('change',() => {
+  festivalState.value = '';
+  festivalMonth.value = '';
+  updateCalendarFilters();
+});
 festivalState.addEventListener('change',() => {
   if (festivalState.value) festivalCountry.value = 'IND';
   updateCalendarFilters();
