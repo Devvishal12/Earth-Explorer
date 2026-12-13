@@ -83,21 +83,21 @@ function startManualDayPreview() {
 }
 
 function updateRotation() {
-  const running = globe && !active ? rotationMode : null;
+  const running = active ? 'real' : rotationMode;
   for (const [mode, button] of rotationButtons) {
-    button.setAttribute('aria-pressed', String(running === mode));
+    button.setAttribute('aria-pressed', String(Boolean(globe) && running === mode));
     button.disabled = !globe || Boolean(active);
   }
   rotationStatus.textContent = !globe ? '3D globe unavailable' : active ? 'Live daylight · Country view' :
     running === 'real' ? 'Live day and night · Fixed camera' :
     running === 'auto' ? 'Day–night preview · 72 s per turn' :
-    running === 'manual' ? 'Manual day–night preview' : 'Rotation paused';
+    'Manual day–night preview';
   globe?.setRotation(running);
 }
 
 for (const [mode, button] of rotationButtons) {
   button.addEventListener('click', () => {
-    rotationMode = rotationMode === mode ? null : mode;
+    rotationMode = mode === 'auto' && rotationMode !== 'auto' ? 'auto' : 'real';
     updateRotation();
   });
 }
