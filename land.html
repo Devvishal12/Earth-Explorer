@@ -4,6 +4,7 @@
 <title>Land &amp; Geology | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><link rel="stylesheet" href="vendor/leaflet.css"><script defer src="vendor/leaflet.js"></script><script type="module" src="earth.js"></script><script type="module" src="land-geology.js"></script>
 <style>
   .land-controls{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:12px 0}
+  .land-controls[hidden]{display:none}
   .land-controls label{display:grid;gap:4px;min-width:0;max-width:100%}
   .land-controls select,.land-controls button,.rock-steps button{max-width:100%;border:1px solid var(--field-line);border-radius:8px;padding:8px 10px;background:var(--surface-alt);color:var(--ink);font:inherit}
   .land-controls button,.rock-steps button{cursor:pointer}
@@ -11,6 +12,8 @@
   .land-marker{display:grid;place-items:center}
   .land-marker span{width:15px;height:15px;border-radius:50%;box-sizing:border-box;border:2px solid #fff;background:var(--land-color);box-shadow:0 1px 6px #15202c}
   .land-marker.is-selected span{outline:3px solid #fbce83;outline-offset:2px}
+  .rock-location-marker{display:grid;place-items:center}
+  .rock-location-marker span{width:13px;height:13px;border:2px solid #fff;background:#166f86;box-shadow:0 1px 5px #17314a;transform:rotate(45deg)}
   #land-map-status{color:var(--muted)}
   #land-profile,#rock-explorer{margin:16px 0 24px;padding:clamp(14px,3vw,24px);border:1px solid var(--field-line);border-radius:12px;background:var(--surface-alt)}
   #land-profile figure{margin:12px 0}
@@ -32,7 +35,7 @@
 <body data-topic="land">
 <header><div class="shell"><div class="bar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a><div class="atlas-header-actions"><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a class="topic-globe" href="globe.html">3D Globe</a></div></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>
 <main class="shell"><div class="page-head"><a class="back" href="./">← Earth Explorer</a><h1>Land &amp; Geology</h1><p>Go beneath the surface to see how Earth changes.</p></div>
-<section aria-labelledby="land-map-title">
+<section id="land-map-section" aria-labelledby="land-map-title">
   <h2 id="land-map-title">Landform Map</h2>
   <div class="land-controls">
     <label>Country <select id="land-region"><option value="">Worldwide</option></select></label>
@@ -41,6 +44,11 @@
     <label>Choose a place <select id="land-place"></select></label>
   </div>
   <div id="land-map" aria-label="Interactive terrain map"></div>
+  <div id="rock-map-controls" class="land-controls" hidden>
+    <button type="button" id="rock-map-fit">Fit rock locations</button>
+    <button type="button" id="rock-map-clear">Clear rock markers</button>
+    <span id="rock-map-status" role="status"></span>
+  </div>
   <p id="land-map-status" role="status">Choose a marker or select a place to see how the landscape formed.</p>
   <article id="land-profile" aria-labelledby="land-profile-name" hidden>
     <h3 id="land-profile-name" tabindex="-1"></h3>
@@ -69,6 +77,7 @@
         <dt>Where it’s found in India</dt><dd id="rock-sample-india"></dd>
         <dt>Where it’s found elsewhere</dt><dd id="rock-sample-world"></dd>
       </dl>
+      <a href="#land-map-section" id="rock-sample-map">View rock locations on map</a>
     </div>
   </article>
 </section>

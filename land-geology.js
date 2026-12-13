@@ -168,6 +168,49 @@ const sampleHeading = byId('rock-sample-name');
 const samplePhoto = byId('rock-sample-photo');
 const sampleFigure = byId('rock-sample-figure');
 const sampleButtons = new Map();
+const rockLayer = map && L.featureGroup().addTo(map);
+const rockMapControls = byId('rock-map-controls');
+const rockMapLink = byId('rock-sample-map');
+let selectedRock;
+
+function fitRockLocations() {
+  const bounds = rockLayer?.getBounds();
+  if (bounds?.isValid()) map.fitBounds(bounds, {padding:[30,30], maxZoom:7, animate});
+}
+
+function showRockLocations(rock) {
+  if (!rockLayer) return;
+  rockLayer.clearLayers();
+  rockMapControls.hidden = !rock;
+  if (!rock) return;
+
+  const origin = rock.locations[0][0][1];
+  for (const [[lat, lon], name, key] of rock.locations) {
+    const longitude = origin + ((lon - origin + 540) % 360) - 180;
+    const symbol = document.createElement('span');
+    symbol.setAttribute('aria-hidden', 'true');
+    const icon = L.divIcon({className:'rock-location-marker', html:symbol, iconSize:[25,25]});
+    const popup = document.createElement('div');
+    const heading = document.createElement('strong');
+    heading.textContent = name;
+    const source = document.createElement('a');
+    source.textContent = rock[key][1];
+    source.href = rock[key][2];
+    const detail = document.createElement('p');
+    detail.textContent = rock[key][0];
+    popup.append(heading, detail, source);
+    L.marker([lat, longitude], {icon, title:`${rock.name} · ${name}`, zIndexOffset:600})
+      .bindTooltip(name).bindPopup(popup).addTo(rockLayer);
+  }
+
+  byId('rock-map-status').textContent = `${rock.name} · ${rock.locations.length} example locations`;
+  fitRockLocations();
+}
+
+rockMapLink.hidden = !map;
+rockMapLink.addEventListener('click', () => showRockLocations(selectedRock));
+byId('rock-map-fit').addEventListener('click', fitRockLocations);
+byId('rock-map-clear').addEventListener('click', () => showRockLocations(null));
 
 function setSampleFact(field, [text, label, url]) {
   const link = document.createElement('a');
@@ -177,6 +220,7 @@ function setSampleFact(field, [text, label, url]) {
 }
 
 function showSample(rock) {
+  selectedRock = rock;
   for (const [entry, button] of sampleButtons) button.setAttribute('aria-pressed', entry === rock);
   sampleHeading.textContent = rock.name;
   byId('rock-sample-type').textContent = rock.type;
@@ -189,6 +233,7 @@ function showSample(rock) {
   setSampleFact('formation', rock.formation);
   setSampleFact('india', rock.india);
   setSampleFact('world', rock.world);
+  showRockLocations(rock);
   samplePanel.hidden = false;
   sampleHeading.focus({preventScroll:true});
   samplePanel.scrollIntoView({block:'nearest', behavior:animate ? 'smooth' : 'auto'});
