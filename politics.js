@@ -57,6 +57,11 @@ function goToCard(index) {
   slider.scrollTo({left:slider.clientWidth * destination,behavior:animated ? 'smooth' : 'auto'});
 }
 
+document.getElementById('politics-open-history').addEventListener('click',() => {
+  const card = document.getElementById('politics-history-card');
+  goToCard(visibleCards().indexOf(card));
+  slider.focus({preventScroll:true});
+});
 slider.addEventListener('scroll',syncCardNavigation,{passive:true});
 prevCard.addEventListener('click',() => goToCard(currentCardIndex()-1));
 nextCard.addEventListener('click',() => goToCard(currentCardIndex()+1));
@@ -398,18 +403,22 @@ async function renderPoliticalHistory(country, archiveRequest, latest, path, ent
     ['Lok Sabha · Leaders of the Opposition','https://sansad.in/ls/about/leader-of-opposition'],
     ['Indian general elections chronology','https://en.wikipedia.org/wiki/List_of_Indian_general_elections'],
   ] : [['ParlGov · Elections and cabinets','https://www.parlgov.org/data/']];
-  const officeSources = [
+  const officeSources = data?.officeSources || (india ? [
     ['Former Presidents of India','https://www.presidentofindia.gov.in/former-presidents'],
     ['Former Prime Ministers of India','https://www.pmindia.gov.in/en/former-prime-ministers/'],
-  ];
-  const rows = (data?.elections || []).map(([day,winner,government,opposition,outside,state,primeMinister,label]) =>
-    ({day,winner,government,opposition,outside,state,primeMinister,label:(label || day) + ' · Election',sources:electionSources}));
+  ] : []);
+  const rows = (data?.elections || []).map(([date,winner,government,opposition,outside,state,primeMinister,label,url,summary,kind]) => ({
+    day:date.length === 10 ? date : '',
+    year:date.slice(0,4),winner,government,opposition,outside,state,primeMinister,summary,kind,
+    label:(label || date) + ' · ' + (kind || 'Election'),
+    sources:url ? [[url.includes('data.ipu.org') ? 'IPU Parline · Election archive' : 'Election results and references',url]] : electionSources,
+  }));
   const recorded = latest?.date?.split(/\s+(?:–|-|to)\s+/i).at(-1);
   const stamp = recorded && !/^\d{4}$/.test(recorded) ? Date.parse(recorded) : NaN;
   const day = Number.isFinite(stamp) ? new Date(stamp).toISOString().slice(0,10) : '';
   const year = /\b\d{4}\b/.exec(latest?.date || '')?.[0];
   if (latest?.date && (day || year) && (day || year) <= today &&
-      !rows.some(row => day ? row.day === day || (india && row.day.startsWith(year)) : row.day.startsWith(year))) {
+      !rows.some(row => row.kind !== 'Presidential election' && (day ? row.day === day || (!row.day && row.year === day.slice(0,4)) || (india && row.year === year) : row.year === year))) {
     const parties = (latest.parties || []).filter(([name,seats]) => seats > 0 && !/^(other|independent|vacan)/i.test(name));
     const high = Math.max(0,...parties.map(([,seats]) => seats));
     const winners = parties.filter(([,seats]) => seats === high);
@@ -427,16 +436,16 @@ async function renderPoliticalHistory(country, archiveRequest, latest, path, ent
       ],
     });
   }
-  for (const [day,label,state,primeMinister] of data?.milestones || []) {
-    rows.push({day,label:day.slice(0,4) + ' · ' + label,state,primeMinister,milestone:true,
-      sources:[['India’s parliamentary history','https://sansad.in/ls/about/history']]});
+  for (const [day,label,state,primeMinister,url] of data?.milestones || []) {
+    rows.push({day,year:day.slice(0,4),label:day.slice(0,4) + ' · ' + label,state,primeMinister,milestone:true,
+      sources:[['Historical source',url || (india && 'https://sansad.in/ls/about/history')]]});
   }
   rows.sort((a,b) => (b.day || b.year).localeCompare(a.day || a.year));
-  historyCoverage.textContent = india
+  historyCoverage.textContent = data?.scope || (india
     ? 'Independence in 1947, republic in 1950 and Lok Sabha elections from 1951–52. Election entries show the first post-election administration.'
     : data
-      ? 'Recorded national elections and early post-election cabinets. Coverage varies by country and year.'
-      : 'The timeline shows any available recent election. Earlier officeholders can be looked up by date when dated records are available.';
+      ? 'Recorded national elections, ' + rows.at(-1).year + '–' + rows[0].year + '. Party results, cabinet alignment and officeholders appear where the sources record them.'
+      : 'The timeline shows any available recent election. Earlier officeholders can be looked up by date when dated records are available.');
   historyEvent.replaceChildren(...(rows.length ? rows.map((row,index) => new Option(row.label,index))
     : [new Option('No dated election record available','')]));
   historyEvent.disabled = !rows.length;
@@ -450,7 +459,7 @@ async function renderPoliticalHistory(country, archiveRequest, latest, path, ent
       historyLeaders.forEach((cell,index) => {
         cell.textContent = (index ? known?.primeMinister : known?.state) || 'Unknown';
         if (known) {
-          appendSource(cell,...officeSources[index]);
+          if (officeSources[index]) appendSource(cell,...officeSources[index]);
           appendPortrait(cell,index ? known.primeMinister : known.state);
         }
       });
@@ -488,9 +497,9 @@ async function renderPoliticalHistory(country, archiveRequest, latest, path, ent
     historyResult.replaceChildren();
     if (row && !row.milestone) {
       const fields = [
-        ['Most seats won',row.winner],
-        ['Ruling party or coalition',row.government],
-        ['Official opposition',row.opposition],
+        [row.kind === 'Presidential election' ? 'Elected president' : row.kind === 'House composition' ? 'Largest group in the House' : 'Most seats won',row.winner],
+        ...(['Presidential election','House composition'].includes(row.kind) ? [] : [['Ruling party or coalition',row.government],['Official opposition',row.opposition]]),
+        ...(row.summary ? [[row.kind === 'House composition' ? 'House seat counts' : 'Election summary',row.summary]] : []),
         ...(row.outside ? [['Largest party outside the first cabinet',row.outside]] : []),
         ...(row.oppositionTotal && !row.opposition ? [['Opposition seats',row.oppositionTotal]] : []),
       ];
