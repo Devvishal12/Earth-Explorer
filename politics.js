@@ -362,6 +362,8 @@ async function renderLeaders(entityRequest, cells, cancellation, signal) {
 }
 
 const historyEvent = document.getElementById('politics-history-event');
+const historyFilter = document.getElementById('politics-history-filter');
+const historyFilterControl = document.getElementById('politics-history-filter-control');
 const historyDate = document.getElementById('politics-history-date');
 const historyCoverage = document.getElementById('politics-history-coverage');
 const historyResult = document.getElementById('politics-history-result');
@@ -390,6 +392,10 @@ async function renderPoliticalHistory(country, archiveRequest, latest, path, ent
   historyEvent.replaceChildren();
   historyResult.replaceChildren();
   historyDate.max = today;
+  historyDate.removeAttribute('min');
+  historyFilterControl.hidden = true;
+  historyFilter.value = '';
+  historyFilter.onchange = null;
   historyDate.value = today;
   historyDate.onchange = null;
   historyEvent.onchange = null;
@@ -398,6 +404,8 @@ async function renderPoliticalHistory(country, archiveRequest, latest, path, ent
   if (cancellation.aborted) return;
   const data = archiveByCountry[country.id === 'KOS' ? 'XKX' : country.id];
   const india = country.id === 'IND';
+  const presidencies = data?.presidentialTerms;
+  if (presidencies) historyDate.min = '1776-07-04';
   const electionSources = india ? [
     ['Election Commission of India','https://www.eci.gov.in/statistical-reports'],
     ['Lok Sabha · Leaders of the Opposition','https://sansad.in/ls/about/leader-of-opposition'],
@@ -407,11 +415,15 @@ async function renderPoliticalHistory(country, archiveRequest, latest, path, ent
     ['Former Presidents of India','https://www.presidentofindia.gov.in/former-presidents'],
     ['Former Prime Ministers of India','https://www.pmindia.gov.in/en/former-prime-ministers/'],
   ] : []);
-  const rows = (data?.elections || []).map(([date,winner,government,opposition,outside,state,primeMinister,label,url,summary,kind]) => ({
+  const rows = (data?.elections || []).map(([date,winner,government,opposition,outside,state,primeMinister,label,url,summary,kind,extra]) => ({
     day:date.length === 10 ? date : '',
     year:date.slice(0,4),winner,government,opposition,outside,state,primeMinister,summary,kind,
     label:(label || date) + ' · ' + (kind || 'Election'),
-    sources:url ? [[url.includes('data.ipu.org') ? 'IPU Parline · Election archive' : 'Election results and references',url]] : electionSources,
+    details:extra?.fields,
+    sources:url ? [
+      [kind === 'House composition' ? 'U.S. House · Party division' : url.includes('data.ipu.org') ? 'IPU Parline · Election archive' : 'Election results and references',url],
+      ...(extra?.sources || []),
+    ] : electionSources,
   }));
   const recorded = latest?.date?.split(/\s+(?:–|-|to)\s+/i).at(-1);
   const stamp = recorded && !/^\d{4}$/.test(recorded) ? Date.parse(recorded) : NaN;
@@ -424,7 +436,7 @@ async function renderPoliticalHistory(country, archiveRequest, latest, path, ent
     const winners = parties.filter(([,seats]) => seats === high);
     const alignment = latest.alignment;
     rows.push({
-      day, year, label:latest.date + ' · Recorded election',
+      day, year, kind:presidencies ? 'Congress' : undefined, label:latest.date + ' · Recorded election',
       winner:winners.map(([name,seats]) => name + ' · ' + seats + ' seats').join(' / '),
       government:alignment?.government?.join(' · '),
       opposition:alignment?.oppositionLabel ? alignment.opposition?.join(' · ') : null,
@@ -436,9 +448,15 @@ async function renderPoliticalHistory(country, archiveRequest, latest, path, ent
       ],
     });
   }
-  for (const [day,label,state,primeMinister,url] of data?.milestones || []) {
-    rows.push({day,year:day.slice(0,4),label:day.slice(0,4) + ' · ' + label,state,primeMinister,milestone:true,
+  for (const [day,label,state,primeMinister,url,summary] of data?.milestones || []) {
+    rows.push({day,year:day.slice(0,4),label:day.slice(0,4) + ' · ' + label,state,primeMinister,
+      milestone:true,kind:'Milestone',details:summary ? [['Historical context',summary]] : [],
       sources:[['Historical source',url || (india && 'https://sansad.in/ls/about/history')]]});
+  }
+  for (const [day,name,party] of presidencies || []) {
+    rows.push({day,year:day.slice(0,4),label:day.slice(0,4) + ' · ' + name + ' takes office',
+      milestone:true,kind:'Presidential tenure',details:[['Administration',name + ' · ' + party]],
+      sources:officeSources});
   }
   rows.sort((a,b) => (b.day || b.year).localeCompare(a.day || a.year));
   historyCoverage.textContent = data?.scope || (india
@@ -446,14 +464,33 @@ async function renderPoliticalHistory(country, archiveRequest, latest, path, ent
     : data
       ? 'Recorded national elections, ' + rows.at(-1).year + '–' + rows[0].year + '. Party results, cabinet alignment and officeholders appear where the sources record them.'
       : 'The timeline shows any available recent election. Earlier officeholders can be looked up by date when dated records are available.');
-  historyEvent.replaceChildren(...(rows.length ? rows.map((row,index) => new Option(row.label,index))
-    : [new Option('No dated election record available','')]));
-  historyEvent.disabled = !rows.length;
+  function filterEvents() {
+    const kind = historyFilter.value;
+    const options = rows.flatMap((row,index) => !kind || row.kind === kind ||
+      (kind === 'Congress' && row.kind === 'House composition') ? [new Option(row.label,index)] : []);
+    historyEvent.replaceChildren(...(options.length ? options : [new Option('No dated election record available','')]));
+    historyEvent.disabled = !options.length;
+    showEvent();
+  }
 
   let lookup = 0;
   async function showOfficeholders() {
     const day = historyDate.value;
     const ticket = ++lookup;
+    if (presidencies && day && day <= today) {
+      const index = presidencies.findLastIndex(([start]) => start <= day);
+      const term = presidencies[index];
+      historyLeaders[0].textContent = term ? term[1] + ' · ' + term[2] : 'Federal presidency not yet in office';
+      historyLeaders[1].textContent = term ? 'The president also serves as head of government.' : 'No separate federal executive under the Confederation.';
+      if (term) {
+        const period = document.createElement('small');
+        period.textContent = term[0] + ' to ' + (presidencies[index+1]?.[0] || 'Present');
+        historyLeaders[0].append(document.createElement('br'),period);
+        appendPortrait(historyLeaders[0],term[1]);
+      }
+      historyLeaders.forEach((cell,role) => appendSource(cell,...officeSources[role]));
+      return;
+    }
     const known = rows.find(row => row.day === day && row.state && row.primeMinister);
     if (known || !day || day > today) {
       historyLeaders.forEach((cell,index) => {
@@ -493,23 +530,23 @@ async function renderPoliticalHistory(country, archiveRequest, latest, path, ent
   }
 
   function showEvent() {
-    const row = rows[Number(historyEvent.value)];
+    const row = historyEvent.value ? rows[Number(historyEvent.value)] : undefined;
     historyResult.replaceChildren();
-    if (row && !row.milestone) {
-      const fields = [
-        [row.kind === 'Presidential election' ? 'Elected president' : row.kind === 'House composition' ? 'Largest group in the House' : 'Most seats won',row.winner],
-        ...(['Presidential election','House composition'].includes(row.kind) ? [] : [['Ruling party or coalition',row.government],['Official opposition',row.opposition]]),
-        ...(row.summary ? [[row.kind === 'House composition' ? 'House seat counts' : 'Election summary',row.summary]] : []),
-        ...(row.outside ? [['Largest party outside the first cabinet',row.outside]] : []),
-        ...(row.oppositionTotal && !row.opposition ? [['Opposition seats',row.oppositionTotal]] : []),
-      ];
-      for (const [label,value] of fields) {
-        const term = document.createElement('dt');
-        const detail = document.createElement('dd');
-        term.textContent = label;
-        detail.textContent = value || 'Unknown';
-        historyResult.append(term,detail);
-      }
+    const fields = row && !row.milestone ? [
+      [row.kind === 'Presidential election' ? 'Elected president' : row.kind === 'House composition' ? 'Largest group in the House' : 'Most seats won',row.winner],
+      ...(['Presidential election','House composition'].includes(row.kind) || presidencies
+        ? [] : [['Ruling party or coalition',row.government],['Official opposition',row.opposition]]),
+      ...(row.summary ? [[row.kind === 'House composition' ? 'House seat counts' : 'Election summary',row.summary]] : []),
+      ...(row.outside ? [['Largest party outside the first cabinet',row.outside]] : []),
+      ...(row.oppositionTotal && !row.opposition ? [['Opposition seats',row.oppositionTotal]] : []),
+    ] : [];
+    fields.push(...(row?.details || []));
+    for (const [label,value] of fields) {
+      const term = document.createElement('dt');
+      const detail = document.createElement('dd');
+      term.textContent = label;
+      detail.textContent = value || 'Unknown';
+      historyResult.append(term,detail);
     }
     if (row?.sources?.some(([,url]) => url)) {
       const term = document.createElement('dt');
@@ -523,7 +560,11 @@ async function renderPoliticalHistory(country, archiveRequest, latest, path, ent
   }
   historyDate.onchange = showOfficeholders;
   historyEvent.onchange = showEvent;
-  showEvent();
+  if (presidencies) {
+    historyFilterControl.hidden = false;
+    historyFilter.onchange = filterEvents;
+  }
+  filterEvents();
 }
 
 function hasFutureDate(text) {

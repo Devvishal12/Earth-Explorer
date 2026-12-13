@@ -108,6 +108,15 @@
         <section id="politics-history-card" aria-label="Political history">
           <h4>Political history</h4>
           <p class="politics-note" id="politics-history-coverage"></p>
+          <label id="politics-history-filter-control" hidden>Show
+            <select id="politics-history-filter">
+              <option value="">All events</option>
+              <option>Presidential election</option>
+              <option>Presidential tenure</option>
+              <option>Congress</option>
+              <option>Milestone</option>
+            </select>
+          </label>
           <label>Timeline event<select id="politics-history-event"></select></label>
           <dl id="politics-history-result"></dl>
           <label>Officeholders on <input id="politics-history-date" type="date"></label>
