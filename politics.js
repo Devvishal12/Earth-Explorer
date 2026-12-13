@@ -368,6 +368,81 @@ function renderSeatChart(cell, election, scale) {
   cell.append(chart);
 }
 
+const stateHistory = document.getElementById('politics-state-history');
+const stateHistoryTitle = document.getElementById('politics-state-history-title');
+const stateHistoryCoverage = document.getElementById('politics-state-history-coverage');
+const stateHistoryElection = document.getElementById('politics-state-history-election');
+const stateHistoryDetails = document.getElementById('politics-state-history-details');
+let stateHistoryArchive;
+
+async function renderStateHistory(id, state, isIndia, isSelected) {
+  stateHistoryTitle.textContent = state.name + ' · Political history';
+  stateHistoryCoverage.textContent = 'Loading recorded elections…';
+  stateHistoryElection.disabled = true;
+  stateHistoryElection.replaceChildren();
+  stateHistoryElection.onchange = null;
+  stateHistoryDetails.replaceChildren();
+  if (isIndia) stateHistoryArchive ??= getPlaceData('state-politics-history.json').catch(() => ({}));
+  const data = isIndia ? (await stateHistoryArchive)[id] : null;
+  if (!isSelected()) return;
+  const latest = state.election;
+  const rows = data?.elections || [];
+  const format = new Intl.DateTimeFormat('en',{month:'short',year:'numeric',timeZone:'UTC'});
+  const label = date => format.format(new Date(date + '-01T00:00:00Z'));
+  const showDetails = fields => {
+    stateHistoryDetails.replaceChildren();
+    for (const [title,value,sourceTitle,sourceUrl] of fields) {
+      const term = document.createElement('dt');
+      const description = document.createElement('dd');
+      term.textContent = title;
+      description.textContent = value || 'Unknown';
+      appendSource(description,sourceTitle,sourceUrl);
+      stateHistoryDetails.append(term,description);
+    }
+  };
+  if (!rows.length) {
+    stateHistoryCoverage.textContent = 'No historical series available. The latest recorded election appears here when available.';
+    stateHistoryElection.add(new Option(latest?.year || 'No recorded election'));
+    if (latest?.parties?.length) {
+      const most = Math.max(...latest.parties.map(([,seats]) => seats));
+      const winners = latest.parties.filter(([,seats]) => seats === most);
+      showDetails([
+        ['Most seats won',winners.map(([party,seats]) => party + ' · ' + seats + ' seats').join(' / '),'Election results',latest.source],
+        ['Official opposition'],
+        ['Head of government after election'],
+      ]);
+    }
+    return;
+  }
+  stateHistoryCoverage.textContent = rows.length + ' recorded elections, ' + label(rows.at(-1)[0]) +
+    ' to ' + label(rows[0][0]) + '. Officeholders are shown for the date listed when available.';
+  stateHistoryElection.replaceChildren(...rows.map(([date],index) => new Option(label(date),index)));
+  stateHistoryElection.disabled = false;
+  function showElection() {
+    const [date,snapshot,total,winners,chief,opposition,source,parties,chiefSource] = rows[Number(stateHistoryElection.value)];
+    const [sourceLabel,sourceUrl] = source === 'eci'
+      ? ['Bihar assembly election results','https://en.wikipedia.org/wiki/' + date.slice(0,4) + '_Bihar_Legislative_Assembly_election']
+      : source === 'recent'
+        ? ['ECI results · statistical report data','https://github.com/in-rolls/eci_results#indian-election-results-after-tcpd']
+        : ['TCPD · Lok Dhaba assembly archive','https://github.com/tcpd/tcpd-ld-data-archive/tree/main/downloads/All_States'];
+    const government = data.governments?.[date];
+    showDetails([
+      ['Most seats won by a party',winners.map(([party,seats]) => party + ' · ' + seats + ' seats').join(' / '),sourceLabel,sourceUrl],
+      ...(government ? [['Government formed',government[0],'Coalition result',government[1]]] : []),
+      ['Seats recorded',String(total),'ECI statistical reports','https://www.eci.gov.in/statistical-reports'],
+      ['Official opposition' + (snapshot ? ' · ' + snapshot : ''),opposition,'Opposition officeholder chronology',data.opposition],
+      ['Chief minister' + (snapshot ? ' · ' + snapshot : ''),chief,chiefSource ? 'Election and government formation' : 'Chief minister chronology',chiefSource || data.cm],
+    ]);
+    const title = document.createElement('dt');
+    title.textContent = source === 'eci' ? 'Selected party results' : 'Seats by party';
+    const seats = document.createElement('dd');
+    renderSeatChart(seats,{parties},Math.max(1,...parties.map(([,count]) => count)));
+    stateHistoryDetails.append(title,seats);
+  }
+  stateHistoryElection.onchange = showElection;
+  showElection();
+}
+
 function mountStatePolitics(indiaRecords, regionalPolitics, directory) {
   const mapNode = document.getElementById('politics-india-map');
   const mapStatus = document.getElementById('politics-india-map-status');
@@ -437,12 +512,14 @@ function mountStatePolitics(indiaRecords, regionalPolitics, directory) {
   function selectState(id, navigate = true) {
     const state = states[id];
     statePicker.value = state ? id : '';
-    stateLeaders.hidden = stateElection.hidden = !state || stateCard.hidden;
+    stateHistory.hidden = stateLeaders.hidden = stateElection.hidden = !state || stateCard.hidden;
     if (selectedLayer) selectedLayer.setStyle(styleForState(selectedLayer.feature.id));
     selectedLayer = stateLayers.get(id);
     selectedLayer?.setStyle({color:'#fff3ce',weight:2.5,fillOpacity:1}).bringToFront();
     syncCardNavigation();
     if (!state) return;
+    const request = countryRequest;
+    renderStateHistory(id,state,countryCode === 'IN',() => countryRequest === request && statePicker.value === id);
     leadersTitle.textContent = state.name + ' · Leaders';
     electionTitle.textContent = state.name + (countryCode === 'IN' ? ' · Vidhan Sabha' : ' · Elections');
     ruling.textContent = state.ruling?.label || 'Unknown';
@@ -459,7 +536,7 @@ function mountStatePolitics(indiaRecords, regionalPolitics, directory) {
     const scale = Math.max(1,...(election?.parties || []).map(([,seats]) => seats));
     renderSeatChart(result,election,scale);
     if (navigate) {
-      goToCard(visibleCards().indexOf(stateLeaders));
+      goToCard(visibleCards().indexOf(stateHistory));
       slider.focus({preventScroll:true});
       slider.scrollIntoView({block:"nearest",behavior:animated ? "smooth" : "auto"});
     }
@@ -543,7 +620,7 @@ function mountStatePolitics(indiaRecords, regionalPolitics, directory) {
     statePicker.value = '';
     countryCode = country && findPlaceCountry(directory,country.id)?.[0];
     stateCard.hidden = !countryCode;
-    stateLeaders.hidden = stateElection.hidden = true;
+    stateHistory.hidden = stateLeaders.hidden = stateElection.hidden = true;
     if (!countryCode) return;
     countryRequest = new AbortController();
     records = (countryCode === 'IN' ? indiaRecords : regionalPolitics[countryCode]) || {};
