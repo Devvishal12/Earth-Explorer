@@ -1,6 +1,9 @@
 import {getPlaceData} from './place-data.js';
 
 const picker = document.getElementById('politics-country');
+const comparePicker = document.getElementById('politics-compare-country');
+const comparison = document.getElementById('politics-comparison');
+const comparisonRows = comparison.querySelector('table').rows;
 const governmentFilter = document.getElementById('politics-government-filter');
 const legend = document.getElementById('politics-legend');
 const reset = document.getElementById('politics-reset');
@@ -13,7 +16,7 @@ const elections = document.getElementById('politics-elections');
 const source = document.getElementById('politics-source');
 const animated = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 const archive = 'https://github.com/factbook/factbook.json/blob/144d6977b2b01ac1cbd220de754c0a005616760b/';
-const baseStyle = {color:'#a2b3c0',weight:1,fillOpacity:.9};
+const baseStyle = {color:'#a2b3c0',weight:1,fillOpacity:.9,dashArray:null};
 const selectedStyle = {color:'#fff3ce',weight:2.5,fillOpacity:1};
 const categories = {
   republic:['Republics','#329b98'],
@@ -43,9 +46,8 @@ function countryFeature(country) {
   };
 }
 
-function renderFacts(country, profile) {
-  panel.hidden = false;
-  heading.textContent = country.name;
+function renderFacts(country, profile, [name,government,legislature,elections,source]) {
+  name.textContent = country.name;
   const [form, parliament, methods, path] = profile || [];
   government.textContent = form || missing;
   legislature.textContent = parliament || missing;
@@ -93,23 +95,47 @@ async function mountPolitics() {
 
   let map;
   let active;
+  let compared;
   const layers = new Map();
   function select(id) {
     if (active) active.setStyle(styleFor(active.feature.id));
+    if (compared) compared.setStyle(styleFor(compared.feature.id));
     active = layers.get(id);
     const country = countryById.get(id);
     picker.value = country ? id : '';
-    panel.hidden = !country;
+    if (!country || comparePicker.value === id) comparePicker.value = '';
+    for (const option of comparePicker.options) option.disabled = Boolean(country && option.value === id);
+    comparePicker.disabled = !country;
+    const second = countryById.get(comparePicker.value);
+    compared = layers.get(comparePicker.value);
+    comparison.hidden = !second;
+    panel.hidden = !country || Boolean(second);
+    comparison.parentElement.classList.toggle('politics-comparing',Boolean(second));
+    map?.invalidateSize({pan:false});
     if (!country) {
       if (map) map.fitBounds(world,{animate:animated});
       return;
     }
-    renderFacts(country,profiles?.[id]);
+    if (second) {
+      [country,second].forEach((entry, index) => {
+        const fields = Array.from(comparisonRows,row => row.cells[index+1]);
+        renderFacts(entry,profiles?.[entry.id],fields);
+      });
+    } else {
+      renderFacts(country,profiles?.[id],[heading,government,legislature,elections,source]);
+    }
     if (!active) return;
     active.setStyle({...styleFor(id),...selectedStyle}).bringToFront();
-    const bounds = active.getBounds();
+    let bounds = active.getBounds();
+    if (compared) {
+      compared.setStyle({...styleFor(second.id),...selectedStyle,color:'#63c7fc',dashArray:'5 4'}).bringToFront();
+      if (bounds.isValid()) bounds = L.latLngBounds(bounds.getSouthWest(),bounds.getNorthEast()).extend(compared.getBounds());
+      else bounds = compared.getBounds();
+    }
     if (bounds.isValid() && bounds.getEast()-bounds.getWest() < 175) {
       map.fitBounds(bounds,{maxZoom:7,padding:[22,22],animate:animated});
+    } else if (second) {
+      map.fitBounds(world,{animate:animated});
     } else {
       map.setView([country.center[1],country.center[0]],2,{animate:animated});
     }
@@ -127,8 +153,8 @@ async function mountPolitics() {
         layer.bindTooltip(label,{sticky:true});
         layer.on({
           click:() => select(feature.id),
-          mouseover:() => { if (layer !== active) layer.setStyle({fillOpacity:1}); },
-          mouseout:() => { if (layer !== active) layer.setStyle(styleFor(feature.id)); },
+          mouseover:() => { if (layer !== active && layer !== compared) layer.setStyle({fillOpacity:1}); },
+          mouseout:() => { if (layer !== active && layer !== compared) layer.setStyle(styleFor(feature.id)); },
         });
       },
     }).addTo(map);
@@ -139,6 +165,7 @@ async function mountPolitics() {
   function applyFilter() {
     const category = governmentFilter.value;
     const previous = picker.value;
+    const previousComparison = comparePicker.value;
     const visible = countries.filter(({id}) => !category || categoryById.get(id) === category);
     const visibleIds = new Set(visible.map(({id}) => id));
     for (const [id,layer] of layers) {
@@ -147,8 +174,10 @@ async function mountPolitics() {
     }
     picker.replaceChildren(new Option('Choose a country or territory',''),
       ...visible.map(({id,name}) => new Option(name,id)));
-    if (visibleIds.has(previous)) picker.value = previous;
-    else if (previous) select('');
+    comparePicker.replaceChildren(new Option('Choose a second country',''),
+      ...visible.map(({id,name}) => new Option(name,id)));
+    if (visibleIds.has(previousComparison)) comparePicker.value = previousComparison;
+    select(visibleIds.has(previous) ? previous : '');
     status.textContent = !profiles ? 'The political profiles could not load. Refresh the page to try again.' :
       visible.length + ' countries and territories shown. ' +
       (map ? 'Click the map or choose from the list.' : 'Choose from the list.');
@@ -157,10 +186,11 @@ async function mountPolitics() {
   reset.disabled = false;
   governmentFilter.addEventListener('change',applyFilter);
   picker.addEventListener('change',() => select(picker.value));
+  comparePicker.addEventListener('change',() => select(picker.value));
   reset.addEventListener('click',() => {
     governmentFilter.value = '';
+    picker.value = '';
     applyFilter();
-    select('');
   });
   const requested = new URLSearchParams(location.search).get('country');
   if (countryById.has(requested)) select(requested);

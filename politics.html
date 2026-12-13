@@ -18,6 +18,12 @@
   .politics-facts dt{font-weight:650;margin-top:12px}
   .politics-facts dd,.politics-facts p{overflow-wrap:anywhere}
   .politics-facts ul{margin:4px 0;padding-inline-start:20px}
+  .politics-comparing{grid-template-columns:minmax(0,1fr)}
+  .politics-comparison{width:100%;table-layout:fixed;border-collapse:collapse;text-align:start;font-size:.9rem}
+  .politics-comparison th,.politics-comparison td{padding:8px 6px;border-bottom:1px solid var(--field-line);text-align:start;vertical-align:top;overflow-wrap:anywhere}
+  .politics-comparison th:first-child{width:24%}
+  .politics-comparison thead th:nth-child(2){border-bottom:3px solid #ffe2a2}
+  .politics-comparison thead th:nth-child(3){border-bottom:3px dashed #63c7fc}
   .politics-note{color:var(--muted);font-size:.82rem}
   @media(max-width:760px){.politics-layout{grid-template-columns:1fr}}
 </style></head>
@@ -28,6 +34,7 @@
   <h2 id="politics-atlas-title">World politics map</h2>
   <div class="politics-controls">
     <label>Country or territory<select id="politics-country" disabled><option value="">Choose a country or territory</option></select></label>
+    <label>Compare with<select id="politics-compare-country" disabled><option value="">Choose a second country</option></select></label>
     <label>Government type<select id="politics-government-filter" disabled><option value="">All government types</option></select></label>
     <button type="button" id="politics-reset" disabled>Reset map</button>
   </div>
@@ -44,6 +51,18 @@
       </dl>
       <p class="politics-note" id="politics-source"></p>
     </article>
+    <section class="politics-facts" id="politics-comparison" aria-labelledby="politics-comparison-title" hidden>
+      <h3 id="politics-comparison-title">Compare countries</h3>
+      <table class="politics-comparison" aria-labelledby="politics-comparison-title">
+        <thead><tr><th scope="col">Political system</th><th scope="col"></th><th scope="col"></th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Government type</th><td></td><td></td></tr>
+          <tr><th scope="row">Parliament or legislature</th><td></td><td></td></tr>
+          <tr><th scope="row">Legislative election system</th><td></td><td></td></tr>
+          <tr><th scope="row">Source</th><td></td><td></td></tr>
+        </tbody>
+      </table>
+    </section>
   </div>
   <p class="politics-note">Map colors group forms of government from the archived World Factbook. Country profiles show the source wording. Boundaries follow the Earth Explorer country map.</p>
 </section>
