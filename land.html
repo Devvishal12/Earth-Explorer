@@ -1,10 +1,55 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Land &amp; Geology | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="earth.js"></script></head>
+<title>Land &amp; Geology | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><link rel="stylesheet" href="vendor/leaflet.css"><script defer src="vendor/leaflet.js"></script><script type="module" src="earth.js"></script><script type="module" src="land-geology.js"></script>
+<style>
+  .land-controls{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:12px 0}
+  .land-controls label{display:grid;gap:4px;min-width:0;max-width:100%}
+  .land-controls select,.land-controls button,.rock-steps button{max-width:100%;border:1px solid var(--field-line);border-radius:8px;padding:8px 10px;background:var(--surface-alt);color:var(--ink);font:inherit}
+  .land-controls button,.rock-steps button{cursor:pointer}
+  #land-map{height:clamp(300px,53vw,520px);background:#344957;border-radius:12px;z-index:0}
+  .land-marker{display:grid;place-items:center}
+  .land-marker span{width:15px;height:15px;border-radius:50%;box-sizing:border-box;border:2px solid #fff;background:var(--land-color);box-shadow:0 1px 6px #15202c}
+  .land-marker.is-selected span{outline:3px solid #fbce83;outline-offset:2px}
+  #land-map-status{color:var(--muted)}
+  #land-profile,#rock-explorer{margin:16px 0 24px;padding:clamp(14px,3vw,24px);border:1px solid var(--field-line);border-radius:12px;background:var(--surface-alt)}
+  #land-profile figure{margin:12px 0}
+  #land-profile img{display:block;width:min(100%,580px);height:auto;border-radius:8px}
+  #land-profile dt{font-weight:650}
+  #land-profile dd{margin:4px 0 10px}
+  .rock-steps{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none}
+  .rock-steps button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:650}
+  #rock-stage{border-inline-start:4px solid var(--accent);padding-inline-start:12px}
+</style></head>
 <body data-topic="land">
 <header><div class="shell"><div class="bar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a><div class="atlas-header-actions"><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a class="topic-globe" href="globe.html">3D Globe</a></div></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>
-<main class="shell"><div class="page-head"><a class="back" href="./">← Earth Explorer</a><h1>Land &amp; Geology</h1><p>Go beneath the surface to see how Earth changes.</p></div><figure class="topic-photo"><img src="assets/land.webp" width="1280" height="822" alt="Grand Canyon" fetchpriority="high"><figcaption>Grand Canyon · <a href="https://commons.wikimedia.org/wiki/File:Canyon_River_Tree_%28165872763%29.jpeg">Photo credits and license</a></figcaption></figure><section class="entry" aria-labelledby="layers-title"><h2 id="layers-title">Explore Earth’s layers</h2>
+<main class="shell"><div class="page-head"><a class="back" href="./">← Earth Explorer</a><h1>Land &amp; Geology</h1><p>Go beneath the surface to see how Earth changes.</p></div>
+<section aria-labelledby="land-map-title">
+  <h2 id="land-map-title">Landform Map</h2>
+  <div class="land-controls">
+    <label>Region <select id="land-region"><option value="all">Worldwide</option><option value="india">India</option></select></label>
+    <label>Landform <select id="land-type"><option value="">All landforms</option><option>Mountain range</option><option>Plateau</option><option>Desert</option><option>Canyon</option></select></label>
+    <label>Choose a place <select id="land-place"></select></label>
+  </div>
+  <div id="land-map" aria-label="Interactive terrain map"></div>
+  <p id="land-map-status" role="status">Choose a marker or select a place to see how the landscape formed.</p>
+  <article id="land-profile" aria-labelledby="land-profile-name" hidden>
+    <h3 id="land-profile-name" tabindex="-1"></h3>
+    <p id="land-profile-location"></p>
+    <figure id="land-figure" hidden><img id="land-photo" width="580" alt=""><figcaption><a id="land-photo-credit"></a></figcaption></figure>
+    <dl><dt id="land-measure-label"></dt><dd id="land-measure"></dd><dt>How it formed</dt><dd id="land-formation"></dd></dl>
+    <p><a id="land-source">Read the source</a></p>
+  </article>
+</section>
+<section id="rock-explorer" aria-labelledby="rock-title">
+  <h2 id="rock-title">Rock Cycle Explorer</h2>
+  <p>Follow one path through the cycle. Rocks can take other paths, including melting or being weathered at several stages.</p>
+  <ol class="rock-steps" id="rock-steps"></ol>
+  <div id="rock-stage"><h3 id="rock-stage-title">Magma</h3><p id="rock-stage-copy">Molten rock beneath the surface can cool and solidify.</p></div>
+  <div class="land-controls"><button type="button" id="rock-play" aria-pressed="false">Play cycle</button><button type="button" id="rock-next">Next stage</button></div>
+  <a href="https://www.usgs.gov/faqs/what-are-igneous-sedimentary-and-metamorphic-rocks">Rock types and their formation · USGS</a>
+</section>
+<section class="entry" aria-labelledby="layers-title"><h2 id="layers-title">Explore Earth’s layers</h2>
 <details><summary>Crust</summary><p>The outer solid layer includes thin oceanic crust and thicker continental crust.</p></details>
 <details><summary>Mantle</summary><p>The mantle is mostly solid rock. Over long periods it can flow, helping transfer heat from the interior.</p></details>
 <details><summary>Outer core</summary><p>Motion in this liquid metal layer helps generate Earth’s magnetic field.</p></details>
