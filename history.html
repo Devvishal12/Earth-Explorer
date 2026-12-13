@@ -11,6 +11,7 @@
     <p>Explore how human societies changed across time and place.</p>
     <nav class="history-jump" aria-label="On this page">
       <a href="#historical-atlas">Historical atlas</a>
+      <a href="#history-tools">Map tools</a>
       <a href="#entries">History articles</a>
     </nav>
   </div>
@@ -68,6 +69,9 @@
       <div id="history-event-list" class="history-event-list" aria-label="Historical events"></div>
       <div>
         <div id="history-map" aria-label="Map of historical event locations"></div>
+        <label id="history-reference-outlines" class="history-note" hidden>
+          <input type="checkbox"> Show the AtlasPI reference outline (dashed)
+        </label>
         <p id="history-map-fallback" class="history-note" hidden>Map unavailable. Choose an event in the timeline to read its profile.</p>
         <p id="history-boundary-status" class="history-note" role="status"></p>
         <label id="history-boundary-picker" class="history-boundary-picker" hidden>
@@ -77,6 +81,69 @@
         <article id="history-polity" class="history-detail" aria-label="Selected historical polity" aria-live="polite" hidden></article>
         <article id="history-detail" class="history-detail" aria-label="Selected event profile" hidden></article>
       </div>
+    </div>
+    <div id="history-tools" class="history-tools">
+      <h3>Map tools</h3>
+      <details id="history-network">
+        <summary>Historical cities &amp; trade routes</summary>
+        <div class="history-filters">
+          <label><input type="checkbox" id="history-network-layer"> Show cities and routes on the atlas</label>
+          <label>Find a city or route <select id="history-network-select"><option value="">Choose a place or route</option></select></label>
+        </div>
+        <p class="history-note">Routes connect representative stops across different periods. The lines show approximate corridors.</p>
+        <article class="history-detail" id="history-network-detail" aria-live="polite" hidden></article>
+        <p><a href="#history-map">View atlas map ↑</a></p>
+      </details>
+      <details id="history-stories">
+        <summary>Rise &amp; fall stories</summary>
+        <div class="history-filters">
+          <label>Choose an empire <select id="history-story-select"></select></label>
+        </div>
+        <div id="history-story-chapters" class="history-boundary-jumps" aria-label="Story chapters"></div>
+        <article class="history-detail" id="history-story-detail" aria-live="polite"></article>
+        <p><a href="#history-map">View this chapter on the atlas ↑</a></p>
+      </details>
+      <details id="history-before-after">
+        <summary>Before &amp; after map</summary>
+        <form id="history-compare-years">
+          <div class="history-filters">
+            <label>Before year <input type="number" name="before" min="1" max="4500" value="300" required></label>
+            <label>Before era <select name="beforeEra"><option value="-1">BCE</option><option value="1">CE</option></select></label>
+            <label>After year <input type="number" name="after" min="1" max="4500" value="200" required></label>
+            <label>After era <select name="afterEra"><option value="-1">BCE</option><option value="1">CE</option></select></label>
+          </div>
+          <div class="history-boundary-jumps">
+            <button type="submit">Compare years</button>
+            <button type="button" data-history-years="-300,-250">Expansion to Ashoka</button>
+            <button type="button" data-history-years="-250,-180">Ashoka to after the Mauryas</button>
+          </div>
+        </form>
+        <p class="history-note">Pan or zoom either map to move both. Green marks records first shown in the later snapshot. Pink marks records last shown in the earlier snapshot. Blue marks records present in both; borders can differ.</p>
+        <p id="history-year-comparison-status" class="history-note" role="status"></p>
+        <div class="history-map-pair">
+          <section><h4 id="history-before-title">Before</h4><div id="history-before-map" aria-labelledby="history-before-title"></div></section>
+          <section><h4 id="history-after-title">After</h4><div id="history-after-map" aria-labelledby="history-after-title"></div></section>
+        </div>
+        <p id="history-compare-selection" class="history-note" aria-live="polite"></p>
+        <p class="history-note">Record differences can reflect catalog coverage as well as historical change. Outlines are approximate.</p>
+      </details>
+      <details id="history-empire-comparison">
+        <summary>Compare empires</summary>
+        <div class="history-filters">
+          <label>First empire <select id="history-empire-first"></select></label>
+          <label>Second empire <select id="history-empire-second"></select></label>
+        </div>
+        <div class="history-table-scroll" id="history-empire-table"></div>
+      </details>
+      <details id="history-sources">
+        <summary>Historical maps &amp; sources</summary>
+        <p>AtlasPI supplies the general historical boundaries. Where the atlas also has a dated Historical Basemaps reconstruction, the map offers a dashed AtlasPI reference outline for comparison. Differences can reflect the date or source used for the reconstruction.</p>
+        <ul>
+          <li><a href="https://atlaspi.it/docs">AtlasPI catalog and API documentation</a></li>
+          <li><a href="https://github.com/aourednik/historical-basemaps">Historical Basemaps · Maps and GeoJSON</a></li>
+        </ul>
+        <div class="history-source-grid" id="history-evidence"></div>
+      </details>
     </div>
   </section>
   <section id="entries" aria-label="History articles"></section>

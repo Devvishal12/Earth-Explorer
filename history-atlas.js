@@ -1,4 +1,5 @@
-import {mountHistoricalBoundaries} from './history-boundaries.js';
+import {createHistoryData,mountHistoricalBoundaries} from './history-boundaries.js';
+import {addRelief,mountHistoryExplorer} from './history-explorer.js';
 import {eras, events} from './history-events.js';
 
 const byId = name => document.getElementById('history-' + name);
@@ -24,17 +25,16 @@ const buttons = new Map();
 try {
   if (!L) throw new Error('Leaflet unavailable');
   map = L.map(byId('map'), {minZoom:2, maxZoom:10, scrollWheelZoom:false}).setView([20,11],2);
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}', {
-    attribution:'Modern relief © Esri',
-    maxNativeZoom:13,
-  }).addTo(map);
+  addRelief(L,map);
   markerLayer = L.layerGroup().addTo(map);
 } catch {
   byId('map').hidden = true;
   byId('map-fallback').hidden = false;
 }
 
-const selectBoundaryYear = mountHistoricalBoundaries(L,map);
+const atlasData = createHistoryData();
+const selectBoundaryYear = mountHistoricalBoundaries(L,map,atlasData);
+mountHistoryExplorer(L,map,atlasData,selectBoundaryYear);
 
 function text(tag,value,className) {
   const node = document.createElement(tag);

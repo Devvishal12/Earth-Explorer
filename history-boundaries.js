@@ -1,3 +1,4 @@
+import {polities} from './history-explorer-data.js';
 import {mountBoundaryPlayback} from './history-playback.js';
 
 const atlas = 'https://atlaspi.it';
@@ -13,7 +14,7 @@ function englishName(feature,names) {
   const original = feature.properties.name_original;
   return names[feature.id] || (latinName(original) ? original : 'Polity #' + feature.id);
 }
-const formatYear = year => year < 0 ? -year + ' BCE' : year + ' CE';
+export const formatYear = year => year < 0 ? -year + ' BCE' : year + ' CE';
 
 function element(tag,value) {
   const node = document.createElement(tag);
@@ -33,7 +34,44 @@ async function readJSON(url,signal) {
   return response.json();
 }
 
-export function mountHistoricalBoundaries(L,map) {
+function isPolity(feature) {
+  return Number.isInteger(feature.id) && ['Polygon','MultiPolygon'].includes(feature.geometry?.type)
+    && types.has(feature.properties?.entity_type);
+}
+
+export function createHistoryData() {
+  const cache = new Map();
+  let mauryaExtents;
+  let names = {};
+  const namesReady = readJSON('./assets/history-polity-names.json',AbortSignal.timeout(8000))
+    .then(data => { names = data; }).catch(() => {});
+
+  async function loadYear(year,signal) {
+    if (cache.has(year)) return cache.get(year);
+    const url = year === -250 ? './assets/history-250-bce.geojson' : atlas + '/v1/export/geojson?year=' + year;
+    const [collection] = await Promise.all([readJSON(url,signal),namesReady]);
+    if (!Array.isArray(collection.features)) throw new Error('Invalid boundary data');
+    if (year === -300 || year === -200) {
+      mauryaExtents ??= readJSON('./assets/history-maurya-extents.json',AbortSignal.timeout(8000))
+        .catch(() => { mauryaExtents = undefined; return {}; });
+      const geometry = (await mauryaExtents)[year];
+      const maurya = collection.features.find(feature => feature.id === 37);
+      if (geometry && maurya) {
+        maurya.properties.catalogGeometry = maurya.geometry;
+        maurya.geometry = geometry;
+        maurya.properties.extentYear = year;
+      }
+    }
+    collection.features = collection.features.filter(isPolity);
+    cache.set(year,collection);
+    if (cache.size > 24) cache.delete(cache.keys().next().value);
+    return collection;
+  }
+
+  return {loadYear, name: feature => englishName(feature,names), hasName: id => Boolean(names[id])};
+}
+
+export function mountHistoricalBoundaries(L,map,atlasData) {
   const form = document.getElementById('history-boundary-form');
   const yearField = document.getElementById('history-boundary-year');
   const eraField = document.getElementById('history-boundary-era');
@@ -49,17 +87,19 @@ export function mountHistoricalBoundaries(L,map) {
 
   map.createPane('history-territories').style.zIndex = '390';
   const layer = L.layerGroup().addTo(map);
-  const cache = new Map();
+  const references = L.layerGroup();
+  const referenceToggle = document.getElementById('history-reference-outlines');
+  referenceToggle.querySelector('input').addEventListener('change',event => {
+    if (event.target.checked) references.addTo(map);
+    else references.remove();
+  });
+  const {loadYear,name} = atlasData;
   const paths = new Map();
   let requested;
   let chosenPath;
   let mapRequest;
   let profileRequest;
   let pending;
-  let mauryaExtents;
-  let names = {};
-  const namesReady = readJSON('./assets/history-polity-names.json',AbortSignal.timeout(8000))
-    .then(data => { names = data; }).catch(() => {});
 
   function resetProfile() {
     profileRequest?.abort();
@@ -84,7 +124,7 @@ export function mountHistoricalBoundaries(L,map) {
     }
 
     const data = feature.properties;
-    const initialName = englishName(feature,names);
+    const initialName = name(feature);
     const heading = element('h3',initialName);
     const dates = element('p',[
       data.entity_type.replaceAll('_',' '), formatYear(data.year_start) + '–' + formatYear(data.year_end),
@@ -102,17 +142,17 @@ export function mountHistoricalBoundaries(L,map) {
       citation.append(reference);
       notes.textContent = 'Approximate reconstruction dated to ' + formatYear(feature.properties.extentYear) + '.';
     }
-    if (feature.id === 37) {
-      const entry = element('li','');
-      entry.append(sourceLink('Britannica · Mauryan Empire','https://www.britannica.com/topic/Mauryan-empire'));
-      citation.append(entry);
-      const entry2 = element('li','');
-      entry2.append(sourceLink('UNESCO · Buddhist monuments at Sanchi','https://whc.unesco.org/en/list/524/'));
-      citation.append(entry2);
+    const curated = polities.find(polity => polity.id === feature.id);
+    if (curated) {
+      for (const [label,url] of [curated.source,...curated.evidence]) {
+        const entry = element('li','');
+        entry.append(sourceLink(label,url));
+        citation.append(entry);
+      }
     }
     const description = element('p',feature.id === 37
       ? 'Around 250 BCE, Ashoka ruled the Mauryan Empire from Pataliputra. His edicts and monuments, including Sanchi, help historians reconstruct its reach.'
-      : 'Loading capital and bibliography…');
+      : curated?.territory || 'Loading capital and bibliography…');
     detail.replaceChildren(heading,dates,description,notes,element('h4','Sources'),citation);
     detail.hidden = false;
 
@@ -121,8 +161,8 @@ export function mountHistoricalBoundaries(L,map) {
         AbortSignal.any([request.signal,AbortSignal.timeout(9000)]));
       if (request.signal.aborted) return;
       const english = info.name_variants?.find(variant => variant.lang === 'en')?.name;
-      if (!names[feature.id] && latinName(english)) heading.textContent = english;
-      if (feature.id !== 37) {
+      if (!atlasData.hasName(feature.id) && latinName(english)) heading.textContent = english;
+      if (!curated) {
         description.textContent = info.capital?.name ? 'Recorded capital · ' + info.capital.name : 'Capital unavailable in this record.';
       }
       if (!data.extentYear && Number.isInteger(info.boundary_reference_year) && info.boundary_reference_year !== 0) {
@@ -137,64 +177,53 @@ export function mountHistoricalBoundaries(L,map) {
         citation.append(item);
       }
     } catch {
-      if (!request.signal.aborted && feature.id !== 37) description.textContent = 'Additional details are temporarily unavailable.';
+      if (!request.signal.aborted && !curated) description.textContent = 'Additional details are temporarily unavailable.';
     }
   }
 
   function draw(collection,year) {
-    const features = collection.features.filter(feature => Number.isInteger(feature.id) &&
-      ['Polygon','MultiPolygon'].includes(feature.geometry?.type) && types.has(feature.properties?.entity_type));
+    const {features} = collection;
     const options = [new Option('Choose a polity','')];
     for (const feature of features) {
-      const name = englishName(feature,names);
+      const label = name(feature);
+      if (feature.properties.catalogGeometry) {
+        L.geoJSON(feature.properties.catalogGeometry,{
+          pane:'history-territories',
+          style:{color:'#ffec9f',weight:2,dashArray:'6 5',fill:false},
+          interactive:false,
+        }).addTo(references);
+      }
       const shape = L.geoJSON(feature,{
         pane:'history-territories',
         style:{color:colors[feature.id % colors.length],weight:1.2,fillOpacity:.28},
-      }).bindTooltip(element('span',name),{sticky:true})
+      }).bindTooltip(element('span',label),{sticky:true})
         .on('click',() => inspect(feature,shape,false)).addTo(layer);
       paths.set(String(feature.id),{feature,shape});
-      options.push(new Option(name,String(feature.id)));
+      options.push(new Option(label,String(feature.id)));
     }
     select.replaceChildren(options[0],...options.slice(1).sort((a,b) => a.text.localeCompare(b.text)));
     picker.hidden = !features.length;
+    referenceToggle.hidden = !references.getLayers().length;
     status.textContent = features.length
       ? formatYear(year) + ' · ' + features.length + ' mapped polities'
       : 'No mapped historical boundaries for ' + formatYear(year) + '.';
   }
 
-  async function loadYear(year,signal) {
-    const url = year === -250 ? './assets/history-250-bce.geojson' : atlas + '/v1/export/geojson?year=' + year;
-    const [collection] = await Promise.all([readJSON(url,signal),namesReady]);
-    if (!Array.isArray(collection.features)) throw new Error('Invalid boundary data');
-    if (year === -300 || year === -200) {
-      mauryaExtents ??= readJSON('./assets/history-maurya-extents.json',AbortSignal.timeout(8000))
-        .catch(() => { mauryaExtents = undefined; return {}; });
-      const geometry = (await mauryaExtents)[year];
-      const maurya = collection.features.find(feature => feature.id === 37);
-      if (geometry && maurya) {
-        maurya.geometry = geometry;
-        maurya.properties.extentYear = year;
-      }
-    }
-    return collection;
-  }
 
   function showYear(year) {
     yearField.value = String(Math.abs(year));
     eraField.value = year < 0 ? 'bce' : 'ce';
-    if (requested === year) return pending ?? cache.has(year);
+    if (requested === year && year >= -4500 && year <= 2024) return pending ?? true;
     requested = year;
     mapRequest?.abort();
     pending = undefined;
     resetProfile();
     layer.clearLayers();
+    references.clearLayers();
+    referenceToggle.hidden = true;
     if (year < -4500 || year > 2024) {
       status.textContent = 'Boundary catalog covers 4500 BCE to 2024 CE. Event markers are still available.';
       return false;
-    }
-    if (cache.has(year)) {
-      draw(cache.get(year),year);
-      return true;
     }
 
     status.textContent = 'Loading boundaries for ' + formatYear(year) + '…';
@@ -203,8 +232,6 @@ export function mountHistoricalBoundaries(L,map) {
     pending = loadYear(year,AbortSignal.any([request.signal,AbortSignal.timeout(12000)]))
       .then(collection => {
         if (request.signal.aborted) return false;
-        cache.set(year,collection);
-        if (cache.size > 24) cache.delete(cache.keys().next().value);
         draw(collection,year);
         return true;
       }).catch(() => {
