@@ -67,9 +67,12 @@ function renderFestivalGrid(events, state) {
   festivalPrevMonth.disabled = gridMonth === 1;
   festivalNextMonth.disabled = gridMonth === 12;
   festivalClearDate.hidden = !selectedDate;
+  const pending = events.some(event => event.dataset.datePending === 'true' &&
+    event.dataset.months.split(' ').includes(String(gridMonth)));
   festivalGridNote.textContent = dates.size
     ? 'Select a marked date for festival details. A number on a date shows how many events it has.'
-    : 'No dated events match this month. Festivals with seasonal timing can still appear below.';
+    : pending ? 'Date pending. The festival list shows the usual timing and a source for updates.'
+      : 'No dated events match this month. Festivals with seasonal timing can still appear below.';
   festivalGrid.replaceChildren();
   for (const weekday of ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']) {
     const header = document.createElement('span');
@@ -164,11 +167,13 @@ function addFestival(record) {
   if (stateId) entry.dataset.state = [stateId,...(record.stateIds || [])].join(' ');
   entry.dataset.months = (record.months2027 || months).join(' ');
   if (record.dates2027) entry.dataset.dates = record.dates2027.join(' ');
+  if (record.datePending) entry.dataset.datePending = 'true';
   if (record.datesByState) festivalDatesByState.set(entry,record.datesByState);
   entry.dataset.search = [name,state,record.country,record.regions,where,...(record.aliases || [])].filter(Boolean).join(' ');
   const title = document.createElement('summary');
   const subtitle = document.createElement('small');
-  subtitle.textContent = (state || record.country) + ' · ' + (record.months2027 || months).map(calendarMonth).join('–');
+  subtitle.textContent = (state || record.country) + ' · ' +
+    (record.months2027 || months).map(calendarMonth).join('–') + (record.datePending ? ' · Date pending' : '');
   title.append(name,subtitle);
   entry.append(title);
   entry.addEventListener('toggle',() => {
@@ -193,7 +198,7 @@ function addFestival(record) {
     const info = document.createElement('div');
     const facts = document.createElement('dl');
     const details = [
-      ['2027 dates',record.date2027,record.dateSource],
+      ['2027 dates',record.datePending ? 'Date pending' : record.date2027,record.dateSource],
       [record.date2027 ? 'Traditional timing' : 'Usual timing',when],
       ['Where',where],
       ['Known regional celebrations',record.regions],
