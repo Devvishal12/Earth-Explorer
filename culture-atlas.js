@@ -12,6 +12,26 @@ const profile = document.getElementById('culture-profile');
 const profileName = document.getElementById('culture-profile-name');
 const cards = document.getElementById('culture-cards');
 const reading = document.getElementById('culture-reading');
+const biharCalendarLink = document.getElementById('culture-bihar-calendar');
+const festivalMonth = document.getElementById('festival-month');
+const festivalCount = document.getElementById('festival-count');
+const festivals = [...document.querySelectorAll('#festival-calendar details')];
+const monthName = new Intl.DateTimeFormat('en',{month:'long',timeZone:'UTC'});
+for (let month = 1; month <= 12; month++) {
+  festivalMonth.add(new Option(monthName.format(new Date(Date.UTC(2000,month-1,1))),month));
+}
+festivalMonth.disabled = false;
+festivalMonth.addEventListener('change',() => {
+  const month = festivalMonth.value;
+  let visible = 0;
+  for (const event of festivals) {
+    event.hidden = Boolean(month) && !event.dataset.months.split(' ').includes(month);
+    if (event.hidden) event.open = false;
+    else visible++;
+  }
+  festivalCount.textContent = visible ? visible + (visible === 1 ? ' festival' : ' festivals') :
+    'No festivals listed for this month.';
+});
 const encyclopedia = 'https://en.wikipedia.org';
 const heritageSources = {
   'Durga Puja in Kolkata':'https://ich.unesco.org/en/RL/durga-puja-in-kolkata-00703',
@@ -127,6 +147,7 @@ async function renderProfile(place, curated) {
   const signal = AbortSignal.any([cancellation,AbortSignal.timeout(14000)]);
   profile.hidden = false;
   profileName.textContent = place.name;
+  biharCalendarLink.hidden = place.id !== '34';
   cards.replaceChildren();
   reading.replaceChildren();
   status.textContent = 'Loading culture details for ' + place.name + '…';
