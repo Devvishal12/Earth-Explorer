@@ -18,6 +18,12 @@
   .politics-facts dt{font-weight:650;margin-top:12px}
   .politics-facts dd,.politics-facts p{overflow-wrap:anywhere}
   .politics-facts ul{margin:4px 0;padding-inline-start:20px}
+  .politics-slider{display:grid;grid-auto-flow:column;grid-auto-columns:100%;align-items:start;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain}
+  .politics-slider>section{min-width:0;max-height:32rem;overflow-y:auto;scroll-snap-align:start;padding:8px 6px 10px 0}
+  .politics-slider h4{margin:0}
+  .politics-slide-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+  .politics-slide-nav button,.politics-slider select{border:1px solid var(--field-line);border-radius:8px;padding:7px;background:var(--surface-alt);color:var(--ink)}
+  .politics-slider select{display:block;max-width:100%;margin:5px 0}
   .politics-facts .politics-alignment{margin-block:8px;padding-inline-start:16px}
   .politics-comparing{grid-template-columns:minmax(0,1fr)}
   .politics-comparison{width:100%;table-layout:fixed;border-collapse:collapse;text-align:start;font-size:.9rem}
@@ -52,16 +58,45 @@
     <div id="politics-map" aria-label="Interactive map of countries and territories"></div>
     <article class="politics-facts" id="politics-facts" aria-live="polite" hidden>
       <h3 id="politics-country-name"></h3>
-      <dl>
-        <dt>Current head of government</dt><dd id="politics-government-leader"></dd>
-        <dt>Current head of state</dt><dd id="politics-state-leader"></dd>
-        <dt>Government type</dt><dd id="politics-government"></dd>
-        <dt>Parliament or legislature</dt><dd id="politics-legislature"></dd>
-        <dt>Legislative election system</dt><dd id="politics-elections"></dd>
-        <dt>Latest recorded lower-house election result</dt><dd id="politics-last-election"></dd>
-        <dt>Expected next lower-house election</dt><dd id="politics-next-election"></dd>
-      </dl>
-      <p class="politics-note" id="politics-source"></p>
+      <div class="politics-slider" id="politics-slider" tabindex="0" role="region" aria-label="Swipe through political profile cards">
+        <section aria-label="Government">
+          <h4>Government</h4>
+          <dl>
+            <dt>Government type</dt><dd id="politics-government"></dd>
+            <dt>Parliament or legislature</dt><dd id="politics-legislature"></dd>
+            <dt>Legislative election system</dt><dd id="politics-elections"></dd>
+          </dl>
+          <p class="politics-note" id="politics-source"></p>
+        </section>
+        <section aria-label="Leaders">
+          <h4>Leaders</h4>
+          <dl>
+            <dt>Current head of government</dt><dd id="politics-government-leader"></dd>
+            <dt>Current head of state</dt><dd id="politics-state-leader"></dd>
+          </dl>
+        </section>
+        <section aria-label="Elections">
+          <h4>Elections</h4>
+          <dl>
+            <dt>Latest recorded lower-house election result</dt><dd id="politics-last-election"></dd>
+            <dt>Expected next lower-house election</dt><dd id="politics-next-election"></dd>
+          </dl>
+        </section>
+        <section id="politics-india-states" aria-label="Indian states" hidden>
+          <h4>Indian states</h4>
+          <label>State <select id="politics-india-state"><option value="">Choose a state</option></select></label>
+          <dl id="politics-india-details" hidden>
+            <dt>Chief minister</dt><dd id="politics-chief-minister"></dd>
+            <dt>Governor</dt><dd id="politics-governor"></dd>
+            <dt>Latest Vidhan Sabha general election</dt><dd id="politics-state-election"></dd>
+          </dl>
+        </section>
+      </div>
+      <nav class="politics-slide-nav" aria-label="Profile cards">
+        <button type="button" id="politics-prev-card" aria-label="Previous details card">←</button>
+        <output id="politics-card-position" aria-live="polite"></output>
+        <button type="button" id="politics-next-card" aria-label="Next details card">→</button>
+      </nav>
     </article>
     <section class="politics-facts" id="politics-comparison" aria-labelledby="politics-comparison-title" hidden>
       <h3 id="politics-comparison-title">Compare countries</h3>

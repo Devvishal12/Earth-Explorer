@@ -16,6 +16,12 @@ const legislature = document.getElementById('politics-legislature');
 const elections = document.getElementById('politics-elections');
 const leaderCells = ['state','government'].map(role => document.getElementById('politics-' + role + '-leader'));
 const electionDates = ['last','next'].map(when => document.getElementById('politics-' + when + '-election'));
+const slider = document.getElementById('politics-slider');
+const prevCard = document.getElementById('politics-prev-card');
+const nextCard = document.getElementById('politics-next-card');
+const cardPosition = document.getElementById('politics-card-position');
+const stateCard = document.getElementById('politics-india-states');
+const statePicker = document.getElementById('politics-india-state');
 const source = document.getElementById('politics-source');
 const animated = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 const archive = 'https://github.com/factbook/factbook.json/blob/144d6977b2b01ac1cbd220de754c0a005616760b/';
@@ -32,6 +38,34 @@ const categories = {
 };
 const missing = 'Not listed in the source.';
 const world = [[-60,-180],[84,180]];
+const visibleCards = () => [...slider.children].filter(card => !card.hidden);
+
+function currentCardIndex() {
+  return Math.round(slider.scrollLeft / (slider.clientWidth || 1));
+}
+
+function syncCardNavigation() {
+  const cards = visibleCards();
+  const index = Math.min(currentCardIndex(),cards.length-1);
+  const text = (index + 1) + ' / ' + cards.length + ' · ' + cards[index].getAttribute('aria-label');
+  if (cardPosition.value !== text) cardPosition.value = text;
+  prevCard.disabled = index === 0;
+  nextCard.disabled = index === cards.length-1;
+}
+
+function goToCard(index) {
+  const destination = Math.max(0,Math.min(visibleCards().length-1,index));
+  slider.scrollTo({left:slider.clientWidth * destination,behavior:animated ? 'smooth' : 'auto'});
+}
+
+slider.addEventListener('scroll',syncCardNavigation,{passive:true});
+prevCard.addEventListener('click',() => goToCard(currentCardIndex()-1));
+nextCard.addEventListener('click',() => goToCard(currentCardIndex()+1));
+slider.addEventListener('keydown',event => {
+  if (event.target !== slider || !['ArrowLeft','ArrowRight'].includes(event.key)) return;
+  event.preventDefault();
+  goToCard(currentCardIndex() + (event.key === 'ArrowRight' ? 1 : -1));
+});
 
 function governmentCategory(id, description) {
   if (!description) return 'missing';
@@ -175,6 +209,30 @@ function renderSeatChart(cell, election, scale, compared) {
   cell.append(chart);
 }
 
+function mountStatePolitics(records) {
+  const details = document.getElementById('politics-india-details');
+  const chief = document.getElementById('politics-chief-minister');
+  const governor = document.getElementById('politics-governor');
+  const result = document.getElementById('politics-state-election');
+  statePicker.append(...Object.entries(records.states).map(([id,record]) => new Option(record.name,id)));
+  statePicker.addEventListener('change',() => {
+    const state = records.states[statePicker.value];
+    details.hidden = !state;
+    if (!state) return;
+    chief.textContent = state.cm || 'Unknown';
+    governor.textContent = state.governor || 'Unknown';
+    if (state.cm) appendSource(chief,'Chief minister directory · ' + records.checked,records.cmSource);
+    if (state.governor) appendSource(governor,'Governor directory · ' + records.checked,records.governorSource);
+    const election = state.election;
+    result.textContent = election?.parties?.length
+      ? election.year + ' general election · ' + election.parties.reduce((sum,[,seats]) => sum + seats,0) + ' seats reported'
+      : 'Unknown';
+    appendSource(result,'Election results source',election?.source);
+    const scale = Math.max(1,...(election?.parties || []).map(([,seats]) => seats));
+    renderSeatChart(result,election,scale,false);
+  });
+}
+
 function renderElectionDates(record, path, [last,next], scale, compared) {
   const archived = record?.archive;
   const ipu = record?.ipu;
@@ -239,11 +297,13 @@ function renderFacts(country, profile, [name,government,legislature,elections,so
 }
 
 async function mountPolitics() {
-  const [countries, profiles, electionRecords] = await Promise.all([
+  const [countries, profiles, electionRecords, statePolitics] = await Promise.all([
     getPlaceData('countries.json'),
     getPlaceData('politics-profiles.json').catch(() => null),
     getPlaceData('politics-elections.json').catch(() => ({})),
+    getPlaceData('india-state-politics.json').catch(() => null),
   ]);
+  if (statePolitics) mountStatePolitics(statePolitics);
   countries.sort((a,b) => a.name.localeCompare(b.name));
   const countryById = new Map(countries.map(country => [country.id,country]));
   const categoryById = new Map(countries.map(({id}) => [id,governmentCategory(id,profiles?.[id]?.[0])]));
@@ -280,6 +340,11 @@ async function mountPolitics() {
     compared = layers.get(comparePicker.value);
     comparison.hidden = !second;
     panel.hidden = !country || Boolean(second);
+    stateCard.hidden = id !== 'IND' || !statePolitics;
+    if (!panel.hidden) {
+      slider.scrollLeft = 0;
+      syncCardNavigation();
+    }
     comparison.parentElement.classList.toggle('politics-comparing',Boolean(second));
     map?.invalidateSize({pan:false});
     if (!country) {
