@@ -71,7 +71,7 @@ export function createHistoryData() {
   return {loadYear, name: feature => englishName(feature,names), hasName: id => Boolean(names[id])};
 }
 
-export function mountHistoricalBoundaries(L,map,atlasData) {
+export function mountHistoricalBoundaries(L,map,atlasData,markerLayer) {
   const form = document.getElementById('history-boundary-form');
   const yearField = document.getElementById('history-boundary-year');
   const eraField = document.getElementById('history-boundary-era');
@@ -124,6 +124,7 @@ export function mountHistoricalBoundaries(L,map,atlasData) {
     }
 
     const data = feature.properties;
+    playback.chooseEmpire(feature.id);
     const initialName = name(feature);
     const heading = element('h3',initialName);
     const dates = element('p',[
@@ -245,7 +246,19 @@ export function mountHistoricalBoundaries(L,map,atlasData) {
     return pending;
   }
 
-  const playback = mountBoundaryPlayback(showYear,() => map.setView([25,76],4,{animate:false}));
+  const playback = mountBoundaryPlayback(L,map,atlasData,focused => {
+    if (focused) {
+      layer.remove();
+      references.remove();
+      markerLayer.remove();
+    } else {
+      layer.addTo(map);
+      markerLayer.addTo(map);
+      if (referenceToggle.querySelector('input').checked) references.addTo(map);
+    }
+    referenceToggle.hidden = focused || !references.getLayers().length;
+    document.getElementById('historical-atlas').classList.toggle('history-focused',focused);
+  });
   function selectYear(year) {
     playback.stop();
     return showYear(year);

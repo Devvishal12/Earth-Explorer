@@ -45,6 +45,8 @@
     <details class="history-playback" id="history-playback">
       <summary>Boundary time-lapse</summary>
       <form id="history-playback-form">
+        <label for="history-playback-empire">Empire</label>
+        <select id="history-playback-empire" required><option value="37">Maurya Empire</option></select>
         <div class="history-filters">
           <label>Start year <input id="history-playback-start" type="number" min="1" max="4500" required value="350"></label>
           <label>Start era <select id="history-playback-start-era"><option value="-1">BCE</option><option value="1">CE</option></select></label>
@@ -62,7 +64,22 @@
         <input id="history-playback-slider" type="range" min="0" max="0" value="0" step="1" disabled>
       </div>
       <p id="history-playback-status" class="history-note" role="status"></p>
-      <p class="history-note">Playback jumps between sampled years. Borders are approximate; an extent may be reused for several years.</p>
+      <p class="history-note">Boundaries fade between sampled years. Some years reuse an approximate outline.</p>
+      <div class="history-playback-cards" id="history-playback-cards" hidden>
+        <article class="history-detail">
+          <h3>Empire history</h3>
+          <p id="history-playback-history"></p>
+          <a id="history-playback-source">AtlasPI empire record</a>
+        </article>
+        <article class="history-detail">
+          <h3>Rulers and reigns</h3>
+          <label for="history-playback-rulers">Choose a ruler</label>
+          <select id="history-playback-rulers" disabled></select>
+          <p id="history-playback-reign"></p>
+          <a id="history-playback-ruler-source" hidden>Ruler source</a>
+          <p id="history-playback-coverage" class="history-note"></p>
+        </article>
+      </div>
     </details>
     <p id="history-status" class="history-note" role="status"></p>
     <div class="history-workspace">
@@ -141,6 +158,7 @@
                 <input id="history-empire-first-year" name="year" type="number" min="1" max="4500" step="1" placeholder="Reference">
                 <select name="era" aria-label="First empire calendar era"><option value="-1">BCE</option><option value="1">CE</option></select>
                 <button type="submit">Apply year</button>
+                <button type="button" data-play-empire>Open time-lapse</button>
               </div>
             </form>
           </div>
@@ -155,6 +173,7 @@
                 <input id="history-empire-second-year" name="year" type="number" min="1" max="4500" step="1" placeholder="Reference">
                 <select name="era" aria-label="Second empire calendar era"><option value="-1">BCE</option><option value="1">CE</option></select>
                 <button type="submit">Apply year</button>
+                <button type="button" data-play-empire>Open time-lapse</button>
               </div>
             </form>
           </div>

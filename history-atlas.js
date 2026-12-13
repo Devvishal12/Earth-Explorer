@@ -33,7 +33,7 @@ try {
 }
 
 const atlasData = createHistoryData();
-const selectBoundaryYear = mountHistoricalBoundaries(L,map,atlasData);
+const selectBoundaryYear = mountHistoricalBoundaries(L,map,atlasData,markerLayer);
 mountHistoryExplorer(L,map,atlasData,selectBoundaryYear);
 
 function text(tag,value,className) {

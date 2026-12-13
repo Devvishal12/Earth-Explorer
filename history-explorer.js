@@ -112,6 +112,9 @@ function mountEmpireComparison(L,atlasData) {
     const yearField = form.elements.year;
     const eraField = form.elements.era;
     eraField.value = index === 0 ? '-1' : '1';
+    form.querySelector('[data-play-empire]').addEventListener('click',() => {
+      get('playback').dispatchEvent(new CustomEvent('history:play-empire',{detail:selected[index]}));
+    });
 
     form.addEventListener('submit',event => {
       event.preventDefault();
