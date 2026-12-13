@@ -1,0 +1,198 @@
+const atlas = 'https://atlaspi.it';
+const types = new Set([
+  'empire','kingdom','sultanate','dynasty','khanate','caliphate','republic','city-state',
+  'confederation','state','duchy','principality','shogunate','federation',
+]);
+const colors = ['#ffbc69','#82d8ff','#fc9ba8','#baacff','#91e2aa','#f2d181'];
+const knownNames = new Map([[37,'Maurya Empire']]);
+const formatYear = year => year < 0 ? -year + ' BCE' : year + ' CE';
+
+function element(tag,value) {
+  const node = document.createElement(tag);
+  node.textContent = value;
+  return node;
+}
+
+function sourceLink(title,url) {
+  const link = element('a',title);
+  link.href = url;
+  return link;
+}
+
+async function readJSON(url,signal) {
+  const response = await fetch(url,{signal});
+  if (!response.ok) throw new Error('Historical source unavailable');
+  return response.json();
+}
+
+export function mountHistoricalBoundaries(L,map) {
+  const form = document.getElementById('history-boundary-form');
+  const yearField = document.getElementById('history-boundary-year');
+  const eraField = document.getElementById('history-boundary-era');
+  const status = document.getElementById('history-boundary-status');
+  const picker = document.getElementById('history-boundary-picker');
+  const select = document.getElementById('history-boundary-select');
+  const detail = document.getElementById('history-polity');
+  if (!map) {
+    form.hidden = true;
+    return () => {};
+  }
+
+  map.createPane('history-territories').style.zIndex = '390';
+  const layer = L.layerGroup().addTo(map);
+  const cache = new Map();
+  const paths = new Map();
+  let requested;
+  let chosenPath;
+  let mapRequest;
+  let profileRequest;
+  let timer;
+
+  function resetProfile() {
+    profileRequest?.abort();
+    profileRequest = undefined;
+    chosenPath = undefined;
+    detail.hidden = true;
+    picker.hidden = true;
+    paths.clear();
+  }
+
+  async function inspect(feature,path,zoom) {
+    profileRequest?.abort();
+    const request = new AbortController();
+    profileRequest = request;
+    if (chosenPath) chosenPath.setStyle({weight:1.2,fillOpacity:.28});
+    chosenPath = path;
+    path.setStyle({weight:2.5,fillOpacity:.52}).bringToFront();
+    select.value = String(feature.id);
+    const bounds = path.getBounds();
+    if (zoom && bounds.isValid() && bounds.getEast()-bounds.getWest() < 170) {
+      map.fitBounds(bounds,{padding:[35,35],maxZoom:6,animate:false});
+    }
+
+    const data = feature.properties;
+    const initialName = knownNames.get(feature.id) || data.name_original;
+    const heading = element('h3',initialName);
+    const dates = element('p',[
+      data.entity_type.replaceAll('_',' '), formatYear(data.year_start) + '–' + formatYear(data.year_end),
+    ].join(' · '));
+    const notes = element('p','This outline is an approximation. It may represent an extent from within the polity’s active period.');
+    const citation = element('ul','');
+    const mapSource = element('li','Boundary data · ');
+    mapSource.append(sourceLink('AtlasPI record',atlas + '/v1/entities/' + feature.id));
+    citation.append(mapSource);
+    if (feature.id === 37) {
+      const entry = element('li','');
+      entry.append(sourceLink('Britannica · Mauryan Empire','https://www.britannica.com/topic/Mauryan-empire'));
+      citation.append(entry);
+      const entry2 = element('li','');
+      entry2.append(sourceLink('UNESCO · Buddhist monuments at Sanchi','https://whc.unesco.org/en/list/524/'));
+      citation.append(entry2);
+    }
+    const description = element('p',feature.id === 37
+      ? 'Around 250 BCE, Ashoka ruled the Mauryan Empire from Pataliputra. His edicts and monuments, including Sanchi, help historians reconstruct its reach.'
+      : 'Loading capital and bibliography…');
+    detail.replaceChildren(heading,dates,description,notes,element('h4','Sources'),citation);
+    detail.hidden = false;
+
+    try {
+      const info = await readJSON(atlas + '/v1/entities/' + feature.id,
+        AbortSignal.any([request.signal,AbortSignal.timeout(9000)]));
+      if (request.signal.aborted) return;
+      const english = info.name_variants?.find(variant => variant.lang === 'en')?.name;
+      if (english && english !== data.name_original) heading.textContent = english + ' · ' + data.name_original;
+      if (feature.id !== 37) {
+        description.textContent = info.capital?.name ? 'Recorded capital · ' + info.capital.name : 'Capital unavailable in this record.';
+      }
+      if (Number.isInteger(info.boundary_reference_year) && info.boundary_reference_year !== 0) {
+        notes.textContent = 'Approximate extent. Boundary reference year · ' + formatYear(info.boundary_reference_year) + '.';
+      }
+      const seen = new Set();
+      for (const source of (info.sources || []).slice(0,8)) {
+        if (!source.citation || seen.has(source.citation)) continue;
+        seen.add(source.citation);
+        const item = element('li',source.citation);
+        if (/^https?:\/\//i.test(source.url || '')) item.replaceChildren(sourceLink(source.citation,source.url));
+        citation.append(item);
+      }
+    } catch {
+      if (!request.signal.aborted && feature.id !== 37) description.textContent = 'Additional details are temporarily unavailable.';
+    }
+  }
+
+  function draw(collection,year) {
+    const features = collection.features.filter(feature => Number.isInteger(feature.id) &&
+      ['Polygon','MultiPolygon'].includes(feature.geometry?.type) && types.has(feature.properties?.entity_type));
+    const options = [new Option('Choose a polity','')];
+    for (const feature of features) {
+      const name = knownNames.get(feature.id) || feature.properties.name_original;
+      const shape = L.geoJSON(feature,{
+        pane:'history-territories',
+        style:{color:colors[feature.id % colors.length],weight:1.2,fillOpacity:.28},
+      }).bindTooltip(element('span',name),{sticky:true})
+        .on('click',() => inspect(feature,shape,false)).addTo(layer);
+      paths.set(String(feature.id),{feature,shape});
+      options.push(new Option(name,String(feature.id)));
+    }
+    select.replaceChildren(options[0],...options.slice(1).sort((a,b) => a.text.localeCompare(b.text)));
+    picker.hidden = !features.length;
+    status.textContent = features.length
+      ? formatYear(year) + ' · ' + features.length + ' mapped polities'
+      : 'No mapped historical boundaries for ' + formatYear(year) + '.';
+  }
+
+  function showYear(year) {
+    yearField.value = String(Math.abs(year));
+    eraField.value = year < 0 ? 'bce' : 'ce';
+    if (requested === year) return;
+    requested = year;
+    clearTimeout(timer);
+    mapRequest?.abort();
+    resetProfile();
+    layer.clearLayers();
+    if (year < -4500 || year > 2024) {
+      status.textContent = 'Boundary catalog covers 4500 BCE to 2024 CE. Event markers are still available.';
+      return;
+    }
+    if (cache.has(year)) {
+      draw(cache.get(year),year);
+      return;
+    }
+
+    status.textContent = 'Loading boundaries for ' + formatYear(year) + '…';
+    timer = setTimeout(async () => {
+      const request = new AbortController();
+      mapRequest = request;
+      const url = year === -250 ? './assets/history-250-bce.geojson' : atlas + '/v1/export/geojson?year=' + year;
+      try {
+        const collection = await readJSON(url,AbortSignal.any([request.signal,AbortSignal.timeout(12000)]));
+        if (request.signal.aborted) return;
+        if (!Array.isArray(collection.features)) throw new Error('Invalid boundary data');
+        cache.set(year,collection);
+        if (cache.size > 6) cache.delete(cache.keys().next().value);
+        draw(collection,year);
+      } catch {
+        if (request.signal.aborted) return;
+        requested = undefined;
+        status.textContent = 'Boundary data unavailable for ' + formatYear(year) + '. Use Show boundaries to retry.';
+      }
+    },180);
+  }
+
+  form.addEventListener('submit',event => {
+    event.preventDefault();
+    showYear(Number(yearField.value) * (eraField.value === 'bce' ? -1 : 1));
+  });
+  form.querySelectorAll('[data-boundary-year]').forEach(button => {
+    button.addEventListener('click',() => {
+      const year = Number(button.dataset.boundaryYear);
+      showYear(year);
+      if (year === -250) map.setView([25,76],4,{animate:false});
+    });
+  });
+  select.addEventListener('change',() => {
+    const match = paths.get(select.value);
+    if (match) inspect(match.feature,match.shape,true);
+  });
+  return showYear;
+}

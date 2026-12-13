@@ -28,13 +28,31 @@
       <input id="history-time" type="range" min="0" max="0" value="0" step="1" disabled>
       <div class="history-timeline-extents" aria-hidden="true"><span id="history-first"></span><span id="history-last"></span></div>
     </div>
+    <form id="history-boundary-form" class="history-boundary-form">
+      <label for="history-boundary-year">Boundary year</label>
+      <div class="history-boundary-inputs">
+        <input id="history-boundary-year" type="number" min="1" max="9000" step="1" required>
+        <select id="history-boundary-era" aria-label="Calendar era"><option value="bce">BCE</option><option value="ce">CE</option></select>
+        <button type="submit">Show boundaries</button>
+      </div>
+      <div class="history-boundary-jumps" aria-label="Featured years">
+        <button type="button" data-boundary-year="-250">250 BCE · Maurya Empire</button>
+        <button type="button" data-boundary-year="1200">1200 CE</button>
+        <button type="button" data-boundary-year="1500">1500 CE</button>
+      </div>
+    </form>
     <p id="history-status" class="history-note" role="status"></p>
     <div class="history-workspace">
       <div id="history-event-list" class="history-event-list" aria-label="Historical events"></div>
       <div>
         <div id="history-map" aria-label="Map of historical event locations"></div>
         <p id="history-map-fallback" class="history-note" hidden>Map unavailable. Choose an event in the timeline to read its profile.</p>
-        <p class="history-note">Markers show event locations on modern geography. They can represent a wider region.</p>
+        <p id="history-boundary-status" class="history-note" role="status"></p>
+        <label id="history-boundary-picker" class="history-boundary-picker" hidden>
+          Inspect a polity <select id="history-boundary-select"></select>
+        </label>
+        <p class="history-note">Markers show events on modern geography. Colored areas show approximate historical extents from <a href="https://atlaspi.it/">AtlasPI</a>. An extent may represent a polity's wider period.</p>
+        <article id="history-polity" class="history-detail" aria-label="Selected historical polity" aria-live="polite" hidden></article>
         <article id="history-detail" class="history-detail" aria-label="Selected event profile" hidden></article>
       </div>
     </div>

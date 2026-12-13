@@ -1,3 +1,4 @@
+import {mountHistoricalBoundaries} from './history-boundaries.js';
 import {eras, events} from './history-events.js';
 
 const byId = name => document.getElementById('history-' + name);
@@ -33,6 +34,8 @@ try {
   byId('map-fallback').hidden = false;
 }
 
+const selectBoundaryYear = mountHistoricalBoundaries(L,map);
+
 function text(tag,value,className) {
   const node = document.createElement(tag);
   node.textContent = value;
@@ -57,6 +60,7 @@ function showEvent(event, center = true) {
   slider.value = String(index);
   slider.setAttribute('aria-valuetext',event.date + ' · ' + event.title);
   byId('date').textContent = event.date;
+  selectBoundaryYear(event.year);
   const button = buttons.get(event);
   button?.setAttribute('aria-pressed','true');
   if (button && (button.offsetTop < list.scrollTop || button.offsetTop + button.offsetHeight > list.scrollTop + list.clientHeight)) {
