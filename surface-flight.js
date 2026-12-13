@@ -31,8 +31,13 @@ let leafletLoading;
 function showCapitalLandmarks(landmarks) {
   const L = window.L;
   cityLandmarks = L.layerGroup().addTo(map);
+  const icon = L.divIcon({
+    className:'surface-pin surface-landmark-pin',html:'',iconSize:[20,20],iconAnchor:[10,10],
+    tooltipAnchor:[0,-10],
+  });
   for (const {name,point,article,file,path,info,photoURL} of landmarks) {
-    const pin = L.marker(point,{title:name,alt:name}).addTo(cityLandmarks);
+    const pin = L.marker(point,{icon,title:name}).addTo(cityLandmarks);
+    pin.getElement().setAttribute('aria-label',name);
     pin.bindTooltip(name);
     pin.on('click', () => {
       const card = document.createElement('article');

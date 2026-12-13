@@ -232,6 +232,8 @@ body[data-topic] .bar{justify-content:space-between}
 .surface-controls button,.surface-controls a,.country-fly{background:#254daf;color:#fff;border:1px solid #6a92e552;border-radius:6px;padding:6px 9px;font-size:.83rem}
 .country-fly{margin:0 8px 12px 0}
 .surface-pin{background:#2860dd;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 3px #184eb77a}
+.surface-landmark-pin{background:#ad560a;box-shadow:0 0 0 3px #46220099}
+.surface-landmark-pin:focus-visible{outline:2px solid #fff;outline-offset:4px}
 @media(max-width:760px){
   .profile-open #surface-stage{right:0;bottom:50%}
   .surface-controls{top:63px}
