@@ -2,6 +2,7 @@ import {solarViewAt, sunPositionAt} from './globe-clock.js';
 import * as THREE from './vendor/three.module.min.js';
 
 const radians = Math.PI / 180;
+const axialTilt = 23.44 * radians;
 const clamp = THREE.MathUtils.clamp;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -213,6 +214,8 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   function aim() {
     camera.position.copy(surfacePoint(view.lon,view.lat,view.radius));
     camera.lookAt(0,0,0);
+    // Tilt the view while keeping sunlight and geographic coordinates in the same frame.
+    camera.rotateZ(axialTilt);
     camera.updateMatrixWorld();
   }
 
