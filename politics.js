@@ -14,6 +14,8 @@ const heading = document.getElementById('politics-country-name');
 const government = document.getElementById('politics-government');
 const legislature = document.getElementById('politics-legislature');
 const elections = document.getElementById('politics-elections');
+const leaderCells = ['state','government'].map(role => document.getElementById('politics-' + role + '-leader'));
+const electionDates = ['last','next'].map(when => document.getElementById('politics-' + when + '-election'));
 const source = document.getElementById('politics-source');
 const animated = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 const archive = 'https://github.com/factbook/factbook.json/blob/144d6977b2b01ac1cbd220de754c0a005616760b/';
@@ -75,6 +77,7 @@ function currentOfficeholders(claims, property, today) {
 
 async function renderLeaders(country, cells, cancellation) {
   const officeProperties = ['P35','P6'];
+  const titleProperties = ['P1906','P1313'];
   const signal = AbortSignal.any([cancellation,AbortSignal.timeout(12000)]);
   let entity;
   cells.forEach(cell => { cell.textContent = 'Checking officeholders…'; });
@@ -85,14 +88,18 @@ async function renderLeaders(country, cells, cancellation) {
     entity = Object.values(result.entities || {}).find(item => item.claims);
     const today = new Date().toISOString().slice(0,10);
     const groups = officeProperties.map(property => currentOfficeholders(entity?.claims,property,today));
-    const ids = [...new Set(groups.flat())];
+    const titles = titleProperties.map(property => currentOfficeholders(entity?.claims,property,today)[0]);
+    const ids = [...new Set([...groups.flat(),...titles.filter(Boolean)])];
     const people = ids.length ? await query(wikidata,{
       action:'wbgetentities',ids:ids.join('|'),props:'labels',languages:'en',languagefallback:'1',
     },signal) : {};
     if (cancellation.aborted) return;
     cells.forEach((cell,index) => {
       const names = groups[index].map(id => people.entities?.[id]?.labels?.en?.value).filter(Boolean);
-      cell.textContent = names.join(' and ') || 'Current officeholder not listed.';
+      const title = people.entities?.[titles[index]]?.labels?.en?.value;
+      cell.textContent = names.length
+        ? (title ? title + ' · ' : '') + names.join(' and ')
+        : 'Current officeholder not listed.';
       appendSource(cell,'Wikidata',entity && wikidata + '/wiki/' + entity.id + '#' + officeProperties[index]);
     });
   } catch {
@@ -179,6 +186,16 @@ function renderElectionDates(record, path, [last,next], scale, compared) {
     else if (path && entry) appendSource(cell,'World Factbook archive',archive + path);
   };
   sourceFor(last,previous);
+  if (previous?.blocs?.length) {
+    const list = document.createElement('ul');
+    for (const [label,seats] of previous.blocs) {
+      const item = document.createElement('li');
+      item.textContent = label + ' · ' + seats + ' seats';
+      list.append(item);
+    }
+    last.append(list);
+    appendSource(last,'Alliance or opposition totals',previous.blocSource);
+  }
   renderSeatChart(last,previous,scale,compared);
   const expected = previous === ipu && ipu?.next ? ipu : archived;
   next.textContent = hasFutureDate(expected?.next)
@@ -260,8 +277,8 @@ async function mountPolitics() {
       if (map) map.fitBounds(world,{animate:animated});
       return;
     }
+    comparisonRequest = new AbortController();
     if (second) {
-      comparisonRequest = new AbortController();
       const pair = [country,second];
       const scale = Math.max(1,...pair.flatMap(entry =>
         (recordedElection(electionRecords[entry.id])?.parties || []).map(([,seats]) => seats)));
@@ -273,6 +290,9 @@ async function mountPolitics() {
       });
     } else {
       renderFacts(country,profiles?.[id],[heading,government,legislature,elections,source]);
+      renderLeaders(country,leaderCells,comparisonRequest.signal);
+      const scale = Math.max(1,...(recordedElection(electionRecords[id])?.parties || []).map(([,seats]) => seats));
+      renderElectionDates(electionRecords[id],profiles?.[id]?.[3],electionDates,scale,false);
     }
     if (!active) return;
     active.setStyle({...styleFor(id),...selectedStyle}).bringToFront();
