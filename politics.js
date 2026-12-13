@@ -417,7 +417,6 @@ function mountStatePolitics(indiaRecords, regionalPolitics, directory) {
     }
   }
   let selectedLayer;
-  let loaded;
   let map;
   function applyStateFilter() {
     const previous = statePicker.value;
@@ -458,10 +457,11 @@ function mountStatePolitics(indiaRecords, regionalPolitics, directory) {
       : 'Unknown';
     appendSource(result,'Election results source',election?.source);
     const scale = Math.max(1,...(election?.parties || []).map(([,seats]) => seats));
-    renderSeatChart(result,election,scale,false);
+    renderSeatChart(result,election,scale);
     if (navigate) {
       goToCard(visibleCards().indexOf(stateLeaders));
       slider.focus({preventScroll:true});
+      slider.scrollIntoView({block:"nearest",behavior:animated ? "smooth" : "auto"});
     }
   }
   statePicker.addEventListener('change',() => selectState(statePicker.value));
@@ -530,12 +530,6 @@ function mountStatePolitics(indiaRecords, regionalPolitics, directory) {
       mapStatus.textContent = 'Regional boundaries unavailable for this country.';
     }
   }
-  const observer = new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting && !loaded) {
-      loaded = true;
-      loadMap();
-    }
-  },{root:slider,threshold:.45});
   return country => {
     if (regionCountry?.id === country?.id) return;
     regionCountry = country;
@@ -547,8 +541,6 @@ function mountStatePolitics(indiaRecords, regionalPolitics, directory) {
     stateLayers.clear();
     selectedLayer = undefined;
     statePicker.value = '';
-    loaded = false;
-    observer.unobserve(stateCard);
     countryCode = country && findPlaceCountry(directory,country.id)?.[0];
     stateCard.hidden = !countryCode;
     stateLeaders.hidden = stateElection.hidden = true;
@@ -564,10 +556,9 @@ function mountStatePolitics(indiaRecords, regionalPolitics, directory) {
     rulingLabel.textContent = filterLabel.textContent = records.rulingTitle || 'Ruling party or alliance';
     governorLabel.hidden = governor.hidden = !isIndia;
     electionLabel.textContent = isIndia ? 'Latest Vidhan Sabha general election' : 'Latest regional election';
-    mapStatus.textContent = 'Regional map loads when this card opens.';
     renderLegend();
     applyStateFilter();
-    observer.observe(stateCard);
+    loadMap();
   };
 }
 

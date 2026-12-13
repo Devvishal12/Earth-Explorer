@@ -22,8 +22,10 @@
   .politics-slider>section{min-width:0;max-height:32rem;overflow-y:auto;scroll-snap-align:start;padding:8px 6px 10px 0}
   .politics-slider h4{margin:0}
   .politics-slide-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
-  .politics-slide-nav button,.politics-slider select,.politics-slider input[type="date"]{border:1px solid var(--field-line);border-radius:8px;padding:7px;background:var(--surface-alt);color:var(--ink)}
-  .politics-slider select{display:block;max-width:100%;margin:5px 0}
+  .politics-slide-nav button,.politics-facts select,.politics-slider input[type="date"]{border:1px solid var(--field-line);border-radius:8px;padding:7px;background:var(--surface-alt);color:var(--ink)}
+  .politics-facts select{display:block;max-width:100%;margin:5px 0}
+  .politics-regions{margin-top:12px}
+  .politics-regions h4{margin:0 0 8px}
   #politics-india-map{height:270px;margin-top:8px;border-radius:8px;background:#101d31}
   #politics-india-map path:focus-visible{stroke:#fff3ce;stroke-width:3}
   .politics-facts .politics-alignment{margin-block:8px;padding-inline-start:16px}
@@ -49,7 +51,17 @@
   <ul class="politics-legend" id="politics-legend" aria-label="Government type legend"></ul>
   <p class="politics-note" id="politics-status" role="status">Loading the world map…</p>
   <div class="politics-layout">
-    <div id="politics-map" aria-label="Interactive map of countries and territories"></div>
+    <div>
+      <div id="politics-map" aria-label="Interactive map of countries and territories"></div>
+      <section class="politics-facts politics-regions" id="politics-india-states" aria-label="States and regions" hidden>
+        <h4 id="politics-regions-title">States and regions</h4>
+        <label><span id="politics-regional-filter-label">Ruling party or alliance</span> <select id="politics-india-ruling-filter"><option value="">All states</option></select></label>
+        <ul class="politics-legend" id="politics-india-legend" aria-label="State government legend"></ul>
+        <label>State or region <select id="politics-india-state"><option value="">Choose a state or region</option></select></label>
+        <div id="politics-india-map" aria-label="Interactive map of states and regions" hidden></div>
+        <p id="politics-india-map-status" class="politics-note" role="status"></p>
+      </section>
+    </div>
     <article class="politics-facts" id="politics-facts" aria-live="polite" hidden>
       <h3 id="politics-country-name"></h3>
       <div class="politics-slider" id="politics-slider" tabindex="0" role="region" aria-label="Swipe through political profile cards">
@@ -86,14 +98,6 @@
             <dt>Head of state</dt><dd id="politics-history-state"></dd>
             <dt>Head of government</dt><dd id="politics-history-government"></dd>
           </dl>
-        </section>
-        <section id="politics-india-states" aria-label="States and regions" hidden>
-          <h4 id="politics-regions-title">States and regions</h4>
-          <label><span id="politics-regional-filter-label">Ruling party or alliance</span> <select id="politics-india-ruling-filter"><option value="">All states</option></select></label>
-          <ul class="politics-legend" id="politics-india-legend" aria-label="State government legend"></ul>
-          <label>State or region <select id="politics-india-state"><option value="">Choose a state or region</option></select></label>
-          <div id="politics-india-map" aria-label="Interactive map of states and regions" hidden></div>
-          <p id="politics-india-map-status" class="politics-note" role="status"></p>
         </section>
         <section id="politics-india-leaders" aria-label="State leaders" hidden>
           <h4 id="politics-india-leaders-title"></h4>
