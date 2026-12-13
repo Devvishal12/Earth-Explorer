@@ -86,6 +86,8 @@
         </section>
         <section id="politics-india-states" aria-label="Indian states" hidden>
           <h4>Indian states</h4>
+          <label>Ruling party or alliance <select id="politics-india-ruling-filter"><option value="">All states</option></select></label>
+          <ul class="politics-legend" id="politics-india-legend" aria-label="State government legend"></ul>
           <label>State <select id="politics-india-state"><option value="">Choose a state</option></select></label>
           <div id="politics-india-map" aria-label="Interactive map of Indian states" hidden></div>
           <p id="politics-india-map-status" class="politics-note" role="status"></p>
@@ -93,6 +95,7 @@
         <section id="politics-india-leaders" aria-label="State leaders" hidden>
           <h4 id="politics-india-leaders-title"></h4>
           <dl>
+            <dt>Ruling party or alliance</dt><dd id="politics-state-ruling"></dd>
             <dt>Chief minister</dt><dd id="politics-chief-minister"></dd>
             <dt>Governor</dt><dd id="politics-governor"></dd>
           </dl>

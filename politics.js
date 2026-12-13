@@ -214,27 +214,67 @@ function renderSeatChart(cell, election, scale, compared) {
 function mountStatePolitics(records, india) {
   const mapNode = document.getElementById('politics-india-map');
   const mapStatus = document.getElementById('politics-india-map-status');
+  const filter = document.getElementById('politics-india-ruling-filter');
+  const stateLegend = document.getElementById('politics-india-legend');
+  const ruling = document.getElementById('politics-state-ruling');
   const chief = document.getElementById('politics-chief-minister');
   const governor = document.getElementById('politics-governor');
   const result = document.getElementById('politics-state-election');
   const leadersTitle = document.getElementById('politics-india-leaders-title');
   const electionTitle = document.getElementById('politics-india-election-title');
   const stateLayers = new Map();
-  const stateStyle = {color:'#b2c6d0',weight:1,fillColor:'#329b98',fillOpacity:.65};
+  const groups = {
+    nda:['NDA and affiliated state alliances','#d48640'],
+    india:['INDIA and affiliated state alliances','#389d9a'],
+    aap:['AAP','#699bed'],
+    zpm:['ZPM','#809a54'],
+    tvk:['TVK-led','#bc608a'],
+    unknown:['Unknown','#596476'],
+  };
+  const groupFor = id => records.states[id]?.ruling?.group || 'unknown';
+  const styleForState = id => ({color:'#b2c6d0',weight:1,fillColor:groups[groupFor(id)][1],fillOpacity:.85});
+  for (const [key,[name,color]] of Object.entries(groups)) {
+    filter.add(new Option(name,key));
+    const item = document.createElement('li');
+    const swatch = document.createElement('span');
+    swatch.className = 'politics-swatch';
+    swatch.style.setProperty('--category-color',color);
+    swatch.setAttribute('aria-hidden','true');
+    item.append(swatch,name);
+    stateLegend.append(item);
+  }
   let selectedLayer;
   let loaded;
-  statePicker.append(...Object.entries(records.states).map(([id,record]) => new Option(record.name,id)));
+  let map;
+  function applyStateFilter() {
+    const previous = statePicker.value;
+    const visible = Object.entries(records.states).filter(([id]) => !filter.value || groupFor(id) === filter.value);
+    const ids = new Set(visible.map(([id]) => id));
+    statePicker.replaceChildren(new Option('Choose a state',''),...visible.map(([id,state]) => new Option(state.name,id)));
+    statePicker.disabled = !visible.length;
+    if (map) {
+      for (const [id,layer] of stateLayers) {
+        if (ids.has(id)) layer.addTo(map);
+        else layer.remove();
+      }
+      mapStatus.textContent = visible.length ? visible.length + ' states shown. Tap a state to open its details.' :
+        'No states match this filter.';
+    }
+    selectState(ids.has(previous) ? previous : '',false);
+  }
   function selectState(id, navigate = true) {
     const state = records.states[id];
     statePicker.value = state ? id : '';
     stateLeaders.hidden = stateElection.hidden = !state || stateCard.hidden;
-    selectedLayer?.setStyle(stateStyle);
+    if (selectedLayer) selectedLayer.setStyle(styleForState(selectedLayer.feature.id));
     selectedLayer = stateLayers.get(id);
-    selectedLayer?.setStyle({color:'#fff3ce',weight:2,fillColor:'#d38a48'}).bringToFront();
+    selectedLayer?.setStyle({color:'#fff3ce',weight:2.5,fillOpacity:1}).bringToFront();
     syncCardNavigation();
     if (!state) return;
     leadersTitle.textContent = state.name + ' · Leaders';
     electionTitle.textContent = state.name + ' · Vidhan Sabha';
+    ruling.textContent = state.ruling?.label || 'Unknown';
+    if (state.ruling) appendSource(ruling,'Government alignment · ' + records.checked,state.ruling.source || records.cmSource);
     chief.textContent = state.cm || 'Unknown';
     governor.textContent = state.governor || 'Unknown';
     if (state.cm) appendSource(chief,'Chief minister directory · ' + records.checked,records.cmSource);
@@ -252,6 +292,8 @@ function mountStatePolitics(records, india) {
     }
   }
   statePicker.addEventListener('change',() => selectState(statePicker.value));
+  filter.addEventListener('change',applyStateFilter);
+  applyStateFilter();
 
   async function loadMap() {
     const L = window.L;
@@ -268,16 +310,16 @@ function mountStatePolitics(records, india) {
         return id ? [{type:'Feature',id,properties:{name},geometry:{type:'MultiPolygon',coordinates:polygons}}] : [];
       });
       mapNode.hidden = false;
-      const map = L.map(mapNode,{scrollWheelZoom:false,zoomSnap:.25,maxZoom:8});
+      map = L.map(mapNode,{scrollWheelZoom:false,zoomSnap:.25,maxZoom:8});
       const outline = L.geoJSON(countryFeature(india),{
         interactive:false,style:{color:'#72929e',weight:1,fillColor:'#273d58',fillOpacity:.75},
       }).addTo(map);
       L.geoJSON(features,{
-        style:stateStyle,
+        style:feature => styleForState(feature.id),
         onEachFeature(feature,layer) {
           stateLayers.set(feature.id,layer);
           const label = document.createElement('span');
-          label.textContent = feature.properties.name;
+          label.textContent = feature.properties.name + ' · ' + (records.states[feature.id].ruling?.label || 'Unknown');
           layer.bindTooltip(label,{sticky:true});
           layer.on('click',() => selectState(feature.id));
           layer.on('add',() => {
@@ -302,8 +344,7 @@ function mountStatePolitics(records, india) {
       new ResizeObserver(fit).observe(mapNode);
       fit();
       map.attributionControl.setPrefix(false).addAttribution('<a href="https://www.naturalearthdata.com/">Natural Earth</a>');
-      mapStatus.textContent = 'Tap a state to open its details.';
-      selectState(statePicker.value,false);
+      applyStateFilter();
     } catch {
       mapNode.hidden = true;
       mapStatus.textContent = 'State map unavailable. Choose a state from the list.';
