@@ -1,10 +1,45 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Seas &amp; Oceans | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="earth.js"></script></head>
+<title>Seas &amp; Oceans | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><link rel="stylesheet" href="vendor/leaflet.css"><script defer src="vendor/leaflet.js"></script><script type="module" src="earth.js"></script><script type="module" src="ocean-map.js"></script>
+<style>
+  .ocean-toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:12px 0}
+  .ocean-toolbar label{display:grid;gap:4px;min-width:0}
+  .ocean-toolbar select,.ocean-toolbar button{max-width:100%;font:inherit;color:var(--ink);background:var(--surface-alt);border:1px solid var(--field-line);border-radius:8px;padding:7px 10px}
+  .ocean-toolbar button{cursor:pointer}
+  .ocean-toolbar button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+  #ocean-map{height:clamp(290px,53vw,560px);border-radius:12px;background:#102d43;z-index:0}
+  .ocean-marker{display:grid;place-items:center}
+  .ocean-marker span{width:13px;height:13px;border:2px solid #fff;border-radius:50%;background:#087291;box-shadow:0 2px 5px #041b2f}
+  .ocean-marker.is-selected span{background:#f28c2f;transform:scale(1.2)}
+  #ocean-profile{margin:14px 0 25px;padding:16px;border:1px solid var(--field-line);border-radius:12px;background:var(--surface-alt)}
+  #ocean-profile dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+  #ocean-profile dt{font-weight:650} #ocean-profile dd{margin:4px 0 0}
+  #ocean-profile ul{padding-inline-start:20px}
+  #ocean-status{color:var(--muted);font-size:.9rem}
+  #ocean-reef img{display:block;max-width:100%;height:auto;border-radius:8px}
+</style></head>
 <body data-topic="sea">
 <header><div class="shell"><div class="bar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a><div class="atlas-header-actions"><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a class="topic-globe" href="globe.html">3D Globe</a></div></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>
-<main class="shell"><div class="page-head"><a class="back" href="./">← Earth Explorer</a><h1>Seas &amp; Oceans</h1><p>Follow water from the surface to the deep ocean.</p></div><figure class="topic-photo"><img src="assets/sea.webp" width="1280" height="852" alt="Great Barrier Reef" fetchpriority="high"><figcaption>Great Barrier Reef · <a href="https://commons.wikimedia.org/wiki/File:ISS-45_StoryOfWater%2C_Great_Barrier_Reef%2C_Australia.jpg">Photo credits and license</a></figcaption></figure><section id="entries" aria-label="Seas &amp; Oceans articles"></section></main>
+<main class="shell"><div class="page-head"><a class="back" href="./">← Earth Explorer</a><h1>Seas &amp; Oceans</h1><p>Follow water from the surface to the deep ocean.</p></div>
+<section aria-labelledby="ocean-title">
+  <h2 id="ocean-title">Ocean Map</h2>
+  <div class="ocean-toolbar">
+    <button type="button" id="ocean-world" aria-pressed="true">World oceans</button>
+    <button type="button" id="ocean-india" aria-pressed="false">India’s Coast</button>
+    <label>Explore a place <select id="ocean-place"><option value="">Choose a place</option></select></label>
+  </div>
+  <div id="ocean-map" aria-label="Interactive ocean and coastal map"></div>
+  <p id="ocean-status" role="status">Select a marker or choose a place to open its profile.</p>
+  <section id="ocean-profile" aria-labelledby="ocean-profile-title" hidden>
+    <h3 id="ocean-profile-title"></h3>
+    <dl id="ocean-facts"></dl>
+    <figure id="ocean-reef" hidden><img src="assets/sea.webp" width="1280" height="852" alt="Great Barrier Reef photographed from orbit" loading="lazy"><figcaption>Great Barrier Reef · <a href="https://commons.wikimedia.org/wiki/File:ISS-45_StoryOfWater%2C_Great_Barrier_Reef%2C_Australia.jpg">Photo credits and license</a></figcaption></figure>
+    <h4>Sources</h4>
+    <ul id="ocean-sources"></ul>
+  </section>
+</section>
+<section id="entries" aria-label="Seas &amp; Oceans articles"></section></main>
 <footer><div class="shell">Earth Explorer · Source links are included with each entry.</div></footer>
 </body>
 </html>
