@@ -18,13 +18,14 @@ function sampleYears(start,end,empire,reigns) {
     }
   }
   years.delete(0);
-  const accessions = new Map();
+  const reignMilestones = new Map();
   for (const [index,ruler] of reigns.entries()) {
-    if (!years.has(ruler.reign_start)) continue;
-    if (!accessions.has(ruler.reign_start)) accessions.set(ruler.reign_start,[]);
-    accessions.get(ruler.reign_start).push({year:ruler.reign_start,rulerIndex:index});
+    const year = ruler.reign_start ?? ruler.reign_end;
+    if (!years.has(year)) continue;
+    if (!reignMilestones.has(year)) reignMilestones.set(year,[]);
+    reignMilestones.get(year).push({year,rulerIndex:index});
   }
-  return [...years].sort((a,b) => a-b).flatMap(year => accessions.get(year) || [{year}]);
+  return [...years].sort((a,b) => a-b).flatMap(year => reignMilestones.get(year) || [{year}]);
 }
 
 async function json(url,signal) {
@@ -45,6 +46,7 @@ export function mountBoundaryPlayback(L,map,atlasData,setFocus) {
   const rulerName = get('ruler-name');
   const coverage = get('coverage');
   const rosterSource = get('roster-source');
+  const references = get('roster-references');
   const rulerSource = get('ruler-source');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const catalog = new Map([[37,maurya]]);
@@ -162,6 +164,7 @@ export function mountBoundaryPlayback(L,map,atlasData,setFocus) {
         roster = {
           coverage:researched.coverage,
           source:researched.source,
+          references:researched.references,
           reigns:researched.reigns.map(([name,reign_start,reign_end]) => ({
             name,reign_start,reign_end,source:researched.source,approximate:researched.approximate,
           })),
@@ -187,6 +190,15 @@ export function mountBoundaryPlayback(L,map,atlasData,setFocus) {
     coverage.textContent = roster.coverage;
     rosterSource.hidden = !roster.source;
     if (roster.source) rosterSource.href = roster.source;
+    references.replaceChildren(...(roster.references || []).map(({label,url}) => {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.textContent = label;
+      link.href = url;
+      item.append(link);
+      return item;
+    }));
+    references.hidden = !references.children.length;
   }
 
   function frame(index) {
@@ -271,6 +283,7 @@ export function mountBoundaryPlayback(L,map,atlasData,setFocus) {
     rulers.disabled = true;
     coverage.textContent = '';
     rosterSource.hidden = true;
+    references.hidden = true;
     rulerName.textContent = 'Loading rulers…';
     reign.textContent = '';
     rulerSource.hidden = true;

@@ -97,7 +97,7 @@
   },
   "18": {
     "source": "https://en.wikipedia.org/wiki/List_of_mansas_of_the_Mali_Empire",
-    "coverage": "Selected mansas. Early succession and later reign dates differ across sources.",
+    "coverage": "Documented and traditional mansas from the surviving accounts. Early succession and later reign dates differ across sources. Mahmud IV appears in later records, but the beginning and end of his reign are not confirmed.",
     "approximate": true,
     "reigns": [
       ["Sundiata Keita", 1235, 1255],
@@ -111,7 +111,7 @@
       ["Musa II", 1374, 1387],
       ["Maghan II", 1387, 1389],
       ["Sandaki", 1389, 1390],
-      ["Mahmud IV", 1590, null]
+      ["Mahmud IV", null, null]
     ]
   },
   "19": {
@@ -418,12 +418,17 @@
     ]
   },
   "44": {
-    "source": "https://en.wikipedia.org/wiki/List_of_Tuʻi_Tonga",
-    "coverage": "Selected holders of the Tuʻi Tonga title. Early reign dates are traditional and often undated.",
+    "source": "https://www.rulers.org/rult.html#tonga",
+    "coverage": "This roster follows Tuʻi Tonga title holders. Early names are traditional and undated. Later title-holders and vacancies are documented separately from Tonga’s eventual kings.",
+    "references": [{"label": "Rulers.org · Tuʻi Tonga chronology", "url": "https://www.rulers.org/rult.html"}],
     "reigns": [
-      ["Laufilitonga", 1827, 1865],
       ["ʻAhoʻeitu", null, null],
-      ["Talaihaʻapepe", null, null]
+      ["Talaitama", null, null],
+      ["Fatafehi Tuʻi Pulotu ʻi Langi Tuʻoteau", null, 1770],
+      ["Fatafehi Paulaho", 1770, 1784],
+      ["Fatafehi Maʻulupekotofa", 1784, 1786],
+      ["Fatafehi Fununuiava", 1793, 1810],
+      ["Fatafehi Laufilitonga", 1827, 1865]
     ]
   },
   "51": {
@@ -517,12 +522,13 @@
   },
   "104": {
     "source": "https://en.wikipedia.org/wiki/List_of_emperors_of_the_Han_dynasty",
-    "coverage": "Western and Eastern Han. The Xin interregnum is outside Han rule.",
+    "coverage": "Western and Eastern Han reign years, plus the regency of Empress Dowager Lü. The Xin interregnum is outside Han rule. Gaozu became emperor in 202 BCE after ruling as King of Han.",
     "reigns": [
-      ["Emperor Gaozu", -206, -195],
+      ["Emperor Gaozu", -202, -195],
       ["Emperor Hui", -195, -188],
-      ["Qianshao", -188, -184],
-      ["Houshao", -184, -180],
+      ["Emperor Qianshao", -188, -184],
+      ["Empress Dowager Lü (regent)", -188, -180],
+      ["Emperor Houshao", -184, -180],
       ["Emperor Wen", -180, -157],
       ["Emperor Jing", -157, -141],
       ["Emperor Wu", -141, -87],
@@ -540,7 +546,7 @@
       ["Emperor He", 88, 106],
       ["Emperor Shang", 106, 106],
       ["Emperor An", 106, 125],
-      ["Marquis of Beixiang", 125, 125],
+      ["Marquess of Beixiang", 125, 125],
       ["Emperor Shun", 125, 144],
       ["Emperor Chong", 144, 145],
       ["Emperor Zhi", 145, 146],
@@ -718,29 +724,58 @@
   },
   "120": {
     "source": "https://en.wikipedia.org/wiki/List_of_Parthian_monarchs",
-    "coverage": "Selected Arsacid kings. Coin-based chronologies and rival reigns vary.",
-    "approximate": true,
+    "coverage": "Listed monarchs and rival claimants from the comparative chronology. Endpoints that differ across published chronologies remain Unknown.",
     "reigns": [
-      ["Arsaces I", -247, -217],
-      ["Arsaces II", -217, -191],
-      ["Phriapatius", -191, -176],
-      ["Phraates I", -176, -171],
-      ["Mithridates I", -171, -132],
-      ["Phraates II", -132, -127],
-      ["Artabanus I", -127, -124],
-      ["Mithridates II", -124, -91],
-      ["Orodes II", -57, -37],
-      ["Phraates IV", -37, -2],
-      ["Phraates V", -2, 4],
+      ["Arsaces I Aršak", -247, null],
+      ["Artabanus I Ardabān", -127, null],
+      ["Phraates III Frahāt", -70, -57],
+      ["Mithridates IV Mihrdāt", -57, -54],
+      ["Orodes II Worōd", -57, -38],
+      ["Phraates IV Frahāt", -38, null],
+      ["Phraates V Frahāt", null, 4],
+      ["Musa", null, 4],
       ["Vonones I", 8, 12],
-      ["Artabanus II", 12, 38],
-      ["Vologases I", 51, 78],
-      ["Pacorus II", 78, 110],
-      ["Vologases III", 110, 147],
-      ["Vologases IV", 147, 191],
-      ["Vologases V", 191, 208],
-      ["Vologases VI", 208, 228],
-      ["Artabanus IV", 213, 224]
+      ["Artabanus II Ardabān", 10, 38],
+      ["Tiridates III Tīrdāt", 35, 36],
+      ["Meherdates Mihrdāt", 49, null],
+      ["Gotarzes II Gōtarz", null, 51],
+      ["Vonones II", 51, 51],
+      ["Vardanes II Wardān", null, 58],
+      ["Artabanus III Ardabān", 80, null],
+      ["Osroes I Husraw", 109, 129],
+      ["Vologases IV Walgaš", 147, 191],
+      ["Osroes II Husraw", 190, null],
+      ["Vologases V Walgaš", 191, 208],
+      ["Vologases VI Walgaš", 208, 228],
+      ["Artabanus IV Ardabān", null, 224],
+      ["Arsaces II Aršak", null, null],
+      ["Priapatius Friyapat", null, null],
+      ["—Unknown king I— (Arsaces IV?)", null, null],
+      ["Phraates I Frahāt", null, null],
+      ["Mithridates I Mihrdāt", null, null],
+      ["Phraates II Frahāt", null, null],
+      ["Artabanus (II) Ardabān", null, null],
+      ["—Unknown king II— (Arsaces X?)", null, null],
+      ["Mithridates II Mihrdāt", null, null],
+      ["Gotarzes I Gōtarz", null, null],
+      ["Mithridates III Mihrdāt", null, null],
+      ["Orodes I Worōd", null, null],
+      ["—Unknown king III—", null, null],
+      ["—Unknown king IV— (Arsaces XVI?)", null, null],
+      ["Sinatruces I", null, null],
+      ["Pacorus I Pakur", null, null],
+      ["Tiridates II Tīrdāt", null, null],
+      ["Orodes III Worōd", null, null],
+      ["Vardanes I Wardān", null, null],
+      ["Vologases I Walgaš", null, null],
+      ["Pacorus II Pakur", null, null],
+      ["Vologases II Walgaš", null, null],
+      ["Vologases III Walgaš", null, null],
+      ["Parthamaspates", null, null],
+      ["Sinatruces II", null, null],
+      ["—Unknown king V—", null, null],
+      ["Mithridates V Mihrdāt", null, null],
+      ["Tiridates IV Tīrdāt", null, null]
     ]
   },
   "121": {
@@ -865,18 +900,32 @@
     ]
   },
   "133": {
-    "source": "https://en.wikipedia.org/wiki/Pala_Empire",
-    "coverage": "Selected Pala rulers. Regnal chronologies differ significantly by source.",
-    "approximate": true,
+    "source": "https://en.wikipedia.org/wiki/Pala_Empire#List_of_rulers",
+    "coverage": "Includes rulers named in the Pala chronology comparison. Years that differ across published chronologies remain Unknown.",
+    "references": [{"label": "Banglapedia · Pala Dynasty", "url": "https://en.banglapedia.org/index.php/Pala_Dynasty"}],
     "reigns": [
-      ["Gopala I", 750, 770],
-      ["Dharmapala", 770, 810],
-      ["Devapala", 810, 850],
-      ["Mahipala I", 988, 1038],
-      ["Nayapala", 1038, 1055],
-      ["Vigrahapala III", 1055, 1070],
-      ["Ramapala", 1077, 1130],
-      ["Madanapala", 1144, 1161]
+      ["Palapala", 1165, null],
+      ["Gopala I", null, null],
+      ["Dharmapala", null, null],
+      ["Devapala", null, null],
+      ["Mahendrapala", null, null],
+      ["Shurapala I", null, null],
+      ["Gopala II", null, null],
+      ["Vigrahapala I", null, null],
+      ["Narayanapala", null, null],
+      ["Rajyapala", null, null],
+      ["Gopala III", null, null],
+      ["Vigrahapala II", null, null],
+      ["Mahipala I", null, null],
+      ["Nayapala", null, null],
+      ["Vigrahapala III", null, null],
+      ["Mahipala II", null, null],
+      ["Shurapala II", null, null],
+      ["Ramapala", null, null],
+      ["Kumarapala", null, null],
+      ["Gopala IV", null, null],
+      ["Madanapala", null, null],
+      ["Govindapala", null, null]
     ]
   },
   "134": {
@@ -1003,7 +1052,8 @@
   },
   "146": {
     "source": "https://en.wikipedia.org/wiki/Ghana_Empire",
-    "coverage": "Selected ruler attested by al-Bakri in 1062. His full reign dates are unknown.",
+    "coverage": "Tunka Manin is attested in al-Bakri’s account. The cited chronology does not establish both accession and end dates.",
+    "references": [{"label": "Britannica · Historical Ghana", "url": "https://www.britannica.com/place/Ghana-historical-West-African-empire"}],
     "reigns": [
       ["Tunka Manin", null, null]
     ]
@@ -1079,16 +1129,38 @@
   "152": {
     "source": "https://en.wikipedia.org/wiki/Luba_Empire",
     "coverage": "The founder is known through oral traditions. Dependable reign dates were not found in the consulted history.",
+    "references": [{"label": "Britannica · Luba-Lunda states", "url": "https://www.britannica.com/place/Luba-Lunda-states"}],
     "reigns": [
       ["Kalala Ilunga", null, null]
     ]
   },
   "153": {
-    "source": "https://en.wikipedia.org/wiki/Lunda_Empire",
-    "coverage": "Selected Lunda rulers. Dates for the first rulers are traditional or approximate.",
+    "source": "https://en.wikipedia.org/wiki/List_of_rulers_of_the_Lunda_Empire",
+    "coverage": "The earlier Lunda succession uses oral and approximate chronologies. Dates begin where the published list gives specific years.",
+    "references": [{"label": "Britannica · Lunda empire", "url": "https://www.britannica.com/place/Lunda-empire"}],
     "reigns": [
-      ["Ilunga Tshibinda", null, null],
-      ["Mwata Yamvo (Yaav a Yirung)", null, null]
+      ["Lueji A’Nkonde", null, null],
+      ["Cibind Yirung", null, null],
+      ["Yaav I a Yirung", null, null],
+      ["Yaav II a Nawej", null, null],
+      ["Mbal I Yaav", null, null],
+      ["Mukas Munying Kabalond", null, null],
+      ["Muteb I Kat Kateng", null, null],
+      ["Mukas Waranankong", null, null],
+      ["Naweej I Mufa Muchimbunj", null, 1775],
+      ["Cikomb Yaav Italesh", 1775, 1800],
+      ["Naweej II a Ditend", 1800, 1852],
+      ["Mulaj a Namwan", 1852, 1857],
+      ["Cakasekene Naweej", 1857, 1857],
+      ["Muteb II a Cikomb", 1857, 1873],
+      ["Mbal II a Kamong Isot", 1873, 1874],
+      ["Mbumb I Muteba a Kat", 1874, 1883],
+      ["Cimbindu a Kasang", 1883, 1884],
+      ["Kangapu Naweej", 1884, 1885],
+      ["Mudib", 1885, 1886],
+      ["Mutand Mukaz", 1886, 1887],
+      ["Mbal III a Kalong", 1887, 1887],
+      ["Mushidi I a Nambing", 1887, 1907]
     ]
   },
   "154": {
@@ -1108,18 +1180,29 @@
     ]
   },
   "158": {
-    "source": "https://en.wikipedia.org/wiki/Jolof_Empire",
-    "coverage": "Selected Jolof rulers. Early dates are not established in the consulted source.",
+    "source": "https://en.wikipedia.org/wiki/List_of_rulers_of_the_Jolof_Empire",
+    "coverage": "Published approximate chronology for the imperial period. The sources give conflicting dates for founder Ndiadiane Ndiaye.",
+    "approximate": true,
     "reigns": [
-      ["Ndiadiane Ndiaye", null, null],
-      ["Lele Fuli Fak", null, null]
+      ["Sare N'Dyaye", 1370, 1390],
+      ["N'Diklam Sare", 1390, 1420],
+      ["Tyukuli N'Diklam", 1420, 1440],
+      ["Leeyti Tyukuli", 1440, 1450],
+      ["N'Dyelen Mbey Leeyti", 1450, 1465],
+      ["Birayma N'dyeme Eler", 1465, 1481],
+      ["Tase Daagulen", 1481, 1488],
+      ["Birayma Kuran Kan", 1488, 1492],
+      ["Bukaar Biye-Sungule", 1492, 1527],
+      ["Birayma Dyeme-Kumba", 1527, 1543],
+      ["Leele Fuli Fak", 1543, 1549],
+      ["Ndiadiane Ndiaye", null, null]
     ]
   },
   "165": {
     "source": "https://en.wikipedia.org/wiki/Ajuran_Sultanate",
-    "coverage": "Named rulers survive in traditions, but the consulted chronology does not date these reigns.",
+    "coverage": "Rasul ibn Ali is named in the sixteenth-century tradition. His accession and end dates are not established.",
     "reigns": [
-      ["Fakhr ad-Din", null, null]
+      ["Rasul ibn Ali", null, null]
     ]
   },
   "166": {
@@ -1137,14 +1220,15 @@
   },
   "167": {
     "source": "https://en.wikipedia.org/wiki/Kaabu",
-    "coverage": "Selected Kaabu ruler. His death in the final conflict is documented. His accession date is uncertain.",
+    "coverage": "Oral histories name Sama Koli as the first ruler. Janke Waali died during the final battle at Kansala, conventionally dated to 1867. Neither accession is securely dated.",
     "reigns": [
-      ["Janke Waali", null, 1867]
+      ["Janke Waali", null, 1867],
+      ["Sama Koli", null, null]
     ]
   },
   "170": {
     "source": "https://en.wikipedia.org/wiki/List_of_Assyrian_kings",
-    "coverage": "Dated kings from the Assyrian King List and later sources. Many early reigns are uncertain. Undated kings and sections without reliable year ranges are omitted.",
+    "coverage": "Expanded from the Assyrian King List and later sources. Newly added early reigns with only a circa chronology are listed without confirmed endpoints. Later chronology is much better documented.",
     "approximate": true,
     "reigns": [
       ["Erishum I Erišum", -1974, -1935],
@@ -1155,33 +1239,113 @@
       ["Erishum II Erišum", -1828, -1809],
       ["Shamshi-Adad I Šamši-Adad", -1808, -1776],
       ["Ishme-Dagan I Išme-Dagān", -1775, -1765],
+      ["Ashur-resh-ishi I Aššur-rēša-iši", -1132, -1115],
+      ["Tiglath-Pileser I Tukultī-apil-Ešarra", -1114, -1076],
+      ["Asharid-apal-Ekur Ašarēd-apil-Ekur", -1075, -1074],
+      ["Ashur-bel-kala Aššūr-bēl-kala", -1073, -1056],
+      ["Eriba-Adad II Erība-Adad", -1055, -1054],
+      ["Shamshi-Adad IV Šamši-Adad", -1053, -1050],
+      ["Ashurnasirpal I Aššur-nāṣir-apli", -1049, -1031],
+      ["Shalmaneser II Salmānu-ašarēd", -1030, -1019],
+      ["Ashur-nirari IV Aššur-nārāri", -1018, -1013],
+      ["Ashur-rabi II Aššur-rabi", -1012, -972],
+      ["Ashur-resh-ishi II Aššur-rēša-iši", -971, -967],
+      ["Tiglath-Pileser II Tukultī-apil-Ešarra", -966, -935],
+      ["Ashur-dan II Aššur-dān", -934, -912],
+      ["Adad-nirari II Adad-nārārī", -911, -891],
+      ["Tukulti-Ninurta II Tukultī-Ninurta", -890, -884],
+      ["Ashurnasirpal II Aššur-nāṣir-apli", -884, -859],
+      ["Shalmaneser III Salmānu-ašarēd", -859, -824],
+      ["Shamshi-Adad V Šamši-Adad", -824, -811],
+      ["Adad-nirari III Adad-nārārī", -811, -783],
+      ["Shalmaneser IV Salmānu-ašarēd", -783, -773],
+      ["Ashur-dan III Aššur-dān", -773, -755],
+      ["Ashur-nirari V Aššur-nārāri", -755, -745],
+      ["Tiglath-Pileser III Tukultī-apil-Ešarra", -745, -727],
+      ["Shalmaneser V Salmānu-ašarēd", -727, -722],
       ["Sargon II Šarru-kīn", -722, -705],
       ["Sennacherib Sîn-aḥḥē-erība", -705, -681],
       ["Esarhaddon Aššur-aḫa-iddina", -681, -669],
       ["Ashurbanipal Aššur-bāni-apli", -669, -631],
       ["Aššur-etil-ilāni Aššur-etil-ilāni", -631, -627],
       ["Sîn-šar-iškun Sîn-šar-iškun", -627, -612],
-      ["Aššur-uballiṭ II Aššur-uballiṭ", -612, -609]
+      ["Aššur-uballiṭ II Aššur-uballiṭ", -612, -609],
+      ["Bel-bani Bēlu-bāni", null, null],
+      ["Libaya Libaia", null, null],
+      ["Sharma-Adad I Šarma-Adad", null, null],
+      ["Iptar-Sin Ibtar-Sîn", null, null],
+      ["Bazaya Bāzāa", null, null],
+      ["Lullaya Lulāa", null, null],
+      ["Shu-Ninua Šu-Ninua", null, null],
+      ["Sharma-Adad II Šarma-Adad", null, null],
+      ["Erishum III Erišum", null, null],
+      ["Shamshi-Adad II Šamši-Adad", null, null],
+      ["Ishme-Dagan II Išme-Dagān", null, null],
+      ["Shamshi-Adad III Šamši-Adad", null, null],
+      ["Ashur-nirari I Aššur-nārāri", null, null],
+      ["Puzur-Ashur III Puzur-Aššur", null, null],
+      ["Enlil-nasir I Enlīl-nāsir", null, null],
+      ["Nur-ili Nur-ili", null, null],
+      ["Ashur-shaduni Aššur-šaddûni", null, null],
+      ["Ashur-rabi I Aššur-rabi", null, null],
+      ["Ashur-nadin-ahhe I Aššur-nādin-ahhē", null, null],
+      ["Enlil-nasir II Enlīl-nāsir", null, null],
+      ["Ashur-nirari II Aššur-nārāri", null, null],
+      ["Ashur-bel-nisheshu Aššūr-bēl-nīšēšu", null, null],
+      ["Ashur-rim-nisheshu Aššūr-rem-nīšēšu", null, null],
+      ["Ashur-nadin-ahhe II Aššur-nādin-ahhē", null, null],
+      ["Eriba-Adad I Erība-Adad", null, null],
+      ["Ashur-uballit I Aššur-uballiṭ", null, null],
+      ["Enlil-nirari Enlīl-nārāri", null, null],
+      ["Arik-den-ili Arīk-den-ili", null, null],
+      ["Adad-nirari I Adad-nārārī", null, null],
+      ["Shalmaneser I Salmānu-ašarēd", null, null],
+      ["Tukulti-Ninurta I Tukultī-Ninurta", null, null],
+      ["Ashur-nadin-apli Aššūr-nādin-apli", null, null],
+      ["Ashur-nirari III Aššur-nārāri", null, null],
+      ["Enlil-kudurri-usur Enlīl-kudurri-uṣur", null, null],
+      ["Ninurta-apal-Ekur Ninurta-apal-Ekur", null, null],
+      ["Ashur-dan I Aššur-dān", null, null],
+      ["Ninurta-tukulti-Ashur Ninurta-tukultī-Aššur", null, null],
+      ["Mutakkil-Nusku Mutakkil-Nusku", null, null]
     ]
   },
   "172": {
     "source": "https://en.wikipedia.org/wiki/List_of_Hittite_kings",
-    "coverage": "Selected Hittite kings with conventional approximate dates. Earlier chronology varies by source.",
+    "coverage": "Includes named rulers from the Old, Middle and New Kingdom lists. Years are approximate even where chronologies agree. Conflicting or unconfirmed endpoints are Unknown.",
     "approximate": true,
+    "references": [{"label": "Britannica · The Hittite empire", "url": "https://www.britannica.com/place/Anatolia/The-Hittite-empire"}],
     "reigns": [
-      ["Hattusili I", -1650, -1620],
-      ["Mursili I", -1620, -1590],
-      ["Telipinu", -1525, -1500],
-      ["Tudhaliya I/II", -1430, -1400],
-      ["Suppiluliuma I", -1344, -1322],
-      ["Arnuwanda II", -1322, -1321],
-      ["Mursili II", -1321, -1295],
-      ["Muwatalli II", -1295, -1272],
-      ["Mursili III", -1272, -1267],
-      ["Hattusili III", -1267, -1237],
-      ["Tudhaliya IV", -1237, -1209],
-      ["Arnuwanda III", -1209, -1207],
-      ["Suppiluliuma II", -1207, -1178]
+      ["Ḫuzziya (I)", null, null],
+      ["Labarna I", null, null],
+      ["Ḫattušili I", null, null],
+      ["Muršili I", null, null],
+      ["Ḫantili I", null, null],
+      ["Zidanta I", null, null],
+      ["Ammuna", null, null],
+      ["Ḫuzziya I (II)", null, null],
+      ["Telipinu", null, null],
+      ["Alluwamna", null, null],
+      ["Ḫantili II", null, null],
+      ["Taḫurwaili", null, null],
+      ["Zidanta II", null, null],
+      ["Ḫuzziya II (III)", null, null],
+      ["Muwatalli I", null, null],
+      ["Tudḫaliya I", null, null],
+      ["Ḫattušili II", null, null],
+      ["Tudḫaliya II", null, null],
+      ["Arnuwanda I", null, null],
+      ["Tudḫaliya III", null, null],
+      ["Tudḫaliya the Younger (?)", null, null],
+      ["Šuppiluliuma I", null, null],
+      ["Arnuwanda II", null, null],
+      ["Muršili II", null, -1295],
+      ["Muwatalli II", -1295, null],
+      ["Muršili III", null, null],
+      ["Ḫattušili III", null, null],
+      ["Tudḫaliya IV", null, null],
+      ["Arnuwanda III", null, null],
+      ["Šuppiluliuma II", null, null]
     ]
   },
   "174": {
@@ -1220,59 +1384,103 @@
   },
   "176": {
     "source": "https://en.wikipedia.org/wiki/List_of_Mamluk_sultans",
-    "coverage": "Selected Mamluk rulers. Shorter reigns and interim sultans are not fully covered.",
+    "coverage": "Bahri and Burji successions, including repeated reigns and short-lived sultans. Some rulers share the same calendar year.",
     "reigns": [
       ["Shajar al-Durr", 1250, 1250],
-      ["Aybak", 1250, 1257],
-      ["Al-Mansur Ali", 1257, 1259],
-      ["Qutuz", 1259, 1260],
-      ["Baybars", 1260, 1277],
-      ["Al-Said Barakah", 1277, 1279],
-      ["Solamish", 1279, 1279],
-      ["Qalawun", 1279, 1290],
-      ["Al-Ashraf Khalil", 1290, 1293],
-      ["Al-Nasir Muhammad (first reign)", 1293, 1294],
-      ["Kitbugha", 1294, 1296],
-      ["Lajin", 1296, 1299],
-      ["Al-Nasir Muhammad (second reign)", 1299, 1309],
-      ["Baybars II", 1309, 1310],
-      ["Al-Nasir Muhammad (third reign)", 1310, 1341],
-      ["Barquq (first reign)", 1382, 1389],
-      ["Barquq (restored)", 1390, 1399],
-      ["Faraj", 1399, 1412],
-      ["Al-Muayyad Shaykh", 1412, 1421],
-      ["Barsbay", 1422, 1438],
-      ["Jaqmaq", 1438, 1453],
-      ["Inal", 1453, 1461],
-      ["Khushqadam", 1461, 1467],
-      ["Qaitbay", 1468, 1496],
-      ["Al-Nasir Muhammad ibn Qaitbay", 1496, 1498],
-      ["Qansuh al-Ghuri", 1501, 1516],
-      ["Tuman Bay II", 1516, 1517]
+      ["al-Mu'izz Aybak", 1250, 1250],
+      ["Al-Ashraf Musa (nominal sultan)", 1250, 1254],
+      ["al-Mu'izz Aybak", 1254, 1257],
+      ["al-Mansur Ali", 1257, 1259],
+      ["al-Muzaffar Qutuz", 1259, 1260],
+      ["az-Zahir Baybars", 1260, 1277],
+      ["as-Sa'id Barakah", 1277, 1279],
+      ["al-Adil Salamish", 1279, 1279],
+      ["al-Mansur Qalawun", 1279, 1290],
+      ["al-Ashraf Khalil", 1290, 1293],
+      ["an-Nasir Muhammad", 1293, 1294],
+      ["al-Adil Kitbugha", 1294, 1296],
+      ["al-Mansur Lajin", 1296, 1299],
+      ["an-Nasir Muhammad", 1299, 1309],
+      ["al-Muzaffar Baybars II", 1309, 1310],
+      ["an-Nasir Muhammad", 1310, 1341],
+      ["al-Mansur Abu Bakr", 1341, 1341],
+      ["al-Ashraf Kujuk", 1341, 1342],
+      ["an-Nasir Ahmad", 1342, 1342],
+      ["as-Salih Isma'il", 1342, 1345],
+      ["al-Kamil Sha'ban", 1345, 1346],
+      ["al-Muzaffar Hajji", 1346, 1347],
+      ["an-Nasir Hasan", 1347, 1351],
+      ["as-Salih Salih", 1351, 1354],
+      ["an-Nasir Hasan", 1354, 1361],
+      ["al-Mansur Muhammad", 1361, 1363],
+      ["al-Ashraf Sha'ban II", 1363, 1377],
+      ["al-Mansur Ali II", 1377, 1381],
+      ["as-Salih Hajji II", 1381, 1382],
+      ["az-Zahir Barquq", 1382, 1389],
+      ["as-Salih Hajji II", 1389, 1390],
+      ["az-Zahir Barquq", 1390, 1399],
+      ["an-Nasir Faraj", 1399, 1405],
+      ["al-Mansur Abd al-Aziz", 1405, 1405],
+      ["an-Nasir Faraj", 1405, 1412],
+      ["al-Musta'in Billah", 1412, 1412],
+      ["al-Mu'ayyad Shaykh", 1412, 1421],
+      ["al-Muzaffar Ahmad", 1421, 1421],
+      ["az-Zahir Tatar", 1421, 1421],
+      ["as-Salih Muhammad", 1421, 1422],
+      ["al-Ashraf Barsbay", 1422, 1438],
+      ["al-Aziz Yusuf", 1438, 1438],
+      ["az-Zahir Jaqmaq", 1438, 1453],
+      ["al-Mansur Uthman", 1453, 1453],
+      ["al-Ashraf Inal", 1453, 1461],
+      ["al-Mu'ayyad Ahmad", 1461, 1461],
+      ["az-Zahir Khushqadam", 1461, 1467],
+      ["az-Zahir Bilbay", 1467, 1467],
+      ["az-Zahir Timurbugha", 1467, 1468],
+      ["al-Ashraf Qaitbay", 1468, 1496],
+      ["an-Nasir Muhammad II", 1496, 1498],
+      ["az-Zahir Qansuh", 1498, 1500],
+      ["al-Ashraf Janbalat", 1500, 1501],
+      ["al-Adil Tumanbay", 1501, 1501],
+      ["al-Ashraf Qansuh II", 1501, 1516],
+      ["al-Ashraf Tumanbay II", 1516, 1517]
     ]
   },
   "177": {
-    "source": "https://en.wikipedia.org/wiki/List_of_Seleucid_rulers",
-    "coverage": "Principal Seleucid monarchs. Rival branches and junior co-rulers are not fully represented.",
+    "source": "https://en.wikipedia.org/wiki/Seleucid_dynasty#List_of_rulers",
+    "coverage": "Includes rival claimants and junior co-rulers from the dynasty table. Conflicting endpoints remain Unknown. Seleucus I is shown as king from 305 BCE, after his earlier satrapy.",
     "reigns": [
-      ["Seleucus I Nicator", -312, -281],
+      ["Seleucus I Nicator", -305, -281],
       ["Antiochus I Soter", -281, -261],
       ["Antiochus II Theos", -261, -246],
       ["Seleucus II Callinicus", -246, -225],
-      ["Seleucus III Ceraunus", -225, -223],
+      ["Seleucus III Ceraunus (or Soter)", -225, -223],
       ["Antiochus III the Great", -223, -187],
+      ["Antiochus (son of Antiochus III the Great)", -210, -193],
       ["Seleucus IV Philopator", -187, -175],
+      ["Antiochus (son of Seleucus IV)", -175, -170],
       ["Antiochus IV Epiphanes", -175, -164],
       ["Antiochus V Eupator", -164, -162],
       ["Demetrius I Soter", -162, -150],
-      ["Alexander Balas", -150, -145],
-      ["Demetrius II Nicator (first reign)", -145, -138],
-      ["Antiochus VII Sidetes", -138, -129],
-      ["Demetrius II Nicator (restored)", -129, -125],
+      ["Alexander I Balas", -150, -145],
+      ["Antiochus VII Sidetes (or Euergetes)", -138, -129],
+      ["Alexander II Zabinas", -128, -123],
+      ["Cleopatra Thea", -125, -121],
       ["Antiochus VIII Grypus", -125, -96],
-      ["Antiochus IX Cyzicenus", -114, -95],
-      ["Antiochus XIII Asiaticus", -69, -64],
-      ["Philip II Philoromaeus", -65, -63]
+      ["Seleucus VI Epiphanes Nicator", -96, -94],
+      ["Demetrius III Eucaerus (or Philopator)", -96, -87],
+      ["Antiochus X Eusebes Philopator", -95, null],
+      ["Antiochus XI Epiphanes Philadelphus", -94, -93],
+      ["Philip I Philadelphus", -94, null],
+      ["Antiochus XII Dionysus", -87, -82],
+      ["Cleopatra Selene or Seleucus VII", -82, -69],
+      ["Antiochus XIII Asiaticus", -82, -64],
+      ["Philip II Philoromaeus", null, -64],
+      ["Demetrius II Nicator", null, null],
+      ["Antiochus VI Dionysus (or Epiphanes)", null, null],
+      ["Diodotus Tryphon", null, null],
+      ["Demetrius II Nicator", null, null],
+      ["Seleucus V Philometor", null, null],
+      ["Antiochus IX Cyzicenus", null, null]
     ]
   },
   "185": {
@@ -1310,18 +1518,19 @@
   },
   "190": {
     "source": "https://en.wikipedia.org/wiki/Median_dynasty",
-    "coverage": "Traditional chronology, primarily from Herodotus. Dates are debated.",
+    "coverage": "Traditional chronology, primarily from Herodotus. Dates are debated. Traditional accounts name the first Median kings, but their exact reign years are Unknown.",
     "approximate": true,
     "reigns": [
-      ["Deioces", -700, -647],
-      ["Phraortes", -647, -625],
       ["Cyaxares", -625, -585],
-      ["Astyages", -585, -550]
+      ["Astyages", -585, -550],
+      ["Deioces", null, null],
+      ["Phraortes", null, null]
     ]
   },
   "194": {
     "source": "https://en.wikipedia.org/wiki/Toltec_Empire",
     "coverage": "Traditional ruler named in later sources. Historical identity and reign dates remain uncertain.",
+    "references": [{"label": "Britannica · Toltec", "url": "https://www.britannica.com/topic/Toltec"}],
     "reigns": [
       ["Ce Acatl Topiltzin Quetzalcoatl", null, null]
     ]
@@ -1329,33 +1538,39 @@
   "198": {
     "source": "https://en.wikipedia.org/wiki/Wari_culture",
     "coverage": "The consulted archaeological history does not identify a dated succession of rulers.",
+    "references": [{"label": "Cleveland Museum of Art · Wari", "url": "https://www.clevelandart.org/exhibitions/wari-lords-ancient-andes"}],
     "reigns": []
   },
   "199": {
     "source": "https://en.wikipedia.org/wiki/Chimor",
-    "coverage": "Selected Chimú rulers from historical tradition. Ñancempinco's reign dates are not established.",
+    "coverage": "Chimú traditions preserve named rulers. The Inca conquest is dated approximately 1465–1470, so it does not establish an exact end of reign for Minchancaman.",
+    "references": [{"label": "Britannica · Chimú", "url": "https://www.britannica.com/topic/Chimu"}],
     "reigns": [
       ["Tacaynamo", null, null],
       ["Ñancempinco", null, null],
-      ["Minchancaman", null, 1470]
+      ["Minchancaman", null, null]
     ]
   },
   "202": {
     "source": "https://en.wikipedia.org/wiki/Tiwanaku",
     "coverage": "The consulted archaeological history does not identify a dated succession of rulers.",
+    "references": [{"label": "UNESCO · Tiwanaku archaeological site", "url": "https://whc.unesco.org/en/list/567/"}],
     "reigns": []
   },
   "203": {
     "source": "https://en.wikipedia.org/wiki/Tarascan_state",
-    "coverage": "Selected Purépecha rulers. Early history is traditional and is not assigned unsupported years.",
+    "coverage": "Purépecha historical traditions identify Tariácuri and later rulers. Tangaxuan II was executed in 1530. His accession remains uncertain across chronologies.",
+    "references": [{"label": "Britannica · Tarasco", "url": "https://www.britannica.com/topic/Tarasco"}],
     "reigns": [
+      ["Tangaxuan II", null, 1530],
       ["Tariácuri", null, null],
-      ["Tangaxuan II", null, 1530]
+      ["Zuanga", null, null]
     ]
   },
   "216": {
     "source": "https://en.wikipedia.org/wiki/Comanche",
     "coverage": "The Comanche had multiple autonomous bands, rather than one empire-wide royal succession. The dates of these leaders' band authority are not fixed.",
+    "references": [{"label": "Britannica · Comanche bands and leaders", "url": "https://www.britannica.com/topic/Comanche-people"}],
     "reigns": [
       ["Peta Nocona", null, null],
       ["Quanah Parker", null, null]
@@ -1472,9 +1687,9 @@
   },
   "348": {
     "source": "https://en.wikipedia.org/wiki/Hephthalites",
-    "coverage": "Selected leaders. The regnal chronology remains uncertain.",
+    "coverage": "Hephthalite regnal chronology is fragmentary. Akhsunwar is a reported ruler, but exact dates are not established. Khingila is omitted because his identification as a Hephthalite ruler is disputed.",
+    "references": [{"label": "Britannica · Hephthalites", "url": "https://www.britannica.com/topic/Hephthalite"}],
     "reigns": [
-      ["Khingila", null, null],
       ["Akhsunwar", null, null]
     ]
   },
@@ -1517,12 +1732,12 @@
   },
   "378": {
     "source": "https://en.wikipedia.org/wiki/Satavahana_dynasty",
-    "coverage": "Selected rulers. Scholars differ on the dynasty's absolute chronology.",
+    "coverage": "Selected rulers. Scholars differ on the dynasty's absolute chronology. The absolute chronology remains disputed, so those endpoints are Unknown.",
     "approximate": true,
     "reigns": [
-      ["Gautamiputra Satakarni", 106, 130],
-      ["Vasishthiputra Pulumavi", 130, 159],
-      ["Yajna Sri Satakarni", 170, 199],
+      ["Gautamiputra Satakarni", null, null],
+      ["Vasishthiputra Pulumavi", null, null],
+      ["Yajna Sri Satakarni", null, null],
       ["Simuka", null, null],
       ["Satakarni I", null, null]
     ]
@@ -1698,6 +1913,7 @@
   "725": {
     "source": "https://en.wikipedia.org/wiki/Comanche",
     "coverage": "The Comanche had multiple autonomous bands, rather than one empire-wide royal succession. The dates of these leaders' band authority are not fixed.",
+    "references": [{"label": "Britannica · Comanche bands and leaders", "url": "https://www.britannica.com/topic/Comanche-people"}],
     "reigns": [
       ["Peta Nocona", null, null],
       ["Quanah Parker", null, null]
@@ -1714,6 +1930,7 @@
   "764": {
     "source": "https://en.wikipedia.org/wiki/Yap_Empire",
     "coverage": "The consulted source describes a tribute network and chiefly hierarchy, without a dated succession for the polity.",
+    "references": [{"label": "Britannica · Yap", "url": "https://www.britannica.com/place/Yap-islands-Micronesia"}],
     "reigns": []
   },
   "831": {
@@ -1725,22 +1942,28 @@
     ]
   },
   "895": {
-    "source": "https://en.wikipedia.org/wiki/Yenisei_Kyrgyz_Khaganate",
-    "coverage": "Named or titled leaders are fragmentary. The consulted sources do not support a dated succession.",
-    "reigns": []
+    "source": "https://en.wikipedia.org/wiki/Kyrgyz_Khaganate#Rulers",
+    "coverage": "The published chronology gives dates for the Are ruler and Ïnǧu. The atlas begins with the defeat of the Uyghur Khaganate in 840. Named successors after 866 are not established.",
+    "approximate": true,
+    "reigns": [
+      ["Are (Yenisei Kyrgyz ruler)", 795, 847],
+      ["Ïnǧu Khagan", 847, 866]
+    ]
   },
   "981": {
     "source": "https://en.wikipedia.org/wiki/Sosso_Empire",
-    "coverage": "Selected Sosso ruler. His defeat at Kirina anchors the end of the reign. Accession dates vary.",
+    "coverage": "The fall of Soumaoro is associated with Kirina, conventionally dated around 1235. A circa 1200 accession appears in secondary accounts, but a confirmed start year is unavailable.",
+    "references": [{"label": "World History Encyclopedia · Sundiata Keita", "url": "https://www.worldhistory.org/Sundiata_Keita/"}],
     "reigns": [
-      ["Soumaoro Kanté", null, 1235]
+      ["Soumaoro Kanté", null, null]
     ]
   },
   "994": {
     "source": "https://en.wikipedia.org/wiki/Kitara_Empire",
-    "coverage": "Kitara's Chwezi succession is preserved in oral tradition. Regnal years are not established.",
+    "coverage": "Chwezi succession comes from oral traditions that differ by region. No exact regnal years are established.",
     "reigns": [
       ["Ndahura", null, null],
+      ["Mulindwa (regent in some traditions)", null, null],
       ["Wamara", null, null]
     ]
   },
