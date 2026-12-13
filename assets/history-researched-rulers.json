@@ -1,0 +1,1824 @@
+{
+  "11": {
+    "source": "https://en.wikipedia.org/wiki/List_of_Byzantine_emperors",
+    "coverage": "Byzantine emperors at year resolution. The list follows the Nicaean continuation during the Latin occupation. Co-emperors and disputed claims may overlap.",
+    "reigns": [
+      ["Theodosius I \"the Great\"", 379, 395],
+      ["Arcadius", 395, 408],
+      ["Theodosius II \"the Calligrapher\"", 408, 450],
+      ["Marcian Marcianus", 450, 457],
+      ["Leo I \"the Thracian\"", 457, 474],
+      ["Zeno", 474, 475],
+      ["Basiliscus", 475, 476],
+      ["Zeno (second reign)", 476, 491],
+      ["Anastasius I \"Dicorus\"", 491, 518],
+      ["Justin I \"the Thracian\" Justinus", 518, 527],
+      ["Justinian I \"the Great\" Petrus Sabbatius Justinianus", 527, 565],
+      ["Justin II Justinus", 565, 578],
+      ["Tiberius II Constantine Tiberius Constantinus", 578, 582],
+      ["Maurice Mauricius Tiberius", 582, 602],
+      ["Phocas Focas", 602, 610],
+      ["Heraclius", 610, 641],
+      ["Constans II \"the Bearded\" Constantinus", 641, 668],
+      ["Constantine IV \"the Younger\" Constantinus", 668, 685],
+      ["Justinian II \"Rhinotmetus\" Justinianus", 685, 695],
+      ["Leontius", 695, 698],
+      ["Tiberius III", 698, 705],
+      ["Justinian II \"Rhinotmetus\" Justinianus", 705, 711],
+      ["Philippicus Filepicus", 711, 713],
+      ["Anastasius II Artemius Anastasius", 713, 715],
+      ["Theodosius III", 715, 717],
+      ["Leo III \"the Isaurian\"", 717, 741],
+      ["Constantine V \"Copronymus\"", 741, 775],
+      ["Artabasdos (#)", 741, 743],
+      ["Leo IV \"the Khazar\"", 775, 780],
+      ["Constantine VI \"the Blind\"", 780, 797],
+      ["Irene", 797, 802],
+      ["Nikephoros I \"the Logothete\"", 802, 811],
+      ["Michael I Rangabe", 811, 813],
+      ["Leo V \"the Armenian\"", 813, 820],
+      ["Michael II \"the Amorian\"", 820, 829],
+      ["Theophilos", 829, 842],
+      ["Michael III \"the Drunkard\"", 842, 867],
+      ["Basil I \"the Macedonian\"", 867, 886],
+      ["Leo VI \"the Wise\"", 886, 912],
+      ["Alexander", 912, 913],
+      ["Constantine VII Porphyrogenitus", 913, 959],
+      ["Romanos I Lekapenos", 920, 944],
+      ["Romanos II", 959, 963],
+      ["Nikephoros II Phokas", 963, 969],
+      ["John I Tzimiskes", 969, 976],
+      ["Basil II \"the Bulgar-Slayer\"", 976, 1025],
+      ["Constantine VIII", 1025, 1028],
+      ["Romanos III Argyros", 1028, 1034],
+      ["Michael IV \"the Paphlagonian\"", 1034, 1041],
+      ["Michael V \"Kalaphates\"", 1041, 1042],
+      ["Constantine IX Monomachos", 1042, 1055],
+      ["Zoe Porphyrogenita", 1042, 1042],
+      ["Theodora Porphyrogenita", 1055, 1056],
+      ["Michael VI Bringas \"Stratiotikos\"", 1056, 1057],
+      ["Isaac I Komnenos", 1057, 1059],
+      ["Constantine X Doukas", 1059, 1067],
+      ["Eudokia Makrembolitissa (regent)", 1067, 1068],
+      ["Romanos IV Diogenes", 1068, 1071],
+      ["Michael VII Doukas \"Parapinakes\"", 1071, 1078],
+      ["Nikephoros III Botaneiates", 1078, 1081],
+      ["Alexios I Komnenos", 1081, 1118],
+      ["John II Komnenos \"the Good\"", 1118, 1143],
+      ["Manuel I Komnenos \"the Great\"", 1143, 1180],
+      ["Alexios II Komnenos", 1180, 1183],
+      ["Andronikos I Komnenos", 1183, 1185],
+      ["Isaac II Angelos", 1185, 1195],
+      ["Alexios III Angelos", 1195, 1203],
+      ["Isaac II Angelos", 1203, 1204],
+      ["Alexios IV Angelos", 1203, 1204],
+      ["Nicholas Kanabos", 1204, 1204],
+      ["Alexios V Doukas", 1204, 1204],
+      ["Theodore I Laskaris", 1205, 1221],
+      ["John III Vatatzes", 1221, 1254],
+      ["Theodore II Laskaris", 1254, 1258],
+      ["John IV Laskaris", 1258, 1261],
+      ["Michael VIII Palaiologos", 1259, 1282],
+      ["Andronikos II Palaiologos", 1282, 1328],
+      ["Michael IX Palaiologos", 1294, 1320],
+      ["Andronikos III Palaiologos", 1328, 1341],
+      ["John V Palaiologos", 1341, 1376],
+      ["John VI Kantakouzenos", 1347, 1354],
+      ["Andronikos IV Palaiologos", 1376, 1379],
+      ["Andronikos IV Palaiologos", 1381, 1385],
+      ["Manuel II Palaiologos", 1382, 1387],
+      ["John VII Palaiologos", 1385, 1390],
+      ["John V Palaiologos", 1390, 1391],
+      ["Manuel II Palaiologos", 1391, 1425],
+      ["John VII Palaiologos", 1403, 1408],
+      ["John VIII Palaiologos", 1425, 1448],
+      ["Constantine XI Palaiologos", 1449, 1453]
+    ]
+  },
+  "18": {
+    "source": "https://en.wikipedia.org/wiki/List_of_mansas_of_the_Mali_Empire",
+    "coverage": "Selected mansas. Early succession and later reign dates differ across sources.",
+    "approximate": true,
+    "reigns": [
+      ["Sundiata Keita", 1235, 1255],
+      ["Mansa Uli I", 1255, 1270],
+      ["Abu Bakr I", 1275, 1285],
+      ["Sakura", 1285, 1300],
+      ["Mansa Musa", 1312, 1337],
+      ["Maghan I", 1337, 1341],
+      ["Mansa Suleyman", 1341, 1360],
+      ["Mari Djata II", 1360, 1374],
+      ["Musa II", 1374, 1387],
+      ["Maghan II", 1387, 1389],
+      ["Sandaki", 1389, 1390],
+      ["Mahmud IV", 1590, null]
+    ]
+  },
+  "19": {
+    "source": "https://en.wikipedia.org/wiki/List_of_kings_of_Cambodia",
+    "coverage": "Selected rulers of the Angkor period. Some successions are uncertain.",
+    "approximate": true,
+    "reigns": [
+      ["Jayavarman II", 802, 835],
+      ["Jayavarman III", 835, 877],
+      ["Indravarman I", 877, 889],
+      ["Yasovarman I", 889, 910],
+      ["Harshavarman I", 910, 923],
+      ["Ishanavarman II", 923, 928],
+      ["Jayavarman IV", 928, 941],
+      ["Harshavarman II", 941, 944],
+      ["Rajendravarman II", 944, 968],
+      ["Jayavarman V", 968, 1001],
+      ["Udayadityavarman I", 1001, 1002],
+      ["Jayaviravarman", 1002, 1010],
+      ["Suryavarman I", 1006, 1050],
+      ["Udayadityavarman II", 1050, 1066],
+      ["Harshavarman III", 1066, 1080],
+      ["Jayavarman VI", 1080, 1107],
+      ["Dharanindravarman I", 1107, 1113],
+      ["Suryavarman II", 1113, 1150],
+      ["Dharanindravarman II", 1150, 1160],
+      ["Yasovarman II", 1160, 1166],
+      ["Tribhuvanadityavarman", 1166, 1177],
+      ["Jayavarman VII", 1181, 1218],
+      ["Indravarman II", 1218, 1243],
+      ["Jayavarman VIII", 1243, 1295],
+      ["Indravarman III", 1295, 1307],
+      ["Indrajayavarman", 1307, 1327],
+      ["Jayavarman IX", 1327, 1336]
+    ]
+  },
+  "22": {
+    "source": "https://en.wikipedia.org/wiki/Songhai_Empire",
+    "coverage": "Imperial Sonni and Askia lines. Later contenders are omitted.",
+    "reigns": [
+      ["Sonni Ali", 1464, 1492],
+      ["Sonni Baru", 1492, 1493],
+      ["Askia Muhammad I", 1493, 1528],
+      ["Askia Musa", 1528, 1531],
+      ["Askia Muhammad Benkan", 1531, 1537],
+      ["Askia Ismail", 1537, 1539],
+      ["Askia Ishaq I", 1539, 1549],
+      ["Askia Dawud", 1549, 1582],
+      ["Askia Al-Hajj", 1582, 1586],
+      ["Askia Mohammed Bani", 1586, 1588],
+      ["Askia Ishaq II", 1588, 1591]
+    ]
+  },
+  "24": {
+    "source": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia",
+    "coverage": "Dated Ethiopian emperors. Contested, repeated and coexisting reigns may overlap.",
+    "reigns": [
+      ["Yekuno Amlak", 1270, 1285],
+      ["Yagbe'u Seyon", 1285, 1294],
+      ["Senfa Ared IV", 1294, 1295],
+      ["Hezba Asgad", 1295, 1296],
+      ["Qedma Asgad", 1296, 1297],
+      ["Jan Asgad", 1297, 1298],
+      ["Saba Asgad", 1298, 1299],
+      ["Wedem Arad", 1299, 1314],
+      ["Amda Seyon I", 1314, 1344],
+      ["Newaya Krestos", 1344, 1372],
+      ["Newaya Maryam", 1372, 1382],
+      ["Dawit I", 1382, 1413],
+      ["Tewodros I", 1413, 1414],
+      ["Yeshaq I", 1414, 1429],
+      ["Andreyas", 1429, 1430],
+      ["Takla Maryam", 1430, 1433],
+      ["Sarwe Iyasus", 1433, 1433],
+      ["Amda Iyasus", 1433, 1434],
+      ["Zara Yaqob", 1434, 1468],
+      ["Baeda Maryam I", 1468, 1478],
+      ["Eskender", 1478, 1494],
+      ["Amda Seyon II", 1494, 1494],
+      ["Na'od", 1494, 1508],
+      ["Dawit II or Libne Dengel", 1508, 1540],
+      ["Gelawdewos", 1540, 1559],
+      ["Menas", 1559, 1563],
+      ["Sarsa Dengel", 1563, 1597],
+      ["Yaqob", 1597, 1603],
+      ["Za Dengel", 1603, 1604],
+      ["Susenyos ISusenyos the Catholic", 1606, 1632],
+      ["Fasilides", 1632, 1667],
+      ["Yohannes I", 1667, 1682],
+      ["Iyasu IIyasu the Great", 1682, 1706],
+      ["Yeshaq Iyasu", 1685, 1685],
+      ["Tekle Haymanot ITekle Haymanot the Cursed", 1706, 1708],
+      ["Amda Seyon", 1707, 1707],
+      ["Tewoflos", 1708, 1711],
+      ["Nebahne Yohannes", 1709, 1710],
+      ["Yostos", 1711, 1716],
+      ["Dawit IIIDawit the Singer", 1716, 1721],
+      ["Bakaffa", 1721, 1730],
+      ["Iyasu II", 1730, 1755],
+      ["Hezqeyas", 1736, 1737],
+      ["Iyoas I", 1755, 1769],
+      ["Yohannes II", 1769, 1769],
+      ["Tekle Haymanot II", 1769, 1770],
+      ["Susenyos II", 1770, 1770],
+      ["Salomon II", 1777, 1779],
+      ["Tekle Giyorgis I", 1779, 1784],
+      ["Iyasu III", 1784, 1788],
+      ["Iyasu", 1787, 1788],
+      ["Baeda Maryam", 1787, 1788],
+      ["Tekle Haymanot", 1788, 1789],
+      ["Hezqeyas", 1789, 1794],
+      ["Baeda Maryam II", 1795, 1795],
+      ["Salomon III", 1796, 1797],
+      ["Yonas", 1797, 1798],
+      ["Demetros", 1799, 1800],
+      ["Egwale Seyon", 1801, 1818],
+      ["Iyoas II", 1818, 1821],
+      ["Gigar", 1821, 1826],
+      ["Baeda Maryam III", 1826, 1826],
+      ["Iyasu IV", 1830, 1832],
+      ["Gebre Krestos", 1832, 1832],
+      ["Sahle Dengel", 1832, 1832],
+      ["Egwale Anbesa", 1832, 1832],
+      ["Yohannes III", 1840, 1841],
+      ["Tewodros II", 1855, 1868],
+      ["Tekle Giyorgis II", 1868, 1871],
+      ["Yohannes IV", 1871, 1889],
+      ["Menelik II", 1889, 1913],
+      ["Lij IyasuIyasu V", 1913, 1916],
+      ["Zewditu", 1916, 1930],
+      ["Haile Selassie", 1930, 1974],
+      ["Amha SelassieCrown Prince Asfaw Wossen", 1974, 1975]
+    ]
+  },
+  "28": {
+    "source": "https://en.wikipedia.org/wiki/List_of_Spanish_monarchs",
+    "coverage": "Principal Spanish monarchs in the atlas period. Several rival reigns overlapped.",
+    "reigns": [
+      ["Isabella I and Ferdinand II", 1492, 1504],
+      ["Joanna of Castile", 1504, 1555],
+      ["Philip I of Castile", 1506, 1506],
+      ["Ferdinand II (regent in Castile)", 1507, 1516],
+      ["Charles I", 1516, 1556],
+      ["Philip II", 1556, 1598],
+      ["Philip III", 1598, 1621],
+      ["Philip IV", 1621, 1665],
+      ["Charles II", 1665, 1700],
+      ["Philip V (first reign)", 1700, 1724],
+      ["Louis I", 1724, 1724],
+      ["Philip V (restored)", 1724, 1746],
+      ["Ferdinand VI", 1746, 1759],
+      ["Charles III", 1759, 1788],
+      ["Charles IV", 1788, 1808],
+      ["Ferdinand VII (first reign)", 1808, 1808],
+      ["Joseph Bonaparte", 1808, 1813],
+      ["Ferdinand VII (restored)", 1813, 1833],
+      ["Isabella II", 1833, 1868],
+      ["Amadeo I", 1870, 1873],
+      ["Alfonso XII", 1874, 1885],
+      ["Alfonso XIII", 1886, 1931]
+    ]
+  },
+  "29": {
+    "source": "https://en.wikipedia.org/wiki/List_of_British_monarchs",
+    "coverage": "Monarchs of England through 1707 and then Great Britain and the United Kingdom, within the atlas's imperial dates.",
+    "reigns": [
+      ["Elizabeth I", 1558, 1603],
+      ["James I", 1603, 1625],
+      ["Charles I", 1625, 1649],
+      ["Oliver Cromwell (Lord Protector)", 1653, 1658],
+      ["Richard Cromwell (Lord Protector)", 1658, 1659],
+      ["Charles II", 1660, 1685],
+      ["James II", 1685, 1688],
+      ["William III and Mary II", 1689, 1694],
+      ["William III", 1694, 1702],
+      ["Anne", 1702, 1714],
+      ["George I", 1714, 1727],
+      ["George II", 1727, 1760],
+      ["George III", 1760, 1820],
+      ["George IV", 1820, 1830],
+      ["William IV", 1830, 1837],
+      ["Victoria", 1837, 1901],
+      ["Edward VII", 1901, 1910],
+      ["George V", 1910, 1936],
+      ["Edward VIII", 1936, 1936],
+      ["George VI", 1936, 1952],
+      ["Elizabeth II", 1952, 2022]
+    ]
+  },
+  "30": {
+    "source": "https://en.wikipedia.org/wiki/List_of_Holy_Roman_emperors",
+    "coverage": "Crowned or elected emperors. Gaps may represent periods without an emperor. Earlier royal or kingly terms are separate.",
+    "reigns": [
+      ["Charlemagne (Charles I)", 800, 814],
+      ["Louis I, the Pious", 813, 840],
+      ["Lothair I", 823, 855],
+      ["Louis II", 855, 875],
+      ["Charles II, the Bald", 875, 877],
+      ["Charles III, the Fat", 881, 888],
+      ["Guy", 891, 894],
+      ["Lambert", 892, 898],
+      ["Arnulf", 896, 899],
+      ["Louis III, the Blind", 901, 905],
+      ["Berengar", 915, 924],
+      ["Otto I, the Great", 962, 973],
+      ["Otto II, the Red", 967, 983],
+      ["Otto III", 996, 1002],
+      ["Henry II", 1014, 1024],
+      ["Conrad II, the Elder", 1027, 1039],
+      ["Henry III", 1046, 1056],
+      ["Henry IV", 1084, 1106],
+      ["Henry V", 1111, 1125],
+      ["Lothair II", 1133, 1137],
+      ["Frederick I Barbarossa", 1155, 1190],
+      ["Henry VI", 1191, 1197],
+      ["Otto IV", 1209, 1215],
+      ["Frederick II,  Stupor Mundi", 1220, 1250],
+      ["Henry VII", 1312, 1313],
+      ["Louis IV, the Bavarian", 1328, 1347],
+      ["Charles IV", 1355, 1378],
+      ["Sigismund", 1433, 1437],
+      ["Frederick III, the Peaceful", 1452, 1493],
+      ["Maximilian I", 1508, 1519],
+      ["Charles V", 1519, 1556],
+      ["Ferdinand I", 1556, 1564],
+      ["Maximilian II", 1564, 1576],
+      ["Rudolf II", 1576, 1612],
+      ["Matthias", 1612, 1619],
+      ["Ferdinand II", 1619, 1637],
+      ["Ferdinand III", 1637, 1657],
+      ["Leopold I", 1658, 1705],
+      ["Joseph I", 1705, 1711],
+      ["Charles VI", 1711, 1740],
+      ["Charles VII", 1742, 1745],
+      ["Francis I", 1745, 1765],
+      ["Joseph II", 1765, 1790],
+      ["Leopold II", 1790, 1792],
+      ["Francis II", 1792, 1806]
+    ]
+  },
+  "31": {
+    "source": "https://en.wikipedia.org/wiki/List_of_Abbasid_caliphs",
+    "coverage": "Abbasid caliphs before the fall of Baghdad. The later Cairo caliphs are outside this atlas period.",
+    "reigns": [
+      ["al-Saffah", 750, 754],
+      ["al-Mansur", 754, 775],
+      ["al-Mahdi", 775, 785],
+      ["al-Hadi", 785, 786],
+      ["al-Rashid", 786, 809],
+      ["al-Amin", 809, 813],
+      ["al-Ma'mun", 813, 833],
+      ["Ibrahim", 817, 819],
+      ["al-Mu'tasim", 833, 842],
+      ["al-Wathiq", 842, 847],
+      ["al-Mutawakkil", 847, 861],
+      ["al-Muntasir", 861, 862],
+      ["al-Musta'in", 862, 866],
+      ["al-Mu'tazz", 866, 869],
+      ["al-Muhtadi", 869, 870],
+      ["al-Mu'tamid", 870, 892],
+      ["al-Mu'tadid", 892, 902],
+      ["al-Muktafi", 902, 908],
+      ["Ibn al-Mu'tazz", 908, 908],
+      ["al-Muqtadir", 908, 929],
+      ["al-Qahir", 929, 929],
+      ["al-Muqtadir", 929, 932],
+      ["al-Qahir", 932, 934],
+      ["al-Radi", 934, 940],
+      ["al-Muttaqi", 940, 944],
+      ["al-Mustakfi", 944, 946],
+      ["al-Muti", 946, 974],
+      ["al-Ta'i", 974, 991],
+      ["al-Qadir", 991, 1031],
+      ["al-Qa'im", 1031, 1075],
+      ["al-Muqtadi", 1075, 1094],
+      ["al-Mustazhir", 1094, 1118],
+      ["al-Mustarshid", 1118, 1135],
+      ["al-Rashid", 1135, 1136],
+      ["al-Muqtafi", 1136, 1160],
+      ["al-Mustanjid", 1160, 1170],
+      ["al-Mustadi", 1170, 1180],
+      ["al-Nasir", 1180, 1225],
+      ["al-Zahir", 1225, 1226],
+      ["al-Mustansir", 1226, 1242],
+      ["al-Musta'sim", 1242, 1258]
+    ]
+  },
+  "41": {
+    "source": "https://en.wikipedia.org/wiki/Majapahit",
+    "coverage": "Principal Majapahit rulers. The final chronology is disputed.",
+    "reigns": [
+      ["Raden Wijaya", 1293, 1309],
+      ["Jayanegara", 1309, 1328],
+      ["Tribhuwana Wijayatunggadewi", 1328, 1350],
+      ["Hayam Wuruk", 1350, 1389],
+      ["Wikramawardhana", 1389, 1429],
+      ["Suhita", 1429, 1447],
+      ["Kertawijaya", 1447, 1451],
+      ["Rajasawardhana", 1451, 1453],
+      ["Girisawardhana", 1456, 1466],
+      ["Singhawikramawardhana", 1466, 1474],
+      ["Bhre Kertabhumi", 1474, 1478],
+      ["Girindrawardhana", 1478, 1498]
+    ]
+  },
+  "44": {
+    "source": "https://en.wikipedia.org/wiki/List_of_Tuʻi_Tonga",
+    "coverage": "Selected holders of the Tuʻi Tonga title. Early reign dates are traditional and often undated.",
+    "reigns": [
+      ["Laufilitonga", 1827, 1865],
+      ["ʻAhoʻeitu", null, null],
+      ["Talaihaʻapepe", null, null]
+    ]
+  },
+  "51": {
+    "source": "https://en.wikipedia.org/wiki/List_of_kings_of_Axum",
+    "coverage": "Selected historically attested Aksumite rulers. Dates are approximate and many reigns cannot be dated.",
+    "approximate": true,
+    "reigns": [
+      ["Ezana", 330, 360],
+      ["Kaleb", 514, 542]
+    ]
+  },
+  "53": {
+    "source": "https://en.wikipedia.org/wiki/Khwarazmian_dynasty",
+    "coverage": "Anushteginid Khwarazmshahs, including provincial governors before independence.",
+    "reigns": [
+      ["Anushtegin", 1077, 1097],
+      ["Qutb al-Din Muhammad", 1097, 1127],
+      ["Atsiz", 1127, 1156],
+      ["Il-Arslan", 1156, 1172],
+      ["Sultan Shah (rival)", 1172, 1193],
+      ["Tekish", 1172, 1200],
+      ["Muhammad II", 1200, 1220],
+      ["Jalal al-Din Mangburni", 1220, 1231]
+    ]
+  },
+  "68": {
+    "source": "https://en.wikipedia.org/wiki/List_of_rulers_of_Austria",
+    "coverage": "Selected Austrian Habsburg territorial rulers. Branches and co-rulers are not fully represented.",
+    "reigns": [
+      ["Albert I", 1282, 1308],
+      ["Frederick the Fair", 1308, 1330],
+      ["Albert II", 1330, 1358],
+      ["Rudolf IV", 1358, 1365],
+      ["Albert III", 1365, 1395],
+      ["Albert IV", 1395, 1404],
+      ["Albert V", 1404, 1439],
+      ["Ladislaus the Posthumous", 1440, 1457],
+      ["Frederick III", 1457, 1493],
+      ["Maximilian I", 1493, 1519],
+      ["Ferdinand I", 1521, 1564],
+      ["Maximilian II", 1564, 1576],
+      ["Rudolf II", 1576, 1612],
+      ["Matthias", 1612, 1619],
+      ["Ferdinand II", 1619, 1637],
+      ["Ferdinand III", 1637, 1657],
+      ["Leopold I", 1657, 1705],
+      ["Joseph I", 1705, 1711],
+      ["Charles VI", 1711, 1740],
+      ["Maria Theresa", 1740, 1780],
+      ["Joseph II", 1780, 1790],
+      ["Leopold II", 1790, 1792],
+      ["Francis II and I", 1792, 1835],
+      ["Ferdinand I of Austria", 1835, 1848],
+      ["Franz Joseph I", 1848, 1916],
+      ["Charles I of Austria", 1916, 1918]
+    ]
+  },
+  "70": {
+    "source": "https://en.wikipedia.org/wiki/List_of_Bulgarian_monarchs",
+    "coverage": "First Bulgarian Empire. Several early reign dates are approximate.",
+    "approximate": true,
+    "reigns": [
+      ["Asparuh", 681, 701],
+      ["Tervel", 701, 721],
+      ["Kormesiy", 721, 738],
+      ["Sevar", 738, 753],
+      ["Kormisosh", 753, 756],
+      ["Vinekh", 756, 762],
+      ["Telets", 762, 765],
+      ["Sabin", 765, 766],
+      ["Umor", 766, 766],
+      ["Toktu", 766, 767],
+      ["Pagan", 767, 768],
+      ["Telerig", 768, 777],
+      ["Kardam", 777, 803],
+      ["Krum", 803, 814],
+      ["Omurtag", 814, 831],
+      ["Malamir", 831, 836],
+      ["Presian I", 836, 852],
+      ["Boris I", 852, 889],
+      ["Vladimir", 889, 893],
+      ["Simeon I", 893, 927],
+      ["Peter I", 927, 969],
+      ["Boris II", 969, 971],
+      ["Roman", 977, 997],
+      ["Samuel", 997, 1014],
+      ["Gavril Radomir", 1014, 1015],
+      ["Ivan Vladislav", 1015, 1018],
+      ["Presian II", 1018, 1018]
+    ]
+  },
+  "104": {
+    "source": "https://en.wikipedia.org/wiki/List_of_emperors_of_the_Han_dynasty",
+    "coverage": "Western and Eastern Han. The Xin interregnum is outside Han rule.",
+    "reigns": [
+      ["Emperor Gaozu", -206, -195],
+      ["Emperor Hui", -195, -188],
+      ["Qianshao", -188, -184],
+      ["Houshao", -184, -180],
+      ["Emperor Wen", -180, -157],
+      ["Emperor Jing", -157, -141],
+      ["Emperor Wu", -141, -87],
+      ["Emperor Zhao", -87, -74],
+      ["Marquis of Haihun", -74, -74],
+      ["Emperor Xuan", -74, -49],
+      ["Emperor Yuan", -49, -33],
+      ["Emperor Cheng", -33, -7],
+      ["Emperor Ai", -7, -1],
+      ["Emperor Ping", -1, 6],
+      ["Ruzi Ying", 6, 9],
+      ["Emperor Guangwu", 25, 57],
+      ["Emperor Ming", 57, 75],
+      ["Emperor Zhang", 75, 88],
+      ["Emperor He", 88, 106],
+      ["Emperor Shang", 106, 106],
+      ["Emperor An", 106, 125],
+      ["Marquis of Beixiang", 125, 125],
+      ["Emperor Shun", 125, 144],
+      ["Emperor Chong", 144, 145],
+      ["Emperor Zhi", 145, 146],
+      ["Emperor Huan", 146, 168],
+      ["Emperor Ling", 168, 189],
+      ["Emperor Shao", 189, 189],
+      ["Emperor Xian", 189, 220]
+    ]
+  },
+  "105": {
+    "source": "https://en.wikipedia.org/wiki/List_of_emperors_of_the_Tang_dynasty",
+    "coverage": "Tang emperors, including restored reigns. Wu Zetian ruled the intervening Zhou dynasty.",
+    "reigns": [
+      ["Emperor Gaozu", 618, 626],
+      ["Emperor Taizong", 626, 649],
+      ["Emperor Gaozong", 649, 683],
+      ["Emperor Zhongzong (first reign)", 684, 684],
+      ["Emperor Ruizong (first reign)", 684, 690],
+      ["Wu Zetian (Zhou interregnum)", 690, 705],
+      ["Emperor Zhongzong (restored)", 705, 710],
+      ["Emperor Shang", 710, 710],
+      ["Emperor Ruizong (restored)", 710, 712],
+      ["Emperor Xuanzong", 712, 756],
+      ["Emperor Suzong", 756, 762],
+      ["Emperor Daizong", 762, 779],
+      ["Emperor Dezong", 779, 805],
+      ["Emperor Shunzong", 805, 805],
+      ["Emperor Xianzong", 805, 820],
+      ["Emperor Muzong", 820, 824],
+      ["Emperor Jingzong", 824, 827],
+      ["Emperor Wenzong", 827, 840],
+      ["Emperor Wuzong", 840, 846],
+      ["Emperor Xuanzong (Li Chen)", 846, 859],
+      ["Emperor Yizong", 859, 873],
+      ["Emperor Xizong", 873, 888],
+      ["Emperor Zhaozong", 888, 904],
+      ["Emperor Ai", 904, 907]
+    ]
+  },
+  "106": {
+    "source": "https://en.wikipedia.org/wiki/List_of_emperors_of_the_Song_dynasty",
+    "coverage": "Northern and Southern Song emperors.",
+    "reigns": [
+      ["Emperor Taizu", 960, 976],
+      ["Emperor Taizong", 976, 997],
+      ["Emperor Zhenzong", 997, 1022],
+      ["Emperor Renzong", 1022, 1063],
+      ["Emperor Yingzong", 1063, 1067],
+      ["Emperor Shenzong", 1067, 1085],
+      ["Emperor Zhezong", 1085, 1100],
+      ["Emperor Huizong", 1100, 1126],
+      ["Emperor Qinzong", 1126, 1127],
+      ["Emperor Gaozong", 1127, 1162],
+      ["Emperor Xiaozong", 1162, 1189],
+      ["Emperor Guangzong", 1189, 1194],
+      ["Emperor Ningzong", 1194, 1224],
+      ["Emperor Lizong", 1224, 1264],
+      ["Emperor Duzong", 1264, 1274],
+      ["Emperor Gong", 1274, 1276],
+      ["Emperor Duanzong", 1276, 1278],
+      ["Zhao Bing", 1278, 1279]
+    ]
+  },
+  "111": {
+    "source": "https://en.wikipedia.org/wiki/Maratha_Empire",
+    "coverage": "Chronology of the principal Maratha chhatrapatis, rather than the parallel Peshwa succession.",
+    "reigns": [
+      ["Shivaji", 1674, 1680],
+      ["Sambhaji", 1681, 1689],
+      ["Rajaram I", 1689, 1700],
+      ["Tarabai (regent for Shivaji II)", 1700, 1707],
+      ["Shahu I", 1707, 1749],
+      ["Rajaram II", 1749, 1777],
+      ["Shahu II", 1777, 1808],
+      ["Pratap Singh", 1808, 1818]
+    ]
+  },
+  "112": {
+    "source": "https://en.wikipedia.org/wiki/List_of_sultans_of_Delhi",
+    "coverage": "The five Delhi Sultanate dynasties. Some short reigns share a year.",
+    "approximate": true,
+    "reigns": [
+      ["Qutb al-Din Aibak", 1206, 1210],
+      ["Aram Shah", 1210, 1211],
+      ["Iltutmish", 1211, 1236],
+      ["Rukn al-Din Firuz", 1236, 1236],
+      ["Razia Sultan", 1236, 1240],
+      ["Muiz al-Din Bahram", 1240, 1242],
+      ["Ala al-Din Masud", 1242, 1246],
+      ["Nasir al-Din Mahmud", 1246, 1266],
+      ["Ghiyas al-Din Balban", 1266, 1287],
+      ["Muiz al-Din Kayqubad", 1287, 1290],
+      ["Kayumars", 1290, 1290],
+      ["Jalal al-Din Khalji", 1290, 1296],
+      ["Rukn al-Din Ibrahim", 1296, 1296],
+      ["Alauddin Khalji", 1296, 1316],
+      ["Shihab al-Din Umar", 1316, 1316],
+      ["Qutb al-Din Mubarak Shah", 1316, 1320],
+      ["Khusrau Khan", 1320, 1320],
+      ["Ghiyas al-Din Tughluq", 1320, 1325],
+      ["Muhammad bin Tughluq", 1325, 1351],
+      ["Firuz Shah Tughluq", 1351, 1388],
+      ["Ghiyas al-Din Tughluq II", 1388, 1389],
+      ["Abu Bakr Shah", 1389, 1390],
+      ["Nasir al-Din Muhammad Shah", 1390, 1394],
+      ["Ala al-Din Sikandar Shah", 1394, 1394],
+      ["Nasir al-Din Mahmud Shah", 1394, 1413],
+      ["Khizr Khan", 1414, 1421],
+      ["Mubarak Shah", 1421, 1434],
+      ["Muhammad Shah", 1434, 1445],
+      ["Alam Shah", 1445, 1451],
+      ["Bahlul Lodi", 1451, 1489],
+      ["Sikandar Lodi", 1489, 1517],
+      ["Ibrahim Lodi", 1517, 1526]
+    ]
+  },
+  "113": {
+    "source": "https://en.wikipedia.org/wiki/Vijayanagara_Empire",
+    "coverage": "Principal emperors across the Sangama, Saluva, Tuluva and Aravidu dynasties.",
+    "reigns": [
+      ["Harihara I", 1336, 1356],
+      ["Bukka Raya I", 1356, 1377],
+      ["Harihara II", 1377, 1404],
+      ["Virupaksha Raya I", 1404, 1405],
+      ["Bukka Raya II", 1405, 1406],
+      ["Deva Raya I", 1406, 1422],
+      ["Ramachandra Raya", 1422, 1422],
+      ["Vijaya Raya", 1422, 1424],
+      ["Deva Raya II", 1424, 1446],
+      ["Mallikarjuna Raya", 1446, 1465],
+      ["Virupaksha Raya II", 1465, 1485],
+      ["Praudha Raya", 1485, 1485],
+      ["Saluva Narasimha", 1485, 1491],
+      ["Narasimha Raya II", 1491, 1505],
+      ["Vira Narasimha Raya", 1505, 1509],
+      ["Krishnadevaraya", 1509, 1529],
+      ["Achyuta Deva Raya", 1529, 1542],
+      ["Sadasiva Raya", 1542, 1570],
+      ["Tirumala Deva Raya", 1570, 1572],
+      ["Sriranga I", 1572, 1586],
+      ["Venkata II", 1586, 1614],
+      ["Sriranga II", 1614, 1614],
+      ["Rama Deva Raya", 1617, 1632],
+      ["Venkata III", 1632, 1642],
+      ["Sriranga III", 1642, 1646]
+    ]
+  },
+  "114": {
+    "source": "https://en.wikipedia.org/wiki/Kushan_Empire",
+    "coverage": "Selected Kushan emperors. Absolute dates vary by chronology.",
+    "approximate": true,
+    "reigns": [
+      ["Kujula Kadphises", 30, 80],
+      ["Vima Takto", 80, 95],
+      ["Vima Kadphises", 95, 127],
+      ["Kanishka I", 127, 150],
+      ["Huvishka", 150, 190],
+      ["Vasudeva I", 190, 230]
+    ]
+  },
+  "119": {
+    "source": "https://en.wikipedia.org/wiki/Timurid_Empire",
+    "coverage": "Selected principal Timurid rulers. Regional branches often ruled concurrently.",
+    "reigns": [
+      ["Timur", 1370, 1405],
+      ["Khalil Sultan (Samarkand)", 1405, 1409],
+      ["Shah Rukh", 1405, 1447],
+      ["Ulugh Beg", 1447, 1449],
+      ["Abd al-Latif Mirza", 1449, 1450],
+      ["Abdullah Mirza", 1450, 1451],
+      ["Abu Sa'id Mirza", 1451, 1469],
+      ["Sultan Husayn Bayqara (Herat)", 1469, 1506],
+      ["Badi al-Zaman and Muzaffar Husayn (Herat)", 1506, 1507]
+    ]
+  },
+  "120": {
+    "source": "https://en.wikipedia.org/wiki/List_of_Parthian_monarchs",
+    "coverage": "Selected Arsacid kings. Coin-based chronologies and rival reigns vary.",
+    "approximate": true,
+    "reigns": [
+      ["Arsaces I", -247, -217],
+      ["Arsaces II", -217, -191],
+      ["Phriapatius", -191, -176],
+      ["Phraates I", -176, -171],
+      ["Mithridates I", -171, -132],
+      ["Phraates II", -132, -127],
+      ["Artabanus I", -127, -124],
+      ["Mithridates II", -124, -91],
+      ["Orodes II", -57, -37],
+      ["Phraates IV", -37, -2],
+      ["Phraates V", -2, 4],
+      ["Vonones I", 8, 12],
+      ["Artabanus II", 12, 38],
+      ["Vologases I", 51, 78],
+      ["Pacorus II", 78, 110],
+      ["Vologases III", 110, 147],
+      ["Vologases IV", 147, 191],
+      ["Vologases V", 191, 208],
+      ["Vologases VI", 208, 228],
+      ["Artabanus IV", 213, 224]
+    ]
+  },
+  "121": {
+    "source": "https://en.wikipedia.org/wiki/List_of_Sasanian_monarchs",
+    "coverage": "Principal Sasanian rulers. Several claimants had parallel control during the final civil war.",
+    "reigns": [
+      ["Ardashir I", 224, 242],
+      ["Shapur I", 242, 270],
+      ["Hormizd I", 270, 271],
+      ["Bahram I", 271, 274],
+      ["Bahram II", 274, 293],
+      ["Bahram III", 293, 293],
+      ["Narseh", 293, 302],
+      ["Hormizd II", 302, 309],
+      ["Shapur II", 309, 379],
+      ["Ardashir II", 379, 383],
+      ["Shapur III", 383, 388],
+      ["Bahram IV", 388, 399],
+      ["Yazdegerd I", 399, 420],
+      ["Bahram V", 420, 438],
+      ["Yazdegerd II", 438, 457],
+      ["Hormizd III", 457, 459],
+      ["Peroz I", 459, 484],
+      ["Balash", 484, 488],
+      ["Kavad I (first reign)", 488, 496],
+      ["Jamasp", 496, 498],
+      ["Kavad I (restored)", 498, 531],
+      ["Khosrow I", 531, 579],
+      ["Hormizd IV", 579, 590],
+      ["Bahram Chobin", 590, 591],
+      ["Khosrow II", 590, 628],
+      ["Kavad II", 628, 628],
+      ["Ardashir III", 628, 630],
+      ["Shahrbaraz", 630, 630],
+      ["Boran", 630, 632],
+      ["Azarmidokht", 630, 631],
+      ["Yazdegerd III", 632, 651]
+    ]
+  },
+  "122": {
+    "source": "https://en.wikipedia.org/wiki/List_of_sultans_of_the_Seljuk_Empire",
+    "coverage": "Great Seljuk sultans. Includes rival claimants and periods of division.",
+    "reigns": [
+      ["Tughril I", 1037, 1063],
+      ["Alp Arslan", 1063, 1072],
+      ["Malik Shah I", 1072, 1092],
+      ["Mahmud I", 1092, 1094],
+      ["Barkiyaruq", 1094, 1105],
+      ["Malik Shah II", 1105, 1105],
+      ["Muhammad I Tapar", 1105, 1118],
+      ["Ahmad Sanjar", 1118, 1157],
+      ["Tughril III (Iraqi Seljuk)", 1176, 1194]
+    ]
+  },
+  "123": {
+    "source": "https://en.wikipedia.org/wiki/Liao_dynasty",
+    "coverage": "Liao emperors. The final reign includes rival claims.",
+    "reigns": [
+      ["Abaoji (Taizu)", 916, 926],
+      ["Yelü Deguang (Taizong)", 927, 947],
+      ["Yelü Ruan (Shizong)", 947, 951],
+      ["Yelü Jing (Muzong)", 951, 969],
+      ["Yelü Xian (Jingzong)", 969, 982],
+      ["Yelü Longxu (Shengzong)", 982, 1031],
+      ["Yelü Zongzhen (Xingzong)", 1031, 1055],
+      ["Yelü Hongji (Daozong)", 1055, 1101],
+      ["Yelü Yanxi (Tianzuo)", 1101, 1125]
+    ]
+  },
+  "124": {
+    "source": "https://en.wikipedia.org/wiki/Jin_dynasty_(1115–1234)",
+    "coverage": "Jurchen Jin emperors.",
+    "reigns": [
+      ["Wanyan Aguda", 1115, 1123],
+      ["Wanyan Wuqimai", 1123, 1135],
+      ["Emperor Xizong", 1135, 1150],
+      ["Prince of Hailing", 1150, 1161],
+      ["Emperor Shizong", 1161, 1189],
+      ["Emperor Zhangzong", 1189, 1208],
+      ["Wanyan Yongji", 1208, 1213],
+      ["Emperor Xuanzong", 1213, 1224],
+      ["Emperor Aizong", 1224, 1234],
+      ["Emperor Mo", 1234, 1234]
+    ]
+  },
+  "125": {
+    "source": "https://en.wikipedia.org/wiki/Western_Xia",
+    "coverage": "Western Xia emperors.",
+    "approximate": true,
+    "reigns": [
+      ["Li Yuanhao", 1038, 1048],
+      ["Li Liangzuo", 1048, 1067],
+      ["Li Bingchang", 1067, 1086],
+      ["Li Qianshun", 1086, 1139],
+      ["Li Renxiao", 1139, 1193],
+      ["Li Chunyou", 1193, 1206],
+      ["Li Anquan", 1206, 1211],
+      ["Li Zunxu", 1211, 1223],
+      ["Li Dewang", 1223, 1226],
+      ["Li Xian", 1226, 1227]
+    ]
+  },
+  "132": {
+    "source": "https://en.wikipedia.org/wiki/Rashtrakuta_dynasty",
+    "coverage": "Imperial Rashtrakutas. Some reign dates are approximate.",
+    "reigns": [
+      ["Dantidurga", 753, 756],
+      ["Krishna I", 756, 774],
+      ["Govinda II", 774, 780],
+      ["Dhruva Dharavarsha", 780, 793],
+      ["Govinda III", 793, 814],
+      ["Amoghavarsha I", 814, 878],
+      ["Krishna II", 878, 914],
+      ["Indra III", 914, 929],
+      ["Amoghavarsha II", 929, 930],
+      ["Govinda IV", 930, 936],
+      ["Amoghavarsha III", 936, 939],
+      ["Krishna III", 939, 967],
+      ["Khottiga", 967, 972],
+      ["Karka II", 972, 973],
+      ["Indra IV (claimant)", 973, 982]
+    ]
+  },
+  "133": {
+    "source": "https://en.wikipedia.org/wiki/Pala_Empire",
+    "coverage": "Selected Pala rulers. Regnal chronologies differ significantly by source.",
+    "approximate": true,
+    "reigns": [
+      ["Gopala I", 750, 770],
+      ["Dharmapala", 770, 810],
+      ["Devapala", 810, 850],
+      ["Mahipala I", 988, 1038],
+      ["Nayapala", 1038, 1055],
+      ["Vigrahapala III", 1055, 1070],
+      ["Ramapala", 1077, 1130],
+      ["Madanapala", 1144, 1161]
+    ]
+  },
+  "134": {
+    "source": "https://en.wikipedia.org/wiki/Hoysala_Empire",
+    "coverage": "Selected Hoysala rulers. Early and final dates vary by chronology.",
+    "approximate": true,
+    "reigns": [
+      ["Nripa Kama II", 1026, 1047],
+      ["Vinayaditya", 1047, 1098],
+      ["Ereyanga", 1098, 1102],
+      ["Veera Ballala I", 1102, 1108],
+      ["Vishnuvardhana", 1108, 1152],
+      ["Narasimha I", 1152, 1173],
+      ["Veera Ballala II", 1173, 1220],
+      ["Vira Narasimha II", 1220, 1235],
+      ["Vira Someshvara", 1235, 1263],
+      ["Narasimha III", 1263, 1292],
+      ["Veera Ballala III", 1292, 1343]
+    ]
+  },
+  "135": {
+    "source": "https://en.wikipedia.org/wiki/Chalukya_dynasty",
+    "coverage": "Badami branch. Some reign dates are approximate.",
+    "approximate": true,
+    "reigns": [
+      ["Pulakeshin I", 543, 566],
+      ["Kirtivarman I", 566, 597],
+      ["Mangalesha", 597, 609],
+      ["Pulakeshin II", 609, 642],
+      ["Vikramaditya I", 655, 680],
+      ["Vinayaditya", 680, 696],
+      ["Vijayaditya", 696, 733],
+      ["Vikramaditya II", 733, 746],
+      ["Kirtivarman II", 746, 753]
+    ]
+  },
+  "136": {
+    "source": "https://en.wikipedia.org/wiki/List_of_emperors_of_Tibet",
+    "coverage": "Dated imperial Tibetan rulers. Earlier traditional kings and undated entries are omitted.",
+    "approximate": true,
+    "reigns": [
+      ["Namri Songtsen", 570, 618],
+      ["Songtsen Gampo", 618, 649],
+      ["Gungsong Gungtsen", 649, 655],
+      ["Songtsen Gampo (restored)", 655, 660],
+      ["Mangsong Mangtsen", 660, 676],
+      ["Tridu Songtsen", 676, 704],
+      ["Tride Tsuktsen Mé Aktsom", 705, 755],
+      ["Trisong Detsen", 755, 797],
+      ["Murub or Muné Tsenpo", 797, 799],
+      ["Mutik Tsenpo (Sadnalegs)", 800, 815],
+      ["Ralpachen", 815, 838],
+      ["Langdarma", 841, 842]
+    ]
+  },
+  "137": {
+    "source": "https://en.wikipedia.org/wiki/Uyghur_Khaganate",
+    "coverage": "Selected khagans. Rival rulers and short reigns are not fully represented.",
+    "reigns": [
+      ["Qutlugh Bilge Kül Qaghan", 744, 747],
+      ["Bayanchur Khan", 747, 759],
+      ["Bögü Qaghan", 759, 779],
+      ["Tun Baga Tarkhan", 779, 789]
+    ]
+  },
+  "138": {
+    "source": "https://en.wikipedia.org/wiki/List_of_monarchs_of_the_Nguyễn_dynasty",
+    "coverage": "Nguyễn emperors. Several rulers had very short reigns in 1883–1884.",
+    "reigns": [
+      ["Gia Long", 1802, 1820],
+      ["Minh Mạng", 1820, 1841],
+      ["Thiệu Trị", 1841, 1847],
+      ["Tự Đức", 1847, 1883],
+      ["Dục Đức", 1883, 1883],
+      ["Hiệp Hòa", 1883, 1883],
+      ["Kiến Phúc", 1883, 1884],
+      ["Hàm Nghi", 1884, 1885],
+      ["Đồng Khánh", 1885, 1889],
+      ["Thành Thái", 1889, 1907],
+      ["Duy Tân", 1907, 1916],
+      ["Khải Định", 1916, 1925],
+      ["Bảo Đại", 1926, 1945]
+    ]
+  },
+  "143": {
+    "source": "https://en.wikipedia.org/wiki/Ghaznavids",
+    "coverage": "Ghaznavid rulers. Short and disputed intervals may overlap.",
+    "reigns": [
+      ["Sabuktigin", 977, 997],
+      ["Ismail of Ghazni", 997, 998],
+      ["Mahmud of Ghazni", 998, 1030],
+      ["Muhammad (first reign)", 1030, 1030],
+      ["Masud I", 1030, 1040],
+      ["Muhammad (restored)", 1040, 1041],
+      ["Mawdud", 1041, 1049],
+      ["Masud II", 1049, 1049],
+      ["Ali ibn Masud", 1049, 1050],
+      ["Abd al-Rashid", 1050, 1052],
+      ["Toghrul (usurper)", 1052, 1053],
+      ["Farrukh-Zad", 1053, 1059],
+      ["Ibrahim", 1059, 1099],
+      ["Masud III", 1099, 1115],
+      ["Shirzad", 1115, 1116],
+      ["Arslan Shah", 1116, 1117],
+      ["Bahram Shah", 1117, 1157],
+      ["Khusrau Shah", 1157, 1160],
+      ["Khusrau Malik", 1160, 1186]
+    ]
+  },
+  "145": {
+    "source": "https://en.wikipedia.org/wiki/Dzungar_Khanate",
+    "coverage": "Principal rulers. The final succession includes competing claims.",
+    "approximate": true,
+    "reigns": [
+      ["Erdeni Batur", 1634, 1653],
+      ["Sengge", 1653, 1670],
+      ["Galdan Boshugtu Khan", 1671, 1697],
+      ["Tsewang Rabtan", 1697, 1727],
+      ["Galdan Tseren", 1727, 1745],
+      ["Tsewang Dorji Namjal", 1745, 1750],
+      ["Lama Darja", 1750, 1753],
+      ["Dawachi", 1753, 1755]
+    ]
+  },
+  "146": {
+    "source": "https://en.wikipedia.org/wiki/Ghana_Empire",
+    "coverage": "Selected ruler attested by al-Bakri in 1062. His full reign dates are unknown.",
+    "reigns": [
+      ["Tunka Manin", null, null]
+    ]
+  },
+  "147": {
+    "source": "https://en.wikipedia.org/wiki/Kanem–Bornu_Empire",
+    "coverage": "Selected rulers from the Kanem and Bornu phases. The full line is not represented.",
+    "approximate": true,
+    "reigns": [
+      ["Hummay", 1085, 1097],
+      ["Dunama Dabbalemi", 1210, 1248],
+      ["Ali Gaji", 1470, 1508],
+      ["Idris Alooma", 1571, 1603],
+      ["Muhammad al-Amin al-Kanemi", 1814, 1837],
+      ["Umar of Bornu", 1837, 1881]
+    ]
+  },
+  "148": {
+    "source": "https://en.wikipedia.org/wiki/List_of_rulers_of_Asante",
+    "coverage": "Asantehene and regents with documented years. Early chronology is approximate.",
+    "approximate": true,
+    "reigns": [
+      ["Nana Obiri Yeboah", 1640, 1680],
+      ["Otumfuo Nana Osei Tutu Opemsoo", 1695, 1701],
+      ["Otumfuo Nana Osei Tutu I", 1701, 1717],
+      ["Otumfuo Nana Opoku Ware Katakyie", 1720, 1750],
+      ["Otumfuo Nana Kusi Oboadum", 1750, 1764],
+      ["Otumfuo Nana Osei Kwadwo Okoawia", 1764, 1777],
+      ["Osei Kwame Panyin", 1777, 1803],
+      ["Otumfuo Nana Opoku Fofie", 1803, 1804],
+      ["Osei Tutu Kwame Assibey", 1804, 1824],
+      ["Otumfuo Nana Osei Yaw Akoto", 1824, 1834],
+      ["Otumfuo Nana Kwaku Dua I", 1834, 1867],
+      ["Otumfuo Nana Kofi Karikari", 1867, 1874],
+      ["Otumfuo Nana Mensa Bonsu", 1874, 1883],
+      ["Otumfuo Nana Kwaku Dua II", 1884, 1884],
+      ["Otumfuo Nana Prempeh I", 1888, 1895],
+      ["Prempeh I (restored as Kumasehene)", 1926, 1931],
+      ["Otumfuo Nana Osei Tutu Agyeman Prempeh II", 1931, 1970]
+    ]
+  },
+  "150": {
+    "source": "https://en.wikipedia.org/wiki/List_of_sultans_of_Sokoto",
+    "coverage": "Sokoto sultans in the atlas period.",
+    "reigns": [
+      ["Usman dan Fodio", 1804, 1817],
+      ["Muhammed Bello", 1817, 1837],
+      ["Abubakar I Atiku", 1837, 1842],
+      ["Ali Babba bin Bello", 1842, 1859],
+      ["Ahmadu Atiku", 1859, 1866],
+      ["Aliyu Karami", 1866, 1867],
+      ["Ahmadu Rufai", 1867, 1873],
+      ["Abubakar II Atiku na Raba", 1873, 1877],
+      ["Mu'azu", 1877, 1881],
+      ["Umaru bin Ali", 1881, 1891],
+      ["Abd al-Rahman bin Atiku", 1891, 1902],
+      ["Muhammadu Attahiru I", 1902, 1903],
+      ["Muhammadu Attahiru II", 1903, 1915]
+    ]
+  },
+  "151": {
+    "source": "https://en.wikipedia.org/wiki/Oyo_Empire",
+    "coverage": "Selected Alaafins. Dates are approximate and many earlier reigns are not securely dated.",
+    "approximate": true,
+    "reigns": [
+      ["Abiodun", 1774, 1789],
+      ["Atiba", 1837, 1859],
+      ["Adelu", 1859, 1876],
+      ["Adeyemi I", 1876, 1905],
+      ["Oranmiyan", null, null]
+    ]
+  },
+  "152": {
+    "source": "https://en.wikipedia.org/wiki/Luba_Empire",
+    "coverage": "The founder is known through oral traditions. Dependable reign dates were not found in the consulted history.",
+    "reigns": [
+      ["Kalala Ilunga", null, null]
+    ]
+  },
+  "153": {
+    "source": "https://en.wikipedia.org/wiki/Lunda_Empire",
+    "coverage": "Selected Lunda rulers. Dates for the first rulers are traditional or approximate.",
+    "reigns": [
+      ["Ilunga Tshibinda", null, null],
+      ["Mwata Yamvo (Yaav a Yirung)", null, null]
+    ]
+  },
+  "154": {
+    "source": "https://en.wikipedia.org/wiki/Kingdom_of_Mutapa",
+    "coverage": "Selected Mutapa rulers. Early dates are approximate, and not all successions are represented.",
+    "reigns": [
+      ["Nyatsimba Mutota", 1430, 1450],
+      ["Matope", 1450, 1480]
+    ]
+  },
+  "155": {
+    "source": "https://en.wikipedia.org/wiki/Rozvi_Empire",
+    "coverage": "Selected Rozvi ruler. Early dates are approximate, and the two atlas records use different end dates.",
+    "approximate": true,
+    "reigns": [
+      ["Changamire Dombo", 1684, 1695]
+    ]
+  },
+  "158": {
+    "source": "https://en.wikipedia.org/wiki/Jolof_Empire",
+    "coverage": "Selected Jolof rulers. Early dates are not established in the consulted source.",
+    "reigns": [
+      ["Ndiadiane Ndiaye", null, null],
+      ["Lele Fuli Fak", null, null]
+    ]
+  },
+  "165": {
+    "source": "https://en.wikipedia.org/wiki/Ajuran_Sultanate",
+    "coverage": "Named rulers survive in traditions, but the consulted chronology does not date these reigns.",
+    "reigns": [
+      ["Fakhr ad-Din", null, null]
+    ]
+  },
+  "166": {
+    "source": "https://en.wikipedia.org/wiki/Bornu_Empire",
+    "coverage": "Selected rulers of Bornu. Umar's reign was interrupted.",
+    "approximate": true,
+    "reigns": [
+      ["Ali Gaji", 1470, 1508],
+      ["Idris Alooma", 1571, 1603],
+      ["Muhammad al-Amin al-Kanemi", 1814, 1837],
+      ["Umar of Bornu (first reign)", 1837, 1853],
+      ["Abd al-Rahman", 1853, 1854],
+      ["Umar of Bornu (restored)", 1854, 1881]
+    ]
+  },
+  "167": {
+    "source": "https://en.wikipedia.org/wiki/Kaabu",
+    "coverage": "Selected Kaabu ruler. His death in the final conflict is documented. His accession date is uncertain.",
+    "reigns": [
+      ["Janke Waali", null, 1867]
+    ]
+  },
+  "170": {
+    "source": "https://en.wikipedia.org/wiki/List_of_Assyrian_kings",
+    "coverage": "Dated kings from the Assyrian King List and later sources. Many early reigns are uncertain. Undated kings and sections without reliable year ranges are omitted.",
+    "approximate": true,
+    "reigns": [
+      ["Erishum I Erišum", -1974, -1935],
+      ["Ikunum Ikūnum", -1934, -1921],
+      ["Sargon I Šarru-kīn", -1920, -1881],
+      ["Puzur-Ashur II Puzur-Aššur", -1880, -1873],
+      ["Naram-Sin Narām-Sîn", -1872, -1829],
+      ["Erishum II Erišum", -1828, -1809],
+      ["Shamshi-Adad I Šamši-Adad", -1808, -1776],
+      ["Ishme-Dagan I Išme-Dagān", -1775, -1765],
+      ["Sargon II Šarru-kīn", -722, -705],
+      ["Sennacherib Sîn-aḥḥē-erība", -705, -681],
+      ["Esarhaddon Aššur-aḫa-iddina", -681, -669],
+      ["Ashurbanipal Aššur-bāni-apli", -669, -631],
+      ["Aššur-etil-ilāni Aššur-etil-ilāni", -631, -627],
+      ["Sîn-šar-iškun Sîn-šar-iškun", -627, -612],
+      ["Aššur-uballiṭ II Aššur-uballiṭ", -612, -609]
+    ]
+  },
+  "172": {
+    "source": "https://en.wikipedia.org/wiki/List_of_Hittite_kings",
+    "coverage": "Selected Hittite kings with conventional approximate dates. Earlier chronology varies by source.",
+    "approximate": true,
+    "reigns": [
+      ["Hattusili I", -1650, -1620],
+      ["Mursili I", -1620, -1590],
+      ["Telipinu", -1525, -1500],
+      ["Tudhaliya I/II", -1430, -1400],
+      ["Suppiluliuma I", -1344, -1322],
+      ["Arnuwanda II", -1322, -1321],
+      ["Mursili II", -1321, -1295],
+      ["Muwatalli II", -1295, -1272],
+      ["Mursili III", -1272, -1267],
+      ["Hattusili III", -1267, -1237],
+      ["Tudhaliya IV", -1237, -1209],
+      ["Arnuwanda III", -1209, -1207],
+      ["Suppiluliuma II", -1207, -1178]
+    ]
+  },
+  "174": {
+    "source": "https://en.wikipedia.org/wiki/Fatimid_Caliphate",
+    "coverage": "Fatimid caliphs, including the later period of vizierial rule.",
+    "reigns": [
+      ["Abd Allah al-Mahdi Billah", 909, 934],
+      ["Al-Qaim", 934, 946],
+      ["Al-Mansur", 946, 953],
+      ["Al-Muizz", 953, 975],
+      ["Al-Aziz", 975, 996],
+      ["Al-Hakim", 996, 1021],
+      ["Al-Zahir", 1021, 1036],
+      ["Al-Mustansir", 1036, 1094],
+      ["Al-Mustali", 1094, 1101],
+      ["Al-Amir", 1101, 1130],
+      ["Al-Hafiz", 1132, 1149],
+      ["Al-Zafir", 1149, 1154],
+      ["Al-Faiz", 1154, 1160],
+      ["Al-Adid", 1160, 1171]
+    ]
+  },
+  "175": {
+    "source": "https://en.wikipedia.org/wiki/Ayyubid_dynasty",
+    "coverage": "Main Ayyubid succession in Egypt. Other branches continued in Syria and elsewhere.",
+    "reigns": [
+      ["Saladin", 1171, 1193],
+      ["Al-Aziz Uthman", 1193, 1198],
+      ["Al-Mansur Muhammad", 1198, 1200],
+      ["Al-Adil I", 1200, 1218],
+      ["Al-Kamil", 1218, 1238],
+      ["Al-Adil II", 1238, 1240],
+      ["As-Salih Ayyub", 1240, 1249],
+      ["Al-Muazzam Turanshah", 1249, 1250]
+    ]
+  },
+  "176": {
+    "source": "https://en.wikipedia.org/wiki/List_of_Mamluk_sultans",
+    "coverage": "Selected Mamluk rulers. Shorter reigns and interim sultans are not fully covered.",
+    "reigns": [
+      ["Shajar al-Durr", 1250, 1250],
+      ["Aybak", 1250, 1257],
+      ["Al-Mansur Ali", 1257, 1259],
+      ["Qutuz", 1259, 1260],
+      ["Baybars", 1260, 1277],
+      ["Al-Said Barakah", 1277, 1279],
+      ["Solamish", 1279, 1279],
+      ["Qalawun", 1279, 1290],
+      ["Al-Ashraf Khalil", 1290, 1293],
+      ["Al-Nasir Muhammad (first reign)", 1293, 1294],
+      ["Kitbugha", 1294, 1296],
+      ["Lajin", 1296, 1299],
+      ["Al-Nasir Muhammad (second reign)", 1299, 1309],
+      ["Baybars II", 1309, 1310],
+      ["Al-Nasir Muhammad (third reign)", 1310, 1341],
+      ["Barquq (first reign)", 1382, 1389],
+      ["Barquq (restored)", 1390, 1399],
+      ["Faraj", 1399, 1412],
+      ["Al-Muayyad Shaykh", 1412, 1421],
+      ["Barsbay", 1422, 1438],
+      ["Jaqmaq", 1438, 1453],
+      ["Inal", 1453, 1461],
+      ["Khushqadam", 1461, 1467],
+      ["Qaitbay", 1468, 1496],
+      ["Al-Nasir Muhammad ibn Qaitbay", 1496, 1498],
+      ["Qansuh al-Ghuri", 1501, 1516],
+      ["Tuman Bay II", 1516, 1517]
+    ]
+  },
+  "177": {
+    "source": "https://en.wikipedia.org/wiki/List_of_Seleucid_rulers",
+    "coverage": "Principal Seleucid monarchs. Rival branches and junior co-rulers are not fully represented.",
+    "reigns": [
+      ["Seleucus I Nicator", -312, -281],
+      ["Antiochus I Soter", -281, -261],
+      ["Antiochus II Theos", -261, -246],
+      ["Seleucus II Callinicus", -246, -225],
+      ["Seleucus III Ceraunus", -225, -223],
+      ["Antiochus III the Great", -223, -187],
+      ["Seleucus IV Philopator", -187, -175],
+      ["Antiochus IV Epiphanes", -175, -164],
+      ["Antiochus V Eupator", -164, -162],
+      ["Demetrius I Soter", -162, -150],
+      ["Alexander Balas", -150, -145],
+      ["Demetrius II Nicator (first reign)", -145, -138],
+      ["Antiochus VII Sidetes", -138, -129],
+      ["Demetrius II Nicator (restored)", -129, -125],
+      ["Antiochus VIII Grypus", -125, -96],
+      ["Antiochus IX Cyzicenus", -114, -95],
+      ["Antiochus XIII Asiaticus", -69, -64],
+      ["Philip II Philoromaeus", -65, -63]
+    ]
+  },
+  "185": {
+    "source": "https://en.wikipedia.org/wiki/Almoravid_dynasty",
+    "coverage": "Principal Almoravid emirs. Early dates are approximate.",
+    "approximate": true,
+    "reigns": [
+      ["Abdallah ibn Yasin", 1040, 1059],
+      ["Abu Bakr ibn Umar", 1056, 1087],
+      ["Yusuf ibn Tashfin", 1061, 1106],
+      ["Ali ibn Yusuf", 1106, 1143],
+      ["Tashfin ibn Ali", 1143, 1145],
+      ["Ibrahim ibn Tashfin", 1145, 1145],
+      ["Ishaq ibn Ali", 1145, 1147]
+    ]
+  },
+  "186": {
+    "source": "https://en.wikipedia.org/wiki/Almohad_Caliphate",
+    "coverage": "Succession of Almohad caliphs. Rival claims sometimes overlap.",
+    "reigns": [
+      ["Abd al-Mu'min", 1130, 1163],
+      ["Abu Yaqub Yusuf", 1163, 1184],
+      ["Yaqub al-Mansur", 1184, 1199],
+      ["Muhammad al-Nasir", 1199, 1213],
+      ["Yusuf II", 1213, 1224],
+      ["Abd al-Wahid I", 1224, 1224],
+      ["Abdallah al-Adil", 1224, 1227],
+      ["Yahya al-Mutasim", 1227, 1236],
+      ["Idris al-Mamun", 1227, 1232],
+      ["Abd al-Wahid II", 1232, 1242],
+      ["Ali al-Said", 1242, 1248],
+      ["Umar al-Murtada", 1248, 1266],
+      ["Idris al-Wathiq", 1266, 1269]
+    ]
+  },
+  "190": {
+    "source": "https://en.wikipedia.org/wiki/Median_dynasty",
+    "coverage": "Traditional chronology, primarily from Herodotus. Dates are debated.",
+    "approximate": true,
+    "reigns": [
+      ["Deioces", -700, -647],
+      ["Phraortes", -647, -625],
+      ["Cyaxares", -625, -585],
+      ["Astyages", -585, -550]
+    ]
+  },
+  "194": {
+    "source": "https://en.wikipedia.org/wiki/Toltec_Empire",
+    "coverage": "Traditional ruler named in later sources. Historical identity and reign dates remain uncertain.",
+    "reigns": [
+      ["Ce Acatl Topiltzin Quetzalcoatl", null, null]
+    ]
+  },
+  "198": {
+    "source": "https://en.wikipedia.org/wiki/Wari_culture",
+    "coverage": "The consulted archaeological history does not identify a dated succession of rulers.",
+    "reigns": []
+  },
+  "199": {
+    "source": "https://en.wikipedia.org/wiki/Chimor",
+    "coverage": "Selected Chimú rulers from historical tradition. Ñancempinco's reign dates are not established.",
+    "reigns": [
+      ["Tacaynamo", null, null],
+      ["Ñancempinco", null, null],
+      ["Minchancaman", null, 1470]
+    ]
+  },
+  "202": {
+    "source": "https://en.wikipedia.org/wiki/Tiwanaku",
+    "coverage": "The consulted archaeological history does not identify a dated succession of rulers.",
+    "reigns": []
+  },
+  "203": {
+    "source": "https://en.wikipedia.org/wiki/Tarascan_state",
+    "coverage": "Selected Purépecha rulers. Early history is traditional and is not assigned unsupported years.",
+    "reigns": [
+      ["Tariácuri", null, null],
+      ["Tangaxuan II", null, 1530]
+    ]
+  },
+  "216": {
+    "source": "https://en.wikipedia.org/wiki/Comanche",
+    "coverage": "The Comanche had multiple autonomous bands, rather than one empire-wide royal succession. The dates of these leaders' band authority are not fixed.",
+    "reigns": [
+      ["Peta Nocona", null, null],
+      ["Quanah Parker", null, null]
+    ]
+  },
+  "229": {
+    "source": "https://en.wikipedia.org/wiki/Adolf_Hitler",
+    "coverage": "Heads of government during Nazi rule. This polity had no monarch.",
+    "reigns": [
+      ["Adolf Hitler (chancellor, later Führer)", 1933, 1945],
+      ["Joseph Goebbels (chancellor)", 1945, 1945],
+      ["Karl Dönitz (head of state, Flensburg government)", 1945, 1945]
+    ]
+  },
+  "230": {
+    "source": "https://en.wikipedia.org/wiki/List_of_leaders_of_the_Soviet_Union",
+    "coverage": "Principal political leaders, not monarchs. Brief collective leadership could overlap.",
+    "reigns": [
+      ["Vladimir Lenin", 1922, 1924],
+      ["Joseph Stalin", 1924, 1953],
+      ["Georgy Malenkov", 1953, 1953],
+      ["Nikita Khrushchev", 1953, 1964],
+      ["Leonid Brezhnev", 1964, 1982],
+      ["Yuri Andropov", 1982, 1984],
+      ["Konstantin Chernenko", 1984, 1985],
+      ["Mikhail Gorbachev", 1985, 1991]
+    ]
+  },
+  "289": {
+    "source": "https://en.wikipedia.org/wiki/Xiongnu",
+    "coverage": "Selected chanyus of the early Xiongnu. Later Southern and Northern branches ruled separately.",
+    "reigns": [
+      ["Modu Chanyu", -209, -174],
+      ["Laoshang Chanyu", -174, -161],
+      ["Junchen Chanyu", -161, -126],
+      ["Yizhixie Chanyu", -126, -114],
+      ["Huhanye Chanyu", -58, -31]
+    ]
+  },
+  "322": {
+    "source": "https://en.wikipedia.org/wiki/List_of_Göktürk_khagans",
+    "coverage": "Selected rulers of the First and Second Turkic Khaganates. Divided branches do not form one continuous succession.",
+    "approximate": true,
+    "reigns": [
+      ["Bumin Qaghan", 552, 552],
+      ["Issik Qaghan", 552, 553],
+      ["Muqan Qaghan", 553, 572],
+      ["Taspar Qaghan", 572, 581],
+      ["Ishbara Qaghan", 581, 587],
+      ["Ilterish Qaghan", 682, 691],
+      ["Qapaghan Qaghan", 691, 716],
+      ["Bilge Qaghan", 716, 734],
+      ["Tengri Qaghan", 734, 741]
+    ]
+  },
+  "323": {
+    "source": "https://en.wikipedia.org/wiki/List_of_Khazar_rulers",
+    "coverage": "Selected rulers with date ranges. Khazar sources refer to different offices and often leave dates uncertain.",
+    "approximate": true,
+    "reigns": [
+      ["Böri Shad?", 630, 650],
+      ["Busir", 690, 715],
+      ["Barjik", 715, 731],
+      ["Under the Umayyad Caliphate", 737, 740],
+      ["Obadiah", 786, 809],
+      ["Khan-Tuvan (a.k.a. Dyggvi)", 825, 830],
+      ["Joseph", 940, 965]
+    ]
+  },
+  "341": {
+    "source": "https://en.wikipedia.org/wiki/Samanid_Empire",
+    "coverage": "Principal Samanid line. Early governors ruled alongside relatives in other regions.",
+    "reigns": [
+      ["Nuh ibn Asad", 819, 841],
+      ["Ahmad ibn Asad", 819, 864],
+      ["Nasr I", 864, 892],
+      ["Ismail Samani", 892, 907],
+      ["Ahmad Samani", 907, 914],
+      ["Nasr II", 914, 943],
+      ["Nuh I", 943, 954],
+      ["Abd al-Malik I", 954, 961],
+      ["Mansur I", 961, 976],
+      ["Nuh II", 976, 997],
+      ["Mansur II", 997, 999],
+      ["Abd al-Malik II", 999, 999]
+    ]
+  },
+  "342": {
+    "source": "https://en.wikipedia.org/wiki/Ghurid_dynasty",
+    "coverage": "Selected principal Ghurid rulers. The dynasty had parallel branches.",
+    "approximate": true,
+    "reigns": [
+      ["Ala al-Din Husayn", 1149, 1161],
+      ["Sayf al-Din Muhammad", 1161, 1163],
+      ["Ghiyath al-Din Muhammad", 1163, 1203],
+      ["Muhammad of Ghor", 1203, 1206],
+      ["Ghiyath al-Din Mahmud", 1206, 1212]
+    ]
+  },
+  "344": {
+    "source": "https://en.wikipedia.org/wiki/Durrani_Empire",
+    "coverage": "Principal Durrani rulers. Rival branches and regional claims are selective.",
+    "approximate": true,
+    "reigns": [
+      ["Ahmad Shah Durrani", 1747, 1772],
+      ["Timur Shah Durrani", 1772, 1793],
+      ["Zaman Shah Durrani", 1793, 1800],
+      ["Mahmud Shah Durrani (first reign)", 1801, 1803],
+      ["Shah Shuja Durrani", 1803, 1809],
+      ["Mahmud Shah Durrani (restored)", 1809, 1818],
+      ["Ali Shah Durrani", 1818, 1819],
+      ["Ayub Shah Durrani", 1819, 1823]
+    ]
+  },
+  "348": {
+    "source": "https://en.wikipedia.org/wiki/Hephthalites",
+    "coverage": "Selected leaders. The regnal chronology remains uncertain.",
+    "reigns": [
+      ["Khingila", null, null],
+      ["Akhsunwar", null, null]
+    ]
+  },
+  "359": {
+    "source": "https://en.wikipedia.org/wiki/Toungoo_dynasty",
+    "coverage": "Toungoo and restored Toungoo kings from the imperial period.",
+    "reigns": [
+      ["Tabinshwehti", 1530, 1550],
+      ["Bayinnaung", 1550, 1581],
+      ["Nanda Bayin", 1581, 1599],
+      ["Nyaungyan Min", 1599, 1605],
+      ["Anaukpetlun", 1605, 1628],
+      ["Minyedeippa", 1628, 1629],
+      ["Thalun", 1629, 1648],
+      ["Pindale Min", 1648, 1661],
+      ["Pye Min", 1661, 1672],
+      ["Narayawara", 1672, 1673],
+      ["Minye Kyawhtin", 1673, 1698],
+      ["Sanay Min", 1698, 1714],
+      ["Taninganway Min", 1714, 1733],
+      ["Maha Dhammaraza Dipadi", 1733, 1752]
+    ]
+  },
+  "360": {
+    "source": "https://en.wikipedia.org/wiki/Konbaung_dynasty",
+    "coverage": "Konbaung kings of Burma.",
+    "reigns": [
+      ["Alaungpaya", 1752, 1760],
+      ["Naungdawgyi", 1760, 1763],
+      ["Hsinbyushin", 1763, 1776],
+      ["Singu Min", 1776, 1782],
+      ["Phaungkaza Maung Maung", 1782, 1782],
+      ["Bodawpaya", 1782, 1819],
+      ["Bagyidaw", 1819, 1837],
+      ["Tharrawaddy Min", 1837, 1846],
+      ["Pagan Min", 1846, 1853],
+      ["Mindon Min", 1853, 1878],
+      ["Thibaw Min", 1878, 1885]
+    ]
+  },
+  "378": {
+    "source": "https://en.wikipedia.org/wiki/Satavahana_dynasty",
+    "coverage": "Selected rulers. Scholars differ on the dynasty's absolute chronology.",
+    "approximate": true,
+    "reigns": [
+      ["Gautamiputra Satakarni", 106, 130],
+      ["Vasishthiputra Pulumavi", 130, 159],
+      ["Yajna Sri Satakarni", 170, 199],
+      ["Simuka", null, null],
+      ["Satakarni I", null, null]
+    ]
+  },
+  "380": {
+    "source": "https://en.wikipedia.org/wiki/Shunga_Empire",
+    "coverage": "Traditional Puranic succession. Individual dates are approximate.",
+    "approximate": true,
+    "reigns": [
+      ["Pushyamitra Shunga", -185, -149],
+      ["Agnimitra", -149, -141],
+      ["Vasujyeshtha", -141, -131],
+      ["Vasumitra", -131, -124],
+      ["Andhraka", -124, -122],
+      ["Pulindaka", -122, -119],
+      ["Ghosha", -119, -116],
+      ["Vajramitra", -116, -109],
+      ["Bhagabhadra", -109, -83],
+      ["Devabhuti", -83, -73]
+    ]
+  },
+  "382": {
+    "source": "https://en.wikipedia.org/wiki/Gurjara-Pratihara_dynasty",
+    "coverage": "Selected imperial Pratihara rulers. Dates are approximate.",
+    "approximate": true,
+    "reigns": [
+      ["Nagabhata I", 730, 760],
+      ["Vatsaraja", 780, 800],
+      ["Nagabhata II", 800, 833],
+      ["Ramabhadra", 833, 836],
+      ["Mihira Bhoja", 836, 885],
+      ["Mahendrapala I", 885, 910],
+      ["Mahipala I", 913, 944]
+    ]
+  },
+  "412": {
+    "source": "https://en.wikipedia.org/wiki/Wadai_Empire",
+    "coverage": "Selected rulers of Wadai. Earlier chronology is approximate.",
+    "reigns": [
+      ["Abd al-Karim Sabun", 1805, 1815],
+      ["Muhammad Sharif", 1835, 1858],
+      ["Ali ibn Muhammad Sharif", 1858, 1874],
+      ["Ibrahim ibn Ali", 1874, 1898],
+      ["Ahmad al-Ghazali", 1898, 1900],
+      ["Dud Murra", 1901, 1911]
+    ]
+  },
+  "438": {
+    "source": "https://en.wikipedia.org/wiki/List_of_Trapezuntine_emperors",
+    "coverage": "Trebizond succession at year resolution. Rival claims and restorations may overlap.",
+    "reigns": [
+      ["Alexios I Megas Komnenos", 1204, 1222],
+      ["Andronikos I Gidos", 1222, 1235],
+      ["John I Axouchos", 1235, 1237],
+      ["Manuel I Megas Komnenos \"the Most Fortunate\"", 1237, 1263],
+      ["Andronikos II Megas Komnenos", 1263, 1266],
+      ["George Megas Komnenos \"the Vagabond\"", 1266, 1280],
+      ["John II Megas Komnenos", 1280, 1297],
+      ["Theodora Megale Komnene", 1284, 1285],
+      ["Alexios II Megas Komnenos", 1297, 1330],
+      ["Andronikos III Megas Komnenos", 1330, 1332],
+      ["Basil Megas Komnenos", 1332, 1340],
+      ["Irene Palaiologina", 1340, 1341],
+      ["Anna Anachoutlou", 1341, 1342],
+      ["John III Megas Komnenos", 1342, 1344],
+      ["Michael Megas Komnenos", 1344, 1349],
+      ["Alexios III Megas Komnenos", 1349, 1390],
+      ["Manuel III Megas Komnenos", 1390, 1417],
+      ["Alexios IV Megas Komnenos", 1417, 1429],
+      ["John IV Megas Komnenos", 1429, 1460],
+      ["David II Megas Komnenos", 1460, 1461]
+    ]
+  },
+  "448": {
+    "source": "https://en.wikipedia.org/wiki/Sui_dynasty",
+    "coverage": "Sui sovereigns, including the competing successor courts.",
+    "reigns": [
+      ["Emperor Wen of Sui", 581, 604],
+      ["Emperor Yang of Sui", 604, 618],
+      ["Yang You (Emperor Gong)", 617, 618],
+      ["Yang Tong (Emperor Gong)", 618, 619]
+    ]
+  },
+  "449": {
+    "source": "https://en.wikipedia.org/wiki/Northern_Wei",
+    "coverage": "Northern Wei emperors. The last reign overlaps with the dynasty's division.",
+    "approximate": true,
+    "reigns": [
+      ["Emperor Daowu", 386, 409],
+      ["Emperor Mingyuan", 409, 423],
+      ["Emperor Taiwu", 423, 452],
+      ["Tuoba Yu", 452, 452],
+      ["Emperor Wencheng", 452, 465],
+      ["Emperor Xianwen", 465, 471],
+      ["Emperor Xiaowen", 471, 499],
+      ["Emperor Xuanwu", 499, 515],
+      ["Emperor Xiaoming", 515, 528],
+      ["Emperor Xiaozhuang", 528, 530],
+      ["Yuan Ye", 530, 531],
+      ["Emperor Jiemin", 531, 532],
+      ["Yuan Lang", 531, 532],
+      ["Emperor Xiaowu", 532, 534]
+    ]
+  },
+  "469": {
+    "source": "https://en.wikipedia.org/wiki/Former_Qin",
+    "coverage": "Former Qin emperors, including the final successor courts.",
+    "reigns": [
+      ["Fu Jian (founder)", 351, 355],
+      ["Fu Sheng", 355, 357],
+      ["Fu Jian (Xuanzhao)", 357, 385],
+      ["Fu Pi", 385, 386],
+      ["Fu Deng", 386, 394],
+      ["Fu Chong", 394, 394]
+    ]
+  },
+  "554": {
+    "source": "https://en.wikipedia.org/wiki/Bamana_Empire",
+    "coverage": "Selected rulers of the Segou state. Not all reigns are documented here.",
+    "reigns": [
+      ["Biton Coulibaly", 1712, 1755],
+      ["Ngolo Diarra", 1766, 1790],
+      ["Monzon Diarra", 1790, 1808],
+      ["Da Diarra", 1808, 1827]
+    ]
+  },
+  "588": {
+    "source": "https://en.wikipedia.org/wiki/Western_Chalukya_Empire",
+    "coverage": "Western Chalukya rulers. Later rule fragmented.",
+    "reigns": [
+      ["Tailapa II", 973, 997],
+      ["Satyashraya", 997, 1008],
+      ["Vikramaditya V", 1008, 1015],
+      ["Jayasimha II", 1015, 1042],
+      ["Someshvara I", 1042, 1068],
+      ["Someshvara II", 1068, 1076],
+      ["Vikramaditya VI", 1076, 1126],
+      ["Someshvara III", 1126, 1138],
+      ["Jagadhekamalla II", 1138, 1151],
+      ["Tailapa III", 1151, 1164],
+      ["Jagadhekamalla III", 1164, 1183],
+      ["Someshvara IV", 1184, 1189]
+    ]
+  },
+  "593": {
+    "source": "https://en.wikipedia.org/wiki/Harsha",
+    "coverage": "Harsha's reign, corresponding to the atlas polity.",
+    "reigns": [
+      ["Harsha", 606, 647]
+    ]
+  },
+  "610": {
+    "source": "https://en.wikipedia.org/wiki/Qara_Khitai",
+    "coverage": "Western Liao rulers and regents. Some dates vary by source.",
+    "reigns": [
+      ["Yelü Dashi", 1124, 1143],
+      ["Xiao Tabuyan (regent)", 1143, 1150],
+      ["Yelü Yilie", 1150, 1163],
+      ["Yelü Pusuwan (regent)", 1163, 1177],
+      ["Yelü Zhilugu", 1177, 1211],
+      ["Kuchlug", 1211, 1218]
+    ]
+  },
+  "647": {
+    "source": "https://en.wikipedia.org/wiki/Kanem–Bornu_Empire",
+    "coverage": "Selected Kanem rulers. Early dates are approximate.",
+    "approximate": true,
+    "reigns": [
+      ["Hummay", 1085, 1097],
+      ["Dunama Dabbalemi", 1210, 1248]
+    ]
+  },
+  "725": {
+    "source": "https://en.wikipedia.org/wiki/Comanche",
+    "coverage": "The Comanche had multiple autonomous bands, rather than one empire-wide royal succession. The dates of these leaders' band authority are not fixed.",
+    "reigns": [
+      ["Peta Nocona", null, null],
+      ["Quanah Parker", null, null]
+    ]
+  },
+  "730": {
+    "source": "https://en.wikipedia.org/wiki/Toucouleur_Empire",
+    "coverage": "Principal imperial rulers. The empire divided among regional successors.",
+    "reigns": [
+      ["Omar Saidou Tall", 1861, 1864],
+      ["Ahmadu Tall", 1864, 1893]
+    ]
+  },
+  "764": {
+    "source": "https://en.wikipedia.org/wiki/Yap_Empire",
+    "coverage": "The consulted source describes a tribute network and chiefly hierarchy, without a dated succession for the polity.",
+    "reigns": []
+  },
+  "831": {
+    "source": "https://en.wikipedia.org/wiki/Rozvi_Empire",
+    "coverage": "Selected Rozvi ruler. Early dates are approximate, and the two atlas records use different end dates.",
+    "approximate": true,
+    "reigns": [
+      ["Changamire Dombo", 1684, 1695]
+    ]
+  },
+  "895": {
+    "source": "https://en.wikipedia.org/wiki/Yenisei_Kyrgyz_Khaganate",
+    "coverage": "Named or titled leaders are fragmentary. The consulted sources do not support a dated succession.",
+    "reigns": []
+  },
+  "981": {
+    "source": "https://en.wikipedia.org/wiki/Sosso_Empire",
+    "coverage": "Selected Sosso ruler. His defeat at Kirina anchors the end of the reign. Accession dates vary.",
+    "reigns": [
+      ["Soumaoro Kanté", null, 1235]
+    ]
+  },
+  "994": {
+    "source": "https://en.wikipedia.org/wiki/Kitara_Empire",
+    "coverage": "Kitara's Chwezi succession is preserved in oral tradition. Regnal years are not established.",
+    "reigns": [
+      ["Ndahura", null, null],
+      ["Wamara", null, null]
+    ]
+  },
+  "1005": {
+    "source": "https://en.wikipedia.org/wiki/List_of_emperors_of_Ethiopia",
+    "coverage": "Early Solomonic emperors with dated reigns. This atlas entry covers the early phase to 1500.",
+    "reigns": [
+      ["Yekuno Amlak", 1270, 1285],
+      ["Yagbe'u Seyon", 1285, 1294],
+      ["Senfa Ared IV", 1294, 1295],
+      ["Hezba Asgad", 1295, 1296],
+      ["Qedma Asgad", 1296, 1297],
+      ["Jan Asgad", 1297, 1298],
+      ["Saba Asgad", 1298, 1299],
+      ["Wedem Arad", 1299, 1314],
+      ["Amda Seyon I", 1314, 1344],
+      ["Newaya Krestos", 1344, 1372],
+      ["Newaya Maryam", 1372, 1382],
+      ["Dawit I", 1382, 1413],
+      ["Tewodros I", 1413, 1414],
+      ["Yeshaq I", 1414, 1429],
+      ["Andreyas", 1429, 1430],
+      ["Takla Maryam", 1430, 1433],
+      ["Sarwe Iyasus", 1433, 1433],
+      ["Amda Iyasus", 1433, 1434],
+      ["Zara Yaqob", 1434, 1468],
+      ["Baeda Maryam I", 1468, 1478],
+      ["Eskender", 1478, 1494],
+      ["Amda Seyon II", 1494, 1494],
+      ["Na'od", 1494, 1508]
+    ]
+  },
+  "1038": {
+    "source": "https://en.wikipedia.org/wiki/Afsharid_dynasty",
+    "coverage": "Later reigns were mainly in Khorasan; Shahrokh's rule was interrupted.",
+    "approximate": true,
+    "reigns": [
+      ["Nader Shah", 1736, 1747],
+      ["Adel Shah", 1747, 1748],
+      ["Ebrahim Shah", 1748, 1748],
+      ["Shahrokh Shah", 1748, 1796]
+    ]
+  },
+  "1058": {
+    "source": "https://en.wikipedia.org/wiki/New_Kingdom_of_Egypt",
+    "coverage": "Selected pharaohs across dynasties 18–20. The absolute dates are approximate.",
+    "approximate": true,
+    "reigns": [
+      ["Ahmose I", -1550, -1525],
+      ["Amenhotep I", -1525, -1504],
+      ["Thutmose I", -1504, -1492],
+      ["Thutmose II", -1492, -1479],
+      ["Hatshepsut", -1479, -1458],
+      ["Thutmose III", -1479, -1425],
+      ["Amenhotep II", -1427, -1401],
+      ["Thutmose IV", -1401, -1391],
+      ["Amenhotep III", -1391, -1353],
+      ["Akhenaten", -1353, -1336],
+      ["Tutankhamun", -1332, -1323],
+      ["Ay", -1323, -1319],
+      ["Horemheb", -1319, -1292],
+      ["Ramesses I", -1292, -1290],
+      ["Seti I", -1290, -1279],
+      ["Ramesses II", -1279, -1213],
+      ["Merneptah", -1213, -1203],
+      ["Seti II", -1203, -1197],
+      ["Siptah", -1197, -1191],
+      ["Twosret", -1191, -1189],
+      ["Setnakhte", -1189, -1186],
+      ["Ramesses III", -1186, -1155],
+      ["Ramesses IV", -1155, -1149],
+      ["Ramesses V", -1149, -1145],
+      ["Ramesses VI", -1145, -1137],
+      ["Ramesses VII", -1137, -1130],
+      ["Ramesses VIII", -1130, -1129],
+      ["Ramesses IX", -1129, -1111],
+      ["Ramesses X", -1111, -1107],
+      ["Ramesses XI", -1107, -1069]
+    ]
+  }
+}

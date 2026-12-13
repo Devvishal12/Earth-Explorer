@@ -44,6 +44,7 @@ export function mountBoundaryPlayback(L,map,atlasData,setFocus) {
   const reign = get('reign');
   const rulerName = get('ruler-name');
   const coverage = get('coverage');
+  const rosterSource = get('roster-source');
   const rulerSource = get('ruler-source');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const catalog = new Map([[37,maurya]]);
@@ -65,7 +66,7 @@ export function mountBoundaryPlayback(L,map,atlasData,setFocus) {
   let outline;
   let history = [];
   let reigns = [];
-  let rulerIndexReady;
+  const rosterRequests = new Map();
 
   function applyDefaultYears(item) {
     for (const field of ['start','end']) {
@@ -109,8 +110,10 @@ export function mountBoundaryPlayback(L,map,atlasData,setFocus) {
     }
     rulerName.textContent = ruler.name;
     const year = value => Number.isInteger(value) ? formatYear(value) : 'Unknown';
-    reign.textContent = (ruler.approximate ? 'Approx. reign · ' : 'Reign · ') +
-      year(ruler.reign_start) + '–' + year(ruler.reign_end);
+    reign.textContent = !Number.isInteger(ruler.reign_start) && !Number.isInteger(ruler.reign_end)
+      ? 'Reign dates are unknown.'
+      : (ruler.approximate ? 'Approx. reign · ' : 'Reign · ') +
+        year(ruler.reign_start) + '–' + year(ruler.reign_end);
     rulerSource.href = ruler.source || api + '/rulers/' + ruler.id;
     rulerSource.hidden = false;
   }
@@ -140,32 +143,50 @@ export function mountBoundaryPlayback(L,map,atlasData,setFocus) {
     }
   }
 
+  function rosterData(file) {
+    if (!rosterRequests.has(file)) {
+      rosterRequests.set(file,json('./assets/' + file,AbortSignal.timeout(8000)).catch(error => {
+        rosterRequests.delete(file);
+        throw error;
+      }));
+    }
+    return rosterRequests.get(file);
+  }
+
   async function loadRulers(request) {
-    let roster = curatedRulers(empire.id);
-    if (!roster) {
-      const id = empire.id;
-      rulerIndexReady ??= json('./assets/history-atlas-rulers.json',AbortSignal.timeout(8000))
-        .catch(error => {
-          rulerIndexReady = undefined;
-          throw error;
-        });
-      try {
-        const index = await rulerIndexReady;
-        const indexed = (index[id] || []).sort((a,b) => (a.reign_start ?? Infinity) - (b.reign_start ?? Infinity));
+    const id = empire.id;
+    let roster = curatedRulers(id);
+    try {
+      const researched = (await rosterData('history-researched-rulers.json'))[id];
+      if (researched) {
         roster = {
-          reigns:indexed,
-          coverage:indexed.length ? indexed.length + ' AtlasPI ruler records. Coverage may be incomplete.'
-            : 'AtlasPI has no ruler records for this empire.',
+          coverage:researched.coverage,
+          source:researched.source,
+          reigns:researched.reigns.map(([name,reign_start,reign_end]) => ({
+            name,reign_start,reign_end,source:researched.source,approximate:researched.approximate,
+          })),
         };
-      } catch {
-        roster = {reigns:[],coverage:'Ruler records could not be loaded.'};
       }
+      if (!roster) {
+        const index = await rosterData('history-atlas-rulers.json');
+        const reigns = (index[id] || []).toSorted((a,b) => (a.reign_start ?? Infinity) - (b.reign_start ?? Infinity));
+        roster = {
+          reigns,
+          coverage:reigns.length ? reigns.length + ' AtlasPI ruler records. Coverage may be incomplete.'
+            : 'No dated ruler records are available for this empire.',
+          source:api + '/rulers/by-entity/' + id,
+        };
+      }
+    } catch {
+      roster ??= {reigns:[],coverage:'Ruler records could not be loaded.'};
     }
     if (request.signal.aborted) return;
     reigns = roster.reigns;
     rulers.replaceChildren(new Option('Choose a ruler',''),...reigns.map((ruler,index) => new Option(ruler.name,String(index))));
     rulers.disabled = !reigns.length;
     coverage.textContent = roster.coverage;
+    rosterSource.hidden = !roster.source;
+    if (roster.source) rosterSource.href = roster.source;
   }
 
   function frame(index) {
@@ -249,6 +270,7 @@ export function mountBoundaryPlayback(L,map,atlasData,setFocus) {
     rulers.replaceChildren(new Option('Loading rulers…',''));
     rulers.disabled = true;
     coverage.textContent = '';
+    rosterSource.hidden = true;
     rulerName.textContent = 'Loading rulers…';
     reign.textContent = '';
     rulerSource.hidden = true;
