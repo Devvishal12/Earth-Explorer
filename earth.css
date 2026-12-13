@@ -60,12 +60,35 @@ body[data-topic]>header{border-bottom:1px solid var(--line)}.bar{min-height:64px
     object-fit:cover;
     border-radius:13px;
   }
+  html:has(body[data-topic])::view-transition-new(root) {
+    animation:atlas-topic-fade var(--atlas-content-duration,280ms) ease-out var(--atlas-content-delay,80ms) both;
+  }
+  ::view-transition-group(atlas-topic-title) {
+    z-index:3;
+    animation-duration:var(--atlas-title-duration,230ms);
+  }
+  ::view-transition-new(atlas-topic-title),
+  body[data-topic].atlas-entering .page-head h1 {
+    animation:atlas-title-in var(--atlas-title-duration,230ms) ease-out 20ms both;
+  }
   html { --atlas-page-shift:10px; }
-  @media(max-width:660px) { html { --atlas-page-shift:5px; --atlas-photo-duration:340ms; } }
+  @media(max-width:660px) {
+    html {
+      --atlas-page-shift:5px;
+      --atlas-photo-duration:340ms;
+      --atlas-title-duration:180ms;
+      --atlas-content-duration:230ms;
+      --atlas-content-delay:55ms;
+    }
+  }
 
-  body[data-topic].atlas-entering main {animation:atlas-page-in 220ms ease-out}
+  body[data-topic].atlas-entering main > :not(.page-head,.topic-photo) {
+    animation:atlas-topic-fade var(--atlas-content-duration,280ms) ease-out var(--atlas-content-delay,80ms) both;
+  }
 }
 @keyframes atlas-page-out {to{opacity:0}}
+@keyframes atlas-topic-fade {from{opacity:.2}to{opacity:1}}
+@keyframes atlas-title-in {from{opacity:0;transform:translateY(var(--atlas-page-shift,10px))}to{opacity:1;transform:translateY(0)}}
 @keyframes atlas-page-in {from{opacity:0;transform:translateY(var(--atlas-page-shift,10px))}to{opacity:1;transform:translateY(0)}}
 @keyframes atlas-page-back {from{opacity:0;transform:translateY(calc(-1 * var(--atlas-page-shift,10px)))}to{opacity:1;transform:translateY(0)}}
 

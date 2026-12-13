@@ -18,10 +18,10 @@ function dashboardEntry(url, home) {
     (entry.pathname === dashboard.pathname || entry.pathname === new URL('index.html', dashboard).pathname);
 }
 
-function shareTopicPhoto(transition, photo) {
-  if (!transition || !photo) return;
-  photo.style.viewTransitionName = 'atlas-topic-photo';
-  const clearName = () => { photo.style.viewTransitionName = ''; };
+function shareTopicElement(transition, element, name = 'atlas-topic-photo') {
+  if (!transition || !element) return;
+  element.style.viewTransitionName = name;
+  const clearName = () => { element.style.viewTransitionName = ''; };
   transition.finished.then(clearName, clearName);
 }
 function node(tag,text,className) {
@@ -71,7 +71,7 @@ if (topic) {
   }
   window.addEventListener('pageswap', event => {
     if (dashboardEntry(event.activation?.entry?.url, back?.href)) {
-      shareTopicPhoto(event.viewTransition, hero?.querySelector('img'));
+      shareTopicElement(event.viewTransition, hero?.querySelector('img'));
     }
   });
   if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
@@ -79,7 +79,8 @@ if (topic) {
       window.addEventListener('pagereveal', event => {
         if (!event.viewTransition) document.body.classList.add('atlas-entering');
         else if (dashboardEntry(window.navigation?.activation?.from?.url ?? document.referrer, back?.href) && !location.hash) {
-          shareTopicPhoto(event.viewTransition, hero?.querySelector('img'));
+          shareTopicElement(event.viewTransition, hero?.querySelector('img'));
+          shareTopicElement(event.viewTransition, $('.page-head h1'), 'atlas-topic-title');
         }
       });
     } else {
@@ -128,7 +129,7 @@ if (search) {
     const target = new URL(destination);
     if (target.origin !== location.origin || target.pathname !== path || target.hash) return;
     const card = [...cards.querySelectorAll('.tile')].find(link => link.pathname === path);
-    shareTopicPhoto(event.viewTransition, card?.querySelector('img'));
+    shareTopicElement(event.viewTransition, card?.querySelector('img'));
   });
 
   function restoreAtlas(event) {
@@ -146,7 +147,7 @@ if (search) {
 
     if (!matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
     if (event.viewTransition) {
-      shareTopicPhoto(event.viewTransition, card.querySelector('img'));
+      shareTopicElement(event.viewTransition, card.querySelector('img'));
       const root = document.documentElement;
       root.classList.add('atlas-returning');
       const clearReturn = () => root.classList.remove('atlas-returning');
