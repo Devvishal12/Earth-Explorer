@@ -8,6 +8,9 @@
   .politics-controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:12px 0}
   .politics-controls label{display:grid;gap:6px}
   .politics-controls select,.politics-controls button{border:1px solid var(--field-line);border-radius:8px;padding:8px 10px;background:var(--surface-alt);color:var(--ink)}
+  .politics-legend{display:flex;flex-wrap:wrap;gap:8px 16px;padding:0;margin:0 0 12px;list-style:none;font-size:.85rem}
+  .politics-legend li{display:flex;align-items:center;gap:6px}
+  .politics-swatch{width:.9rem;height:.9rem;border-radius:3px;border:1px solid var(--field-line);background:var(--category-color)}
   .politics-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;align-items:start}
   #politics-map{height:clamp(270px,45vw,520px);background:#101d31;border-radius:12px}
   .politics-facts{padding:16px;background:var(--surface-alt);border:1px solid var(--field-line);border-radius:12px}
@@ -25,8 +28,10 @@
   <h2 id="politics-atlas-title">World politics map</h2>
   <div class="politics-controls">
     <label>Country or territory<select id="politics-country" disabled><option value="">Choose a country or territory</option></select></label>
+    <label>Government type<select id="politics-government-filter" disabled><option value="">All government types</option></select></label>
     <button type="button" id="politics-reset" disabled>Reset map</button>
   </div>
+  <ul class="politics-legend" id="politics-legend" aria-label="Government type legend"></ul>
   <p class="politics-note" id="politics-status" role="status">Loading the world map…</p>
   <div class="politics-layout">
     <div id="politics-map" aria-label="Interactive map of countries and territories"></div>
@@ -40,7 +45,7 @@
       <p class="politics-note" id="politics-source"></p>
     </article>
   </div>
-  <p class="politics-note">Boundaries follow the Earth Explorer country map. Political profiles use an archived World Factbook edition and link to the source.</p>
+  <p class="politics-note">Map colors group forms of government from the archived World Factbook. Country profiles show the source wording. Boundaries follow the Earth Explorer country map.</p>
 </section>
 <figure class="topic-photo"><img src="assets/politics.webp" width="1280" height="960" alt="United Nations General Assembly" loading="lazy"><figcaption>United Nations General Assembly · <a href="https://commons.wikimedia.org/wiki/File:United_Nations_General_Assembly_in_2026.jpg">Photo credits and license</a></figcaption></figure><section id="entries" aria-label="Politics articles"></section></main>
 <footer><div class="shell">Earth Explorer · Source links are included with each entry.</div></footer>
