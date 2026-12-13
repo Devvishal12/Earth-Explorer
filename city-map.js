@@ -1,5 +1,5 @@
 import {cityArticle} from './city-data.js';
-import {getCountryRegions,getPlaceData} from './place-data.js';
+import {findPlaceCountry,getCountryRegions,getPlaceData} from './place-data.js';
 import {stateSummary} from './state-facts.js';
 import {controlLineGeometry,controlLineInfo} from './control-lines.js';
 
@@ -323,9 +323,8 @@ async function loadStates(country, signal, projectPoint) {
   try {
     const nations = await directory;
     if (signal.aborted) return;
-    const iso = {KOS:'XKX',SDS:'SSD',PSX:'PSE'}[country.id] || country.id;
-    const nation = nations.find(row => row[2] === iso);
-    const rows = nation ? await getPlaceData('state-boundaries/' + nation[0] + '.json') : [];
+    const nation = findPlaceCountry(nations,country.id);
+    const rows = nation ? await getPlaceData('state-boundaries/' + nation[0] + '.json',signal) : [];
     if (signal.aborted) return;
     states = rows.map(([code,label,entity,polygons]) => {
       const path = new Path2D();

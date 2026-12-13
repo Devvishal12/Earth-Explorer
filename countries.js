@@ -3,7 +3,7 @@ import {mountGlobeClock} from './globe-clock.js';
 import {discoverCountryLandmarks} from './country-landmarks.js';
 import {createOrbitalGlobe} from './orbital-globe.js';
 import {flyToSurface, returnToOrbit} from './surface-flight.js';
-import {getPlaceData} from './place-data.js';
+import {findPlaceCountry,getPlaceData} from './place-data.js';
 import {renderOverview, showGeographyPhoto} from './country-overview.js';
 
 const countryDirectory = getPlaceData('place-catalog.json').catch(() => []);
@@ -186,11 +186,8 @@ function loadLandmarkList(country,signal) {
   });
 }
 
-async function showCountry(country, landing = false) {
-  if (active === country) {
-    if (landing) flyToCountryLandmark();
-    return;
-  }
+async function showCountry(country) {
+  if (active === country) return;
   active = country;
   pending?.abort();
   returnToOrbit();
@@ -200,8 +197,8 @@ async function showCountry(country, landing = false) {
   updateRotation();
   clearHover();
   loadLandmarkList(country,request.signal);
-  if (landing) flyToCountryLandmark();
-  else globe?.fly(country.center,2.25,750,request.signal);
+  globe?.setStateBoundaries();
+  globe?.fly(country.center,2.25,750,request.signal);
   profile.hidden = false;
   profile.scrollTop = 0;
   host.closest('.globe-stage').classList.add('profile-open');
@@ -209,10 +206,17 @@ async function showCountry(country, landing = false) {
   renderOverview(country, request.signal);
   const directoryLink = document.querySelector('#browse-country-cities');
   directoryLink.href = 'places.html';
-  countryDirectory.then(directory => {
+  countryDirectory.then(async directory => {
     if (request.signal.aborted) return;
-    const match = directory.find(countryEntry => countryEntry[2] === ({KOS:'XKX',SDS:'SSD',PSX:'PSE'}[country.id] || country.id));
-    if (match) directoryLink.href = 'places.html?' + new URLSearchParams({country:match[0]});
+    const match = findPlaceCountry(directory,country.id);
+    if (!match) return;
+    const [code] = match;
+    directoryLink.href = 'places.html?' + new URLSearchParams({country:code});
+    if (!globe) return;
+    try {
+      const rows = await getPlaceData('state-boundaries/' + code + '.json',request.signal);
+      if (!request.signal.aborted) globe.setStateBoundaries(rows);
+    } catch { /* The country remains explorable when its subdivision data is unavailable. */ }
   });
   status.textContent = 'Loading country details…';
   const cards = topics.map(([title]) => {
@@ -274,6 +278,7 @@ async function showCountry(country, landing = false) {
 reset.addEventListener('click', () => {
   pending?.abort();
   pending = undefined;
+  globe?.setStateBoundaries();
   active = undefined;
   updateRotation();
   picker.value = '';
@@ -346,7 +351,7 @@ try {
     if (!pointer || !event.isPrimary) return;
     pointer = undefined;
     const country = countryAt(event);
-    if (country) showCountry(country,true);
+    if (country) showCountry(country);
   });
   flyButton.addEventListener('click', () => flyToCountryLandmark());
   document.querySelector('#surface-back').addEventListener('click', () => {
