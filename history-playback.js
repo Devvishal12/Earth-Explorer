@@ -135,12 +135,16 @@ export function mountBoundaryPlayback(L,map,atlasData,setFocus) {
     }
   }
 
-  function showHistory(year,rulerIndex) {
+  function updateHistoryText(year) {
     const change = history.find(item => item.year <= year);
     get('history').textContent = year < empire.start || year > empire.end
       ? 'Outside this empire’s recorded period.'
       : change ? formatYear(change.year) + ' · ' + change.description
       : 'No dated history entry is available at or before this frame.';
+  }
+
+  function showHistory(year,rulerIndex) {
+    updateHistoryText(year);
     const active = rulerIndex ?? reigns.findLastIndex(ruler => ruler.reign_start <= year && ruler.reign_end >= year &&
       Number.isInteger(ruler.reign_start) && Number.isInteger(ruler.reign_end));
     get('ruler-title').textContent = 'Ruler at this point';
@@ -154,7 +158,7 @@ export function mountBoundaryPlayback(L,map,atlasData,setFocus) {
       const record = await json(api + '/entities/' + empire.id,signal);
       if (request.signal.aborted) return;
       history = (record.territory_changes || []).filter(item => item.description).sort((a,b) => b.year-a.year);
-      showHistory(timeline[current]?.year ?? year,timeline[current]?.rulerIndex);
+      updateHistoryText(timeline[current]?.year ?? year);
     } catch {
       if (!request.signal.aborted) get('history').textContent = 'Empire history could not be loaded.';
     }
