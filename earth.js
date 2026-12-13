@@ -16,6 +16,15 @@ for (const [slug,topic] of Object.entries(topics)) {
 }
 const topic = topics[document.body.dataset.topic];
 if (topic) {
+  if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    if ('onpagereveal' in window) {
+      window.addEventListener('pagereveal', event => {
+        if (!event.viewTransition) document.body.classList.add('atlas-entering');
+      }, {once:true});
+    } else {
+      document.body.classList.add('atlas-entering');
+    }
+  }
   $('#entries').replaceChildren(...topic.entries.map(([title,group,description,source],index)=>{
     const item = node('article',null,'entry');
     item.id = 'entry-' + index;

@@ -26,6 +26,30 @@ body[data-topic]>header{border-bottom:1px solid var(--line)}.bar{min-height:64px
 @media(max-width:440px){.shell{width:calc(100% - 30px)}.grid{grid-template-columns:1fr;gap:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important}}
 
+@media(prefers-reduced-motion:no-preference) {
+  @view-transition { navigation:auto; }
+
+  html:has(body:is(.atlas-home,[data-topic]))::view-transition-old(root) {
+    animation:atlas-page-out 150ms ease-in both;
+  }
+  html:has(body:is(.atlas-home,[data-topic]))::view-transition-new(root) {
+    animation:atlas-page-in 260ms cubic-bezier(.2,.7,.3,1) both;
+  }
+  html:has(body:is(.atlas-home,[data-topic]))::view-transition-image-pair(root) {
+    isolation:auto;
+  }
+  html:has(body:is(.atlas-home,[data-topic]))::view-transition-old(root),
+  html:has(body:is(.atlas-home,[data-topic]))::view-transition-new(root) {
+    mix-blend-mode:normal;
+  }
+  html { --atlas-page-shift:10px; }
+  @media(max-width:660px) { html { --atlas-page-shift:5px; } }
+
+  body[data-topic].atlas-entering main {animation:atlas-page-in 220ms ease-out}
+}
+@keyframes atlas-page-out {to{opacity:0}}
+@keyframes atlas-page-in {from{opacity:0;transform:translateY(var(--atlas-page-shift,10px))}to{opacity:1;transform:translateY(0)}}
+
 /* The editorial atlas and the globe share type and colors, with independent layouts. */
 .atlas-masthead{background:var(--masthead);border-bottom:1px solid var(--line)}
 .atlas-bar{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:14px}
