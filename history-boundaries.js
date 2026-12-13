@@ -246,18 +246,27 @@ export function mountHistoricalBoundaries(L,map,atlasData,markerLayer) {
     return pending;
   }
 
+  const mapNode = map.getContainer();
+  const mapHome = mapNode.parentElement;
+  const mapNext = mapNode.nextElementSibling;
+  const mapSlot = document.getElementById('history-playback-map-slot');
   const playback = mountBoundaryPlayback(L,map,atlasData,focused => {
     if (focused) {
+      mapSlot.hidden = false;
+      mapSlot.append(mapNode);
       layer.remove();
       references.remove();
       markerLayer.remove();
     } else {
+      mapHome.insertBefore(mapNode,mapNext);
+      mapSlot.hidden = true;
       layer.addTo(map);
       markerLayer.addTo(map);
       if (referenceToggle.querySelector('input').checked) references.addTo(map);
     }
     referenceToggle.hidden = focused || !references.getLayers().length;
     document.getElementById('historical-atlas').classList.toggle('history-focused',focused);
+    map.invalidateSize({pan:false});
   });
   function selectYear(year) {
     playback.stop();
