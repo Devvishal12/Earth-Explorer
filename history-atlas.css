@@ -61,3 +61,5 @@
 .history-table-scroll :is(th,td){padding:8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
 .history-source-grid article{margin-top:0}
 @media(max-width:560px){.history-map-pair,.history-source-grid{grid-template-columns:1fr}.history-table-scroll :is(th,td){padding:6px}}
+.history-empire-picker{flex:1 1 230px;min-width:0}
+.history-empire-picker input{display:block;width:100%;margin-top:4px;padding:7px 10px;border:1px solid var(--field-line);border-radius:8px;background:var(--surface-alt);color:var(--ink)}

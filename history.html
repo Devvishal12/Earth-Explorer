@@ -130,10 +130,21 @@
       <details id="history-empire-comparison">
         <summary>Compare empires</summary>
         <div class="history-filters">
-          <label>First empire <select id="history-empire-first"></select></label>
-          <label>Second empire <select id="history-empire-second"></select></label>
+          <div class="history-empire-picker">
+            <label for="history-empire-first-search">Search first empire</label>
+            <input type="search" id="history-empire-first-search" placeholder="Name or alternate name" aria-controls="history-empire-first">
+            <select id="history-empire-first" aria-label="First empire"></select>
+            <p id="history-empire-first-status" class="history-note" role="status"></p>
+          </div>
+          <div class="history-empire-picker">
+            <label for="history-empire-second-search">Search second empire</label>
+            <input type="search" id="history-empire-second-search" placeholder="Name or alternate name" aria-controls="history-empire-second">
+            <select id="history-empire-second" aria-label="Second empire"></select>
+            <p id="history-empire-second-status" class="history-note" role="status"></p>
+          </div>
         </div>
-        <div class="history-table-scroll" id="history-empire-table"></div>
+        <p id="history-empire-catalog-status" class="history-note" role="status"></p>
+        <div class="history-table-scroll" id="history-empire-table" aria-live="polite"></div>
       </details>
       <details id="history-sources">
         <summary>Historical maps &amp; sources</summary>

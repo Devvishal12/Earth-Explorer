@@ -95,19 +95,56 @@ function mountStories(map,selectBoundaryYear) {
 }
 
 function mountEmpireComparison() {
-  const first = get('empire-first');
-  const second = get('empire-second');
-  for (const picker of [first,second]) {
-    picker.replaceChildren(...polities.map(({name},index) => new Option(name,String(index))));
-    picker.addEventListener('change',render);
-  }
-  second.value = '1';
+  const catalogStatus = get('empire-catalog-status');
+  const selected = [37,1];
+  const editorial = new Map(polities.map(polity => [polity.id,polity]));
+  let catalog = polities;
+  let byId = editorial;
+  const normalize = value => value.normalize('NFKD').replace(/\p{Mark}/gu,'').toLowerCase();
+  const pickers = ['first','second'].map((side,index) => {
+    const input = get('empire-' + side + '-search');
+    const picker = get('empire-' + side);
+    const status = get('empire-' + side + '-status');
+
+    function update() {
+      const query = normalize(input.value.trim());
+      const matches = catalog.filter(empire => [empire.name,...(empire.aliases || [])]
+        .some(name => normalize(name).includes(query)));
+      const options = matches.map(empire => new Option(empire.label || empire.name,String(empire.id)));
+      if (!matches.some(empire => empire.id === selected[index])) {
+        const current = byId.get(selected[index]);
+        options.unshift(new Option('Selected · ' + (current.label || current.name),String(current.id)));
+      }
+      picker.replaceChildren(...options);
+      picker.value = String(selected[index]);
+      status.textContent = matches.length
+        ? matches.length + (matches.length === 1 ? ' empire found' : ' empires found')
+        : 'No empires match this search.';
+    }
+
+    input.addEventListener('input',update);
+    picker.addEventListener('change',() => {
+      selected[index] = Number(picker.value);
+      input.value = '';
+      update();
+      render();
+    });
+    input.addEventListener('keydown',event => {
+      if (event.key !== 'Enter' || !input.value.trim()) return;
+      const matches = Array.from(picker.options).filter(option => !option.text.startsWith('Selected · '));
+      if (matches.length === 1) {
+        picker.value = matches[0].value;
+        picker.dispatchEvent(new Event('change'));
+      }
+    });
+    return update;
+  });
 
   function render() {
-    const pair = [polities[first.value],polities[second.value]];
+    const pair = selected.map(id => byId.get(id));
     const table = node('table');
     const heading = table.createTHead().insertRow();
-    for (const name of ['Fact',...pair.map(polity => polity.name)]) {
+    for (const name of ['Fact',...pair.map(polity => polity.label || polity.name)]) {
       const cell = node('th',name);
       cell.scope = 'col';
       heading.append(cell);
@@ -115,7 +152,7 @@ function mountEmpireComparison() {
     const body = table.createTBody();
     const fields = [
       ['Period','period'],['Capital or seats','capital'],['Administration','government'],
-      ['Trade','trade'],['Territorial reach','territory'],['Source','source'],
+      ['Trade','trade'],['Territory and changes','territory'],['Source','source'],
     ];
     for (const [label,key] of fields) {
       const row = body.insertRow();
@@ -123,11 +160,44 @@ function mountEmpireComparison() {
       field.scope = 'row';
       row.append(field);
       for (const polity of pair) {
-        row.insertCell().append(key === 'source' ? link(polity[key]) : polity[key]);
+        row.insertCell().append(key === 'source' ? link(polity[key]) : polity[key] || 'Not listed in the catalog');
       }
     }
     get('empire-table').replaceChildren(table);
   }
+
+  let loaded = false;
+  let loading = false;
+  get('empire-comparison').addEventListener('toggle',async event => {
+    if (!event.target.open || loaded || loading) return;
+    loading = true;
+    catalogStatus.textContent = 'Loading the empire catalog…';
+    try {
+      const response = await fetch('./assets/history-empires.json',{signal:AbortSignal.timeout(9000)});
+      if (!response.ok) throw new Error('Empire catalog unavailable');
+      const records = await response.json();
+      const nameCounts = new Map();
+      for (const {name} of records) nameCounts.set(name,(nameCounts.get(name) || 0) + 1);
+      catalog = records.map(empire => {
+        const period = formatYear(empire.start) + '–' + formatYear(empire.end);
+        return {
+          period,
+          source:['AtlasPI record','https://atlaspi.it/v1/entities/' + empire.id],
+          ...empire,...editorial.get(empire.id),
+          label:nameCounts.get(empire.name) > 1 ? empire.name + ' · ' + period + ' · record ' + empire.id : empire.name,
+        };
+      });
+      byId = new Map(catalog.map(empire => [empire.id,empire]));
+      pickers.forEach(update => update());
+      render();
+      loaded = true;
+      catalogStatus.textContent = catalog.length + ' empires from the History Atlas. Record details vary by empire.';
+    } catch {
+      catalogStatus.textContent = 'Full catalog unavailable. Close and reopen Compare empires to retry.';
+    } finally {
+      loading = false;
+    }
+  });
 
   get('evidence').replaceChildren(...polities.map(polity => {
     const card = node('article');
@@ -141,6 +211,7 @@ function mountEmpireComparison() {
     card.append(node('h4',polity.name),sources);
     return card;
   }));
+  pickers.forEach(update => update());
   render();
 }
 
