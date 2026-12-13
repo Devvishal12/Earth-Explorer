@@ -61,6 +61,22 @@
   #food-region-status:empty{display:none}
   #food-status,#food-region-status{font-size:.9rem;color:var(--muted)}
   .culture-jumps{display:flex;flex-wrap:wrap;gap:8px 16px}
+  .dish-profile-trigger{padding:0;border:0;background:none;color:var(--accent);font:inherit;text-align:start;text-decoration:underline;cursor:pointer}
+  #food-cards article:has(.dish-profile-trigger) img{cursor:pointer}
+  .dish-profile-dialog{width:min(760px,calc(100% - 24px));max-height:calc(100dvh - 24px);box-sizing:border-box;overflow:auto;padding:clamp(14px,4vw,26px);color:var(--ink);background:var(--surface);border:1px solid var(--field-line);border-radius:14px}
+  .dish-profile-dialog::backdrop{background:#0a1324ad}
+  .dish-profile-heading{display:flex;align-items:start;justify-content:space-between;gap:12px}
+  .dish-profile-heading h2{margin:0}
+  .dish-profile-heading button{border:1px solid var(--field-line);border-radius:7px;padding:6px 9px;background:var(--surface-alt);color:var(--ink);cursor:pointer}
+  #dish-profile-place{margin-top:5px;color:var(--muted)}
+  #dish-profile-photo figure{margin:0}
+  #dish-profile-photo img{display:block;width:100%;max-height:300px;object-fit:contain;border-radius:8px;background:var(--surface-alt)}
+  #dish-profile-photo figcaption{font-size:.78rem;color:var(--muted)}
+  #dish-profile-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin:14px 0}
+  #dish-profile-details section{padding:12px;background:var(--surface-alt);border:1px solid var(--field-line);border-radius:8px}
+  #dish-profile-details h3,#dish-profile-details p{margin:0 0 6px}
+  #dish-profile-details ol{padding-inline-start:20px;margin:0}
+  #dish-profile-sources{display:flex;flex-wrap:wrap;gap:6px 14px}
 </style></head>
 <body data-topic="culture">
 <header><div class="shell"><div class="bar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a><div class="atlas-header-actions"><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a class="topic-globe" href="globe.html">3D Globe</a></div></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>
@@ -175,6 +191,16 @@
   </div>
 </section>
 <figure class="topic-photo"><img src="assets/culture.webp" width="1280" height="842" alt="Taj Mahal, Agra" fetchpriority="high"><figcaption>Taj Mahal, Agra · <a href="https://commons.wikimedia.org/wiki/File:Taj_Mahal_%28Edited%29.jpeg">Photo credits and license</a></figcaption></figure><section id="entries" aria-label="Culture articles"></section></main>
+<dialog id="dish-profile" class="dish-profile-dialog" aria-labelledby="dish-profile-title">
+  <div class="dish-profile-heading">
+    <h2 id="dish-profile-title"></h2>
+    <form method="dialog"><button type="submit" autofocus>Close</button></form>
+  </div>
+  <p id="dish-profile-place"></p>
+  <div id="dish-profile-photo"></div>
+  <div id="dish-profile-details"></div>
+  <nav id="dish-profile-sources" aria-label="Dish sources"></nav>
+</dialog>
 <footer><div class="shell">Earth Explorer · Source links are included with each entry.</div></footer>
 </body>
 </html>

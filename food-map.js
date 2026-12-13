@@ -73,7 +73,7 @@ async function articlePages(titles,signal,intro = true) {
   });
 }
 
-function addPhoto(card,page,description) {
+function addPhoto(card,page,description,eager = false) {
   const photo = page?.thumbnail?.source;
   const file = page?.pageimage;
   if (!photo || !file || !/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(photo) ||
@@ -82,7 +82,7 @@ function addPhoto(card,page,description) {
   const image = document.createElement('img');
   image.alt = description;
   image.decoding = 'async';
-  image.loading = 'lazy';
+  image.loading = eager ? 'eager' : 'lazy';
   const caption = document.createElement('figcaption');
   const host = photo.includes('/commons/') ? 'https://commons.wikimedia.org' : wiki;
   caption.append(link('Photo credit and license',host + '/wiki/File:' + encodeURIComponent(file.replaceAll(' ','_'))));
@@ -107,9 +107,129 @@ function foodCard(name,description,source,sourceLabel = 'Read source') {
   const text = document.createElement('p');
   heading.textContent = name;
   text.textContent = description;
-  card.append(heading,text,link(sourceLabel,source));
+  const reference = link(sourceLabel,source);
+  reference.dataset.foodSource = '';
+  card.append(heading,text,reference);
   cards.append(card);
   return card;
+}
+
+const dishDialog = document.getElementById('dish-profile');
+const dishTitle = document.getElementById('dish-profile-title');
+const dishPlace = document.getElementById('dish-profile-place');
+const dishPhoto = document.getElementById('dish-profile-photo');
+const dishDetails = document.getElementById('dish-profile-details');
+const dishSources = document.getElementById('dish-profile-sources');
+let dishRequest;
+
+dishDialog.addEventListener('close',() => {
+  if (!dishDialog.open) dishRequest?.abort();
+});
+
+const dishFields = [
+  ['ingredients','Ingredients',/ingredients|composition|components/i, /\b(?:ingredients include|is made (?:from|with|of)|main ingredients|typically consists of)\b/i],
+  ['method','How it’s made',/preparation|cooking method|recipe/i,/\b(?:is prepared by|traditionally prepared|is cooked by|is then (?:fried|baked|steamed|roasted|boiled))\b/i],
+  ['history','History',/history|origins?|etymology/i,/\b(?:originated|dates back|first recorded|developed in|introduced in|earliest known)\b/i],
+  ['occasions','Festivals and occasions',/festival|celebration|tradition|occasions/i,/\b(?:festival|weddings?|celebrations?|breakfast|street food|everyday meal|lunchtime)\b/i],
+];
+
+function sourceProfile(extract) {
+  const headings = [...extract.matchAll(/^=+\s*([^=\n]+?)\s*=+\s*\n([\s\S]*?)(?=^=+\s*[^=\n]+?\s*=+\s*$|(?![\s\S]))/gm)];
+  return Object.fromEntries(dishFields.map(([key,,headingPattern,sentencePattern]) => {
+    const heading = headings.find(([,label,text]) => headingPattern.test(label) && text.trim().length >= 28);
+    const sentence = extract.split(/(?<=[.!?])\s+|\n+/).find(part => sentencePattern.test(part));
+    const text = (heading?.[2] || sentence || '').trim().replace(/\s+/g,' ');
+    const excerpt = text.length > 520 ? text.slice(0,520).replace(/\s+\S*$/,'') + '…' : text;
+    return [key,excerpt];
+  }));
+}
+
+function renderDishDetails(data,loading = false) {
+  dishDetails.replaceChildren();
+  for (const [key,label] of dishFields) {
+    const panel = document.createElement('section');
+    const heading = document.createElement('h3');
+    heading.textContent = label;
+    const value = data?.[key];
+    panel.append(heading);
+    if (Array.isArray(value)) {
+      const steps = document.createElement('ol');
+      for (const step of value) {
+        const item = document.createElement('li');
+        item.textContent = step;
+        steps.append(item);
+      }
+      panel.append(steps);
+    } else {
+      const body = document.createElement('p');
+      body.textContent = value || (loading ? 'Checking sources…' : 'Details unavailable from the sources checked.');
+      panel.append(body);
+    }
+    dishDetails.append(panel);
+  }
+}
+
+async function showDish(name,location,entry,card) {
+  dishRequest?.abort();
+  dishRequest = new AbortController();
+  const cancellation = dishRequest.signal;
+  dishTitle.textContent = name;
+  dishPlace.textContent = location;
+  dishPhoto.replaceChildren();
+  dishSources.replaceChildren();
+  renderDishDetails(entry,!entry);
+
+  const photo = card.querySelector('figure');
+  if (photo) {
+    const preview = photo.cloneNode(true);
+    const image = preview.querySelector('img');
+    if (image) {
+      image.loading = 'eager';
+      image.addEventListener('error',() => image.remove(),{once:true});
+    }
+    dishPhoto.append(preview);
+  }
+
+  const article = entry?.article || name;
+  const startingLink = card.querySelector('a[data-food-source]')?.href || wikiLink(article);
+  if (entry?.source) dishSources.append(link('Recipe or cultural reference',entry.source));
+  if (startingLink !== entry?.source) dishSources.append(link('Dish article',startingLink));
+  if (!dishDialog.open) dishDialog.showModal();
+  dishDialog.scrollTop = 0;
+
+  if (entry && photo) return;
+  try {
+    const signal = AbortSignal.any([cancellation,AbortSignal.timeout(12000)]);
+    const [page] = await articlePages([article],signal,Boolean(entry));
+    if (cancellation.aborted) return;
+    if (page && !dishPhoto.childElementCount) addPhoto(dishPhoto,page,'Photo or illustration of ' + name,true);
+    if (!entry) renderDishDetails(sourceProfile(page?.extract || ''));
+    if (page) {
+      const finalLink = wikiLink(page.title);
+      if (finalLink !== startingLink && finalLink !== entry?.source) dishSources.append(link('Source article',finalLink));
+    }
+  } catch {
+    if (!cancellation.aborted && !entry) renderDishDetails(null);
+  }
+}
+
+function enableDishProfile(card,name,location,entry) {
+  const heading = card.querySelector('h4');
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'dish-profile-trigger';
+  button.textContent = name;
+  button.setAttribute('aria-label','View dish profile: ' + name);
+  button.setAttribute('aria-haspopup','dialog');
+  heading.replaceChildren(button);
+  const open = () => showDish(name,location,entry,card);
+  button.addEventListener('click',open);
+  card.addEventListener('click',event => {
+    if (event.target.closest('figure img')) {
+      button.focus({preventScroll:true});
+      open();
+    }
+  });
 }
 
 function cuisineTitles(name,article,region) {
@@ -144,11 +264,12 @@ const specialArticles = {'US:GA':'Georgia (U.S. state)','CA:10':'Quebec','IN:23'
 async function mountFoodMap() {
   const L = window.L;
   if (!L) throw new Error('Map unavailable');
-  const [countries,directory,foods,existing] = await Promise.all([
+  const [countries,directory,foods,existing,dishData] = await Promise.all([
     getPlaceData('countries.json'),
     getPlaceData('place-catalog.json'),
     getPlaceData('food-profiles.json').catch(() => ({})),
     getPlaceData('culture-profiles.json').catch(() => ({})),
+    getPlaceData('dish-details.json').catch(() => ({})),
   ]);
   countries.sort((a,b) => a.name.localeCompare(b.name));
   const byId = new Map(countries.map(country => [country.id,country]));
@@ -183,10 +304,15 @@ async function mountFoodMap() {
     const profileFood = existing[place.region && selectedCountry.id === 'IND' ? place.id : key]?.[1];
     const dishes = foods[key] || (profileFood ? [profileFood] : null);
     if (dishes) {
-      const elements = dishes.map(([name,text]) => foodCard(name,text,wikiLink(name)));
+      const elements = dishes.map(([name,text]) => {
+        const entry = dishData[name];
+        const card = foodCard(name,text,wikiLink(entry?.article || name));
+        enableDishProfile(card,name,title.textContent,entry);
+        return card;
+      });
       status.textContent = dishes.length + (dishes.length === 1 ? ' food entry for ' : ' food entries for ') + place.name + '.';
       try {
-        const pages = await articlePages(dishes.map(([name]) => name),signal);
+        const pages = await articlePages(dishes.map(([name]) => dishData[name]?.article || name),signal);
         if (cancellation.aborted) return;
         elements.forEach((card,index) => {
           const page = pages[index];
