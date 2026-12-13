@@ -241,6 +241,8 @@ body[data-topic] .bar{justify-content:space-between}
   .profile-open #surface-stage{right:0;bottom:50%}
   .surface-controls{top:63px}
   #surface-map .leaflet-top.leaflet-left{top:59px}
+  .profile-open:has(#surface-stage[hidden]) .map-controls{bottom:calc(54% + 8px)}
+  .profile-open:has(#surface-stage[hidden]) .globe-controls-body{max-height:max(95px,calc(46dvh - 110px))}
   .profile-open:has(#surface-stage:not([hidden])) .map-controls{display:none}
 }
 

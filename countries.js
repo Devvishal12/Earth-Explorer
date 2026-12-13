@@ -86,7 +86,7 @@ function updateRotation() {
   const running = active ? 'real' : rotationMode;
   for (const [mode, button] of rotationButtons) {
     button.setAttribute('aria-pressed', String(Boolean(globe) && running === mode));
-    button.disabled = !globe || Boolean(active);
+    button.disabled = !globe || (mode === 'auto' && Boolean(active));
   }
   rotationStatus.textContent = !globe ? '3D globe unavailable' : active ? 'Live daylight · Country view' :
     running === 'real' ? 'Live day and night · Fixed camera' :
