@@ -4,6 +4,7 @@ const stage = document.querySelector('#surface-stage');
 const mapNode = document.querySelector('#surface-map');
 const canvas = document.querySelector('#orbital-globe');
 const caption = document.querySelector('#surface-destination');
+const profileLink = document.querySelector('#surface-state-profile');
 const terrain = document.querySelector('#surface-layer');
 let buildingOutline;
 
@@ -84,13 +85,16 @@ export async function flyToSurface(country, globe, destination, signal) {
   const [countryLon,countryLat] = country.center;
   const landing = [Math.max(-85,Math.min(85,lat)),lon];
   const finalZoom = target.landmark ? 18 : target.name === country.name ? 7 : 13;
-  caption.textContent = target.name + (target.landmark ? ' · Landmark' : ' · Area view');
+  const viewLabel = target.capitalOf ? 'Capital of ' + target.capitalOf : target.landmark ? 'Landmark' : 'Area view';
+  caption.textContent = target.name + ' · ' + viewLabel;
+  profileLink.hidden = !target.profileURL;
+  if (target.profileURL) profileLink.href = target.profileURL;
   stage.hidden = false;
   canvas.hidden = true;
   if (target.landmark) outlineLandmark(target,request);
   map.invalidateSize({pan:false});
   if (marker) map.removeLayer(marker);
-  if (target.landmark) {
+  if (target.landmark || target.capitalOf) {
     const icon = window.L.divIcon({className:'surface-pin',html:'',iconSize:[18,18],iconAnchor:[9,9]});
     marker = window.L.marker(landing,{icon,title:target.name}).addTo(map);
   }

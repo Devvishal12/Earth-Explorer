@@ -9,9 +9,9 @@ export function findPlaceCountry(directory, id) {
   return directory.find(entry => entry[2] === iso);
 }
 
-export function getCountryRegions(country) {
+export function getCountryRegions(country, signal) {
   if (!/^[A-Z]{2}$/.test(country || '')) throw new Error('Invalid country code');
-  return getPlaceData('places/' + country + '.json');
+  return getPlaceData('places/' + country + '.json', signal);
 }
 
 export function normalizePlaceName(text = '') {

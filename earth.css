@@ -229,7 +229,7 @@ body[data-topic] .bar{justify-content:space-between}
 #surface-map .leaflet-top.leaflet-left{top:70px}
 .surface-controls{position:absolute;z-index:500;top:76px;right:14px;display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:7px;background:#0e1d32e8;color:white;border-radius:10px;margin-left:55px}
 .surface-controls p{margin:0 8px;font-size:.88rem}
-.surface-controls button,.country-fly{background:#254daf;color:#fff;border:1px solid #6a92e552;border-radius:6px;padding:6px 9px;font-size:.83rem}
+.surface-controls button,.surface-controls a,.country-fly{background:#254daf;color:#fff;border:1px solid #6a92e552;border-radius:6px;padding:6px 9px;font-size:.83rem}
 .country-fly{margin:0 8px 12px 0}
 .surface-pin{background:#2860dd;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 3px #184eb77a}
 @media(max-width:760px){

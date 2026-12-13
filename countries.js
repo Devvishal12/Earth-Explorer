@@ -4,7 +4,7 @@ import {mountGlobeClock} from './globe-clock.js';
 import {discoverCountryLandmarks} from './country-landmarks.js';
 import {createOrbitalGlobe} from './orbital-globe.js';
 import {flyToSurface, returnToOrbit} from './surface-flight.js';
-import {findPlaceCountry,getPlaceData} from './place-data.js';
+import {findPlaceCountry,getCountryRegions,getPlaceData} from './place-data.js';
 import {renderOverview, showGeographyPhoto} from './country-overview.js';
 
 const countryDirectory = getPlaceData('place-catalog.json').catch(() => []);
@@ -116,6 +116,32 @@ function contains(country, x, y) {
     insideRing(x, y, outer) && !holes.some(ring => insideRing(x, y, ring)));
 }
 
+let subdivisions = [];
+let regionCatalog;
+
+function subdivisionAt(point) {
+  if (!point || !globe?.stateBoundariesVisible) return undefined;
+  return subdivisions.find(region => contains(region,...point));
+}
+
+function flyToSubdivision(region, point) {
+  const country = active;
+  const signal = pending.signal;
+  const profileURL = 'state.html?' + new URLSearchParams({country:region.country,region:region.code});
+  regionCatalog ??= getCountryRegions(region.country,signal).catch(() => {
+    if (!signal.aborted) regionCatalog = undefined;
+    return [];
+  });
+  const destination = regionCatalog.then(rows => {
+    const cities = rows.find(([code]) => code === region.code)?.[2] || [];
+    const seat = cities.find(city => city[7] === 'PPLA' || city[7] === 'PPLC');
+    return seat
+      ? {name:seat[1],point:[seat[3],seat[2]],capitalOf:region.name,profileURL}
+      : {name:region.name,point,profileURL};
+  });
+  flyToSurface(country,globe,destination,signal);
+}
+
 function articleLink(country, anchor, label) {
   const link = document.createElement('a');
   link.textContent = label;
@@ -199,6 +225,8 @@ async function showCountry(country) {
   updateRotation();
   clearHover();
   loadLandmarkList(country,request.signal);
+  subdivisions = [];
+  regionCatalog = undefined;
   globe?.setStateBoundaries();
   globe?.fly(country.center,2.25,750,request.signal);
   profile.hidden = false;
@@ -218,7 +246,21 @@ async function showCountry(country) {
     if (!globe) return;
     try {
       const rows = await getPlaceData('state-boundaries/' + code + '.json',request.signal);
-      if (!request.signal.aborted) globe.setStateBoundaries(rows);
+      if (request.signal.aborted) return;
+      subdivisions = rows.map(([region,name,,polygons]) => ({
+        code:region,name,country:code,
+        polygons:polygons.filter(polygon => polygon[0]?.length).map(polygon => {
+          const bounds = [Infinity,Infinity,-Infinity,-Infinity];
+          for (const [lon,lat] of polygon[0]) {
+            bounds[0] = Math.min(bounds[0],lon);
+            bounds[1] = Math.min(bounds[1],lat);
+            bounds[2] = Math.max(bounds[2],lon);
+            bounds[3] = Math.max(bounds[3],lat);
+          }
+          return [bounds,polygon];
+        }),
+      }));
+      globe.setStateBoundaries(rows);
     } catch { /* The country remains explorable when its subdivision data is unavailable. */ }
   });
   status.textContent = 'Loading country details…';
@@ -282,6 +324,8 @@ reset.addEventListener('click', () => {
   pending?.abort();
   pending = undefined;
   showCapitalTime();
+  subdivisions = [];
+  regionCatalog = undefined;
   globe?.setStateBoundaries();
   active = undefined;
   updateRotation();
@@ -323,8 +367,7 @@ try {
   const india = countries.find(item => item.id === 'IND');
   const requested = new URLSearchParams(location.search).get('country');
   const selected = countries.find(country => country.id === requested);
-  function countryAt(event) {
-    const point = globe?.pointAt(event.clientX,event.clientY);
+  function countryAt(point) {
     if (!point) return undefined;
     const [x,y] = point;
     return india && contains(india,x,y) ? india : countries.find(item => contains(item,x,y));
@@ -338,12 +381,14 @@ try {
   host.addEventListener('pointermove', event => {
     if (pointer && Math.hypot(event.clientX-pointer[0],event.clientY-pointer[1]) > 6) pointer = undefined;
     if (dragging || event.pointerType !== 'mouse') return;
-    const country = countryAt(event);
+    const point = globe?.pointAt(event.clientX,event.clientY);
+    const region = subdivisionAt(point);
+    const country = region ? active : countryAt(point);
     orbitLabel.hidden = !country;
     globe?.outline(country || active);
     globe?.inspect(country && !active ? country.center : undefined);
     if (country) {
-      orbitLabel.textContent = country.name;
+      orbitLabel.textContent = region?.name || country.name;
       orbitLabel.style.left = Math.min(innerWidth-165,event.clientX+16) + 'px';
       orbitLabel.style.top = Math.min(innerHeight-35,event.clientY+16) + 'px';
     }
@@ -354,13 +399,21 @@ try {
     dragging = false;
     if (!pointer || !event.isPrimary) return;
     pointer = undefined;
-    const country = countryAt(event);
+    const point = globe?.pointAt(event.clientX,event.clientY);
+    const region = subdivisionAt(point);
+    if (region) {
+      clearHover();
+      flyToSubdivision(region,point);
+      return;
+    }
+    const country = countryAt(point);
     if (country) showCountry(country);
   });
   flyButton.addEventListener('click', () => flyToCountryLandmark());
   document.querySelector('#surface-back').addEventListener('click', () => {
     returnToOrbit();
-    globe?.overview();
+    if (active) globe?.fly(active.center,2.25,750,pending.signal);
+    else globe?.overview();
   });
   if (selected) showCountry(selected);
 } catch {

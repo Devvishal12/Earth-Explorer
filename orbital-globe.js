@@ -399,6 +399,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
 
   return {
     pointAt,outline,fly,
+    get stateBoundariesVisible() { return stateBorders.visible; },
     setStateBoundaries(rows = []) {
       stateBorders.geometry.dispose();
       stateBorders.geometry = rows.length
