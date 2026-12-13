@@ -3,6 +3,27 @@ import {topics} from './topics.js';
 const $ = selector => document.querySelector(selector);
 const plainClick = event => !event.defaultPrevented && event.button === 0 &&
   !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+const topicHeroes = {
+  geography:['Mount Everest from Gokyo Ri','https://commons.wikimedia.org/wiki/File:Mt._Everest_from_Gokyo_Ri_November_5%2C_2012.jpg'],
+  history:['Giza pyramid complex','https://commons.wikimedia.org/wiki/File:Pyramids_of_the_Giza_Necropolis.jpg'],
+  sea:['Great Barrier Reef from orbit','https://commons.wikimedia.org/wiki/File:ISS-45_StoryOfWater%2C_Great_Barrier_Reef%2C_Australia.jpg'],
+  land:['Grand Canyon','https://commons.wikimedia.org/wiki/File:Canyon_River_Tree_%28165872763%29.jpeg'],
+};
+
+function dashboardEntry(url, home) {
+  if (!url || !home) return false;
+  const entry = new URL(url);
+  const dashboard = new URL(home);
+  return entry.origin === dashboard.origin &&
+    (entry.pathname === dashboard.pathname || entry.pathname === new URL('index.html', dashboard).pathname);
+}
+
+function shareTopicPhoto(transition, photo) {
+  if (!transition || !photo) return;
+  photo.style.viewTransitionName = 'atlas-topic-photo';
+  const clearName = () => { photo.style.viewTransitionName = ''; };
+  transition.finished.then(clearName, clearName);
+}
 function node(tag,text,className) {
   const element = document.createElement(tag);
   if (text) element.textContent = text;
@@ -19,24 +40,48 @@ for (const [slug,topic] of Object.entries(topics)) {
 const topic = topics[document.body.dataset.topic];
 if (topic) {
   const back = $('.page-head .back');
-  const previous = document.referrer && new URL(document.referrer);
-  if (back && previous) {
-    const dashboard = new URL(back.href);
-    const index = new URL('index.html', dashboard);
-    if (previous.origin === dashboard.origin &&
-        (previous.pathname === dashboard.pathname || previous.pathname === index.pathname)) {
-      back.addEventListener('click', event => {
-        if (!plainClick(event) || history.length < 2) return;
-        event.preventDefault();
-        history.back();
-      });
-    }
+  let hero = $('main .topic-photo');
+  const heroInfo = topicHeroes[document.body.dataset.topic];
+  if (!hero && heroInfo) {
+    const [caption, source] = heroInfo;
+    hero = node('figure', null, 'topic-photo');
+    const image = node('img');
+    image.src = `assets/${document.body.dataset.topic}.webp`;
+    image.alt = caption;
+    const credit = node('a', 'Photo credits and license');
+    credit.href = source;
+    const figcaption = node('figcaption');
+    figcaption.append(caption, ' · ', credit);
+    hero.append(image, figcaption);
   }
+  if (hero) {
+    const image = hero.querySelector('img');
+    if (image) {
+      image.loading = 'eager';
+      image.fetchPriority = 'high';
+    }
+    $('.page-head')?.after(hero);
+  }
+  if (dashboardEntry(document.referrer, back?.href)) {
+    back.addEventListener('click', event => {
+      if (!plainClick(event) || history.length < 2) return;
+      event.preventDefault();
+      history.back();
+    });
+  }
+  window.addEventListener('pageswap', event => {
+    if (dashboardEntry(event.activation?.entry?.url, back?.href)) {
+      shareTopicPhoto(event.viewTransition, hero?.querySelector('img'));
+    }
+  });
   if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
     if ('onpagereveal' in window) {
       window.addEventListener('pagereveal', event => {
         if (!event.viewTransition) document.body.classList.add('atlas-entering');
-      }, {once:true});
+        else if (dashboardEntry(window.navigation?.activation?.from?.url ?? document.referrer, back?.href) && !location.hash) {
+          shareTopicPhoto(event.viewTransition, hero?.querySelector('img'));
+        }
+      });
     } else {
       document.body.classList.add('atlas-entering');
     }
@@ -76,6 +121,15 @@ if (search) {
       offset:card.getBoundingClientRect().top,
     }}, '');
   });
+  window.addEventListener('pageswap', event => {
+    const destination = event.activation?.entry?.url;
+    const path = history.state?.atlasReturn?.path;
+    if (!destination || !path) return;
+    const target = new URL(destination);
+    if (target.origin !== location.origin || target.pathname !== path || target.hash) return;
+    const card = [...cards.querySelectorAll('.tile')].find(link => link.pathname === path);
+    shareTopicPhoto(event.viewTransition, card?.querySelector('img'));
+  });
 
   function restoreAtlas(event) {
     const snapshot = history.state?.atlasReturn;
@@ -92,6 +146,7 @@ if (search) {
 
     if (!matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
     if (event.viewTransition) {
+      shareTopicPhoto(event.viewTransition, card.querySelector('img'));
       const root = document.documentElement;
       root.classList.add('atlas-returning');
       const clearReturn = () => root.classList.remove('atlas-returning');
