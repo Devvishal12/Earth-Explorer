@@ -22,6 +22,8 @@ const nextCard = document.getElementById('politics-next-card');
 const cardPosition = document.getElementById('politics-card-position');
 const stateCard = document.getElementById('politics-india-states');
 const statePicker = document.getElementById('politics-india-state');
+const stateLeaders = document.getElementById('politics-india-leaders');
+const stateElection = document.getElementById('politics-india-election');
 const source = document.getElementById('politics-source');
 const animated = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 const archive = 'https://github.com/factbook/factbook.json/blob/144d6977b2b01ac1cbd220de754c0a005616760b/';
@@ -209,16 +211,30 @@ function renderSeatChart(cell, election, scale, compared) {
   cell.append(chart);
 }
 
-function mountStatePolitics(records) {
-  const details = document.getElementById('politics-india-details');
+function mountStatePolitics(records, india) {
+  const mapNode = document.getElementById('politics-india-map');
+  const mapStatus = document.getElementById('politics-india-map-status');
   const chief = document.getElementById('politics-chief-minister');
   const governor = document.getElementById('politics-governor');
   const result = document.getElementById('politics-state-election');
+  const leadersTitle = document.getElementById('politics-india-leaders-title');
+  const electionTitle = document.getElementById('politics-india-election-title');
+  const stateLayers = new Map();
+  const stateStyle = {color:'#b2c6d0',weight:1,fillColor:'#329b98',fillOpacity:.65};
+  let selectedLayer;
+  let loaded;
   statePicker.append(...Object.entries(records.states).map(([id,record]) => new Option(record.name,id)));
-  statePicker.addEventListener('change',() => {
-    const state = records.states[statePicker.value];
-    details.hidden = !state;
+  function selectState(id, navigate = true) {
+    const state = records.states[id];
+    statePicker.value = state ? id : '';
+    stateLeaders.hidden = stateElection.hidden = !state || stateCard.hidden;
+    selectedLayer?.setStyle(stateStyle);
+    selectedLayer = stateLayers.get(id);
+    selectedLayer?.setStyle({color:'#fff3ce',weight:2,fillColor:'#d38a48'}).bringToFront();
+    syncCardNavigation();
     if (!state) return;
+    leadersTitle.textContent = state.name + ' · Leaders';
+    electionTitle.textContent = state.name + ' · Vidhan Sabha';
     chief.textContent = state.cm || 'Unknown';
     governor.textContent = state.governor || 'Unknown';
     if (state.cm) appendSource(chief,'Chief minister directory · ' + records.checked,records.cmSource);
@@ -230,7 +246,75 @@ function mountStatePolitics(records) {
     appendSource(result,'Election results source',election?.source);
     const scale = Math.max(1,...(election?.parties || []).map(([,seats]) => seats));
     renderSeatChart(result,election,scale,false);
-  });
+    if (navigate) {
+      goToCard(visibleCards().indexOf(stateLeaders));
+      slider.focus({preventScroll:true});
+    }
+  }
+  statePicker.addEventListener('change',() => selectState(statePicker.value));
+
+  async function loadMap() {
+    const L = window.L;
+    if (!L || !india) {
+      mapStatus.textContent = 'Map unavailable. Choose a state from the list.';
+      return;
+    }
+    mapStatus.textContent = 'Loading state boundaries…';
+    try {
+      const boundaries = await getPlaceData('state-boundaries/IN.json');
+      const idsByName = new Map(Object.entries(records.states).map(([id,{name}]) => [name,id]));
+      const features = boundaries.flatMap(([,name,,polygons]) => {
+        const id = idsByName.get(name);
+        return id ? [{type:'Feature',id,properties:{name},geometry:{type:'MultiPolygon',coordinates:polygons}}] : [];
+      });
+      mapNode.hidden = false;
+      const map = L.map(mapNode,{scrollWheelZoom:false,zoomSnap:.25,maxZoom:8});
+      const outline = L.geoJSON(countryFeature(india),{
+        interactive:false,style:{color:'#72929e',weight:1,fillColor:'#273d58',fillOpacity:.75},
+      }).addTo(map);
+      L.geoJSON(features,{
+        style:stateStyle,
+        onEachFeature(feature,layer) {
+          stateLayers.set(feature.id,layer);
+          const label = document.createElement('span');
+          label.textContent = feature.properties.name;
+          layer.bindTooltip(label,{sticky:true});
+          layer.on('click',() => selectState(feature.id));
+          layer.on('add',() => {
+            const path = layer.getElement();
+            path.setAttribute('role','button');
+            path.setAttribute('aria-label',feature.properties.name);
+            path.setAttribute('tabindex','0');
+            path.onkeydown = event => {
+              if (event.key !== 'Enter' && event.key !== ' ') return;
+              event.preventDefault();
+              selectState(feature.id);
+            };
+          });
+        },
+      }).addTo(map);
+      const bounds = outline.getBounds();
+      const fit = () => {
+        if (!mapNode.clientWidth || !bounds.isValid()) return;
+        map.invalidateSize({pan:false});
+        map.fitBounds(bounds,{padding:[12,12],animate:false});
+      };
+      new ResizeObserver(fit).observe(mapNode);
+      fit();
+      map.attributionControl.setPrefix(false).addAttribution('<a href="https://www.naturalearthdata.com/">Natural Earth</a>');
+      mapStatus.textContent = 'Tap a state to open its details.';
+      selectState(statePicker.value,false);
+    } catch {
+      mapNode.hidden = true;
+      mapStatus.textContent = 'State map unavailable. Choose a state from the list.';
+    }
+  }
+  new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting && !loaded) {
+      loaded = true;
+      loadMap();
+    }
+  },{root:slider,threshold:.6}).observe(stateCard);
 }
 
 function renderElectionDates(record, path, [last,next], scale, compared) {
@@ -303,7 +387,7 @@ async function mountPolitics() {
     getPlaceData('politics-elections.json').catch(() => ({})),
     getPlaceData('india-state-politics.json').catch(() => null),
   ]);
-  if (statePolitics) mountStatePolitics(statePolitics);
+  if (statePolitics) mountStatePolitics(statePolitics,countries.find(country => country.id === 'IND'));
   countries.sort((a,b) => a.name.localeCompare(b.name));
   const countryById = new Map(countries.map(country => [country.id,country]));
   const categoryById = new Map(countries.map(({id}) => [id,governmentCategory(id,profiles?.[id]?.[0])]));
@@ -341,6 +425,7 @@ async function mountPolitics() {
     comparison.hidden = !second;
     panel.hidden = !country || Boolean(second);
     stateCard.hidden = id !== 'IND' || !statePolitics;
+    stateLeaders.hidden = stateElection.hidden = stateCard.hidden || !statePicker.value;
     if (!panel.hidden) {
       slider.scrollLeft = 0;
       syncCardNavigation();

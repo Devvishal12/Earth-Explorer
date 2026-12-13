@@ -24,6 +24,8 @@
   .politics-slide-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
   .politics-slide-nav button,.politics-slider select{border:1px solid var(--field-line);border-radius:8px;padding:7px;background:var(--surface-alt);color:var(--ink)}
   .politics-slider select{display:block;max-width:100%;margin:5px 0}
+  #politics-india-map{height:270px;margin-top:8px;border-radius:8px;background:#101d31}
+  #politics-india-map path:focus-visible{stroke:#fff3ce;stroke-width:3}
   .politics-facts .politics-alignment{margin-block:8px;padding-inline-start:16px}
   .politics-comparing{grid-template-columns:minmax(0,1fr)}
   .politics-comparison{width:100%;table-layout:fixed;border-collapse:collapse;text-align:start;font-size:.9rem}
@@ -85,9 +87,19 @@
         <section id="politics-india-states" aria-label="Indian states" hidden>
           <h4>Indian states</h4>
           <label>State <select id="politics-india-state"><option value="">Choose a state</option></select></label>
-          <dl id="politics-india-details" hidden>
+          <div id="politics-india-map" aria-label="Interactive map of Indian states" hidden></div>
+          <p id="politics-india-map-status" class="politics-note" role="status"></p>
+        </section>
+        <section id="politics-india-leaders" aria-label="State leaders" hidden>
+          <h4 id="politics-india-leaders-title"></h4>
+          <dl>
             <dt>Chief minister</dt><dd id="politics-chief-minister"></dd>
             <dt>Governor</dt><dd id="politics-governor"></dd>
+          </dl>
+        </section>
+        <section id="politics-india-election" aria-label="State election" hidden>
+          <h4 id="politics-india-election-title"></h4>
+          <dl>
             <dt>Latest Vidhan Sabha general election</dt><dd id="politics-state-election"></dd>
           </dl>
         </section>
