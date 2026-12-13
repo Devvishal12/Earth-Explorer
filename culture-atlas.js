@@ -13,6 +13,7 @@ const profileName = document.getElementById('culture-profile-name');
 const cards = document.getElementById('culture-cards');
 const reading = document.getElementById('culture-reading');
 const placeCalendarLink = document.getElementById('culture-place-calendar');
+const festivalSearch = document.getElementById('festival-search');
 const festivalCountry = document.getElementById('festival-country');
 const festivalStateControl = document.getElementById('festival-state-control');
 const festivalState = document.getElementById('festival-state');
@@ -32,10 +33,14 @@ function filterFestivals() {
   const {value:month} = festivalMonth;
   const {value:country} = festivalCountry;
   const {value:state} = festivalState;
+  const terms = festivalSearch.value.normalize('NFC').toLowerCase().trim().split(/\s+/).filter(Boolean);
   let visible = 0;
   for (const event of festivalList.children) {
-    event.hidden = Boolean(country && country !== event.dataset.country || state && state !== event.dataset.state ||
-      month && !event.dataset.months.split(' ').includes(month));
+    const regions = (event.dataset.state || '').split(' ');
+    const text = event.dataset.search || event.querySelector('summary').textContent;
+    event.hidden = Boolean(country && country !== event.dataset.country || state && !regions.includes(state) ||
+      month && !event.dataset.months.split(' ').includes(month) ||
+      !terms.every(term => text.normalize('NFC').toLowerCase().includes(term)));
     if (event.hidden) event.open = false;
     else visible++;
   }
@@ -47,11 +52,12 @@ function addFestival(record) {
   const {stateId,state,name,months,when,where,history,source,photo} = record;
   const entry = document.createElement('details');
   entry.dataset.country = record.countryId || 'IND';
-  if (stateId) entry.dataset.state = stateId;
-  entry.dataset.months = months.join(' ');
+  if (stateId) entry.dataset.state = [stateId,...(record.stateIds || [])].join(' ');
+  entry.dataset.months = (record.months2027 || months).join(' ');
+  entry.dataset.search = [name,state,record.country,record.regions,where,...(record.aliases || [])].filter(Boolean).join(' ');
   const title = document.createElement('summary');
   const subtitle = document.createElement('small');
-  subtitle.textContent = (state || record.country) + ' · ' + months.map(calendarMonth).join('–');
+  subtitle.textContent = (state || record.country) + ' · ' + (record.months2027 || months).map(calendarMonth).join('–');
   title.append(name,subtitle);
   entry.append(title);
   entry.addEventListener('toggle',() => {
@@ -75,11 +81,22 @@ function addFestival(record) {
     }
     const info = document.createElement('div');
     const facts = document.createElement('dl');
-    for (const [label,value] of [['When',when],['Where',where]]) {
+    const details = [
+      ['2027 dates',record.date2027,record.dateSource],
+      [record.date2027 ? 'Traditional timing' : 'Usual timing',when],
+      ['Where',where],
+      ['Known regional celebrations',record.regions],
+    ];
+    for (const [label,value,url] of details) {
+      if (!value) continue;
       const term = document.createElement('dt');
       term.textContent = label;
       const definition = document.createElement('dd');
       definition.textContent = value;
+      if (url) {
+        definition.append(' ');
+        appendLink(definition,record.dateSourceLabel || 'Date source',url);
+      }
       facts.append(term,definition);
     }
     const summary = document.createElement('p');
@@ -99,6 +116,7 @@ for (let month = 1; month <= 12; month++) {
 }
 festivalMonth.disabled = false;
 festivalMonth.addEventListener('change',filterFestivals);
+festivalSearch.addEventListener('input',filterFestivals);
 function updateCalendarFilters() {
   const international = festivalCountry.value && festivalCountry.value !== 'IND';
   festivalStateControl.hidden = Boolean(international);
@@ -116,6 +134,7 @@ placeCalendarLink.querySelector('a').addEventListener('click',() => {
   festivalCountry.value = state ? 'IND' : calendarPlace || '';
   festivalState.value = state ? calendarPlace : '';
   festivalMonth.value = '';
+  festivalSearch.value = '';
   updateCalendarFilters();
 });
 
