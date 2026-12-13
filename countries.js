@@ -49,7 +49,7 @@ const rotationButtons = new Map([
   ['auto', document.querySelector('#auto-spin')],
 ]);
 const rotationStatus = document.querySelector('#globe-rotation-status');
-rotationButtons.get('real').title = 'Show current daylight at the current globe angle';
+rotationButtons.get('real').title = 'Return to the live globe position and resume its 24-hour rotation';
 const controlsToggle = document.querySelector('#globe-controls-toggle');
 const controlsContent = document.querySelector('#globe-controls-content');
 controlsToggle.addEventListener('click', () => {
@@ -78,18 +78,19 @@ let active;
 let rotationMode = 'real';
 
 function startManualDayPreview() {
+  if (active) return;
   rotationMode = 'manual';
   updateRotation();
 }
 
 function updateRotation() {
-  const running = active ? 'real' : rotationMode;
+  const running = active ? null : rotationMode;
   for (const [mode, button] of rotationButtons) {
     button.setAttribute('aria-pressed', String(Boolean(globe) && running === mode));
     button.disabled = !globe || (mode === 'auto' && Boolean(active));
   }
-  rotationStatus.textContent = !globe ? '3D globe unavailable' : active ? 'Live daylight · Country view' :
-    running === 'real' ? 'Live day and night · Fixed camera' :
+  rotationStatus.textContent = !globe ? '3D globe unavailable' : active ? 'Live daylight · Rotation paused' :
+    running === 'real' ? 'Live rotation · 24 h per turn' :
     running === 'auto' ? 'Day–night preview · 72 s per turn' :
     'Manual day–night preview';
   globe?.setRotation(running);
@@ -98,6 +99,10 @@ function updateRotation() {
 for (const [mode, button] of rotationButtons) {
   button.addEventListener('click', () => {
     rotationMode = mode === 'auto' && rotationMode !== 'auto' ? 'auto' : 'real';
+    if (active && mode === 'real') {
+      reset.click();
+      return;
+    }
     updateRotation();
   });
 }

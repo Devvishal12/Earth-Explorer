@@ -271,7 +271,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     requestAnimationFrame(frame);
     if (host.hidden || document.hidden || !baseReady) return;
     const utcMs = utcNow();
-    const spinning = rotationMode === 'auto' && !pointers.size;
+    const spinning = (rotationMode === 'real' || rotationMode === 'auto') && !pointers.size;
     if (animation?.signal?.aborted) stop();
     if (animation) {
       rotationAnchor = undefined;
@@ -288,6 +288,12 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       }
     } else if (!spinning) {
       rotationAnchor = undefined;
+    } else if (rotationMode === 'real') {
+      if (time - lastRotationFrame >= 1000) {
+        Object.assign(view,solarViewAt(utcMs));
+        lastRotationFrame = time;
+        dirty = true;
+      }
     } else if (rotationAnchor === undefined) {
       rotationAnchor = time;
       lastRotationFrame = time;
@@ -363,7 +369,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     const dx = event.clientX - old[0];
     const dy = event.clientY - old[1];
     if (!dx && !dy) return;
-    if (rotationMode !== 'manual' && rotationMode !== 'real') {
+    if (rotationMode !== 'manual') {
       manualTravel += Math.hypot(dx,dy);
       if (manualTravel <= 6) return;
       onManualView();
@@ -391,7 +397,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     const move = moves[event.key];
     if (move) {
       event.preventDefault();
-      if (rotationMode !== 'manual' && rotationMode !== 'real') onManualView();
+      if (rotationMode !== 'manual') onManualView();
       fly([view.lon+move[0],view.lat+move[1]],view.radius,180);
     } else if (event.key === '+' || event.key === '-' || event.key === '=') {
       event.preventDefault();
@@ -444,6 +450,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       }
       if (mode === 'real') {
         stop();
+        Object.assign(view,solarViewAt(utcNow()));
         dirty = true;
       }
     },
