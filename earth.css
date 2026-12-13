@@ -26,8 +26,28 @@ body[data-topic]>header{border-bottom:1px solid var(--line)}.bar{min-height:64px
 @media(max-width:440px){.shell{width:calc(100% - 30px)}.grid{grid-template-columns:1fr;gap:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important}}
 
+body[data-topic=geography] {--topic-hero-image:url(assets/geography.webp)}
+body[data-topic=history] {--topic-hero-image:url(assets/history.webp)}
+body[data-topic=politics] {--topic-hero-image:url(assets/politics.webp)}
+body[data-topic=culture] {--topic-hero-image:url(assets/culture.webp)}
+body[data-topic=sea] {--topic-hero-image:url(assets/sea.webp)}
+body[data-topic=land] {--topic-hero-image:url(assets/land.webp)}
+body[data-topic=mysteries] {--topic-hero-image:url(assets/mysteries.webp)}
+body[data-topic] .page-head {padding-bottom:0}
+body[data-topic] .page-head::after {
+  content:"";
+  display:block;
+  height:clamp(260px,49vw,560px);
+  margin-top:22px;
+  border-radius:12px;
+  background:var(--topic-hero-image) center / cover no-repeat var(--image-placeholder);
+}
+
 @media(prefers-reduced-motion:no-preference) {
   @view-transition { navigation:auto; }
+
+  body[data-topic] .page-head::after {view-transition-name:atlas-topic-photo}
+  body[data-topic] .page-head h1 {view-transition-name:atlas-topic-title}
 
   html:has(body:is(.atlas-home,[data-topic]))::view-transition-old(root) {
     animation:atlas-page-out 150ms ease-in both;

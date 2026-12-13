@@ -18,9 +18,9 @@ function dashboardEntry(url, home) {
     (entry.pathname === dashboard.pathname || entry.pathname === new URL('index.html', dashboard).pathname);
 }
 
-function shareTopicElement(transition, element, name = 'atlas-topic-photo') {
+function shareTopicPhoto(transition, element) {
   if (!transition || !element) return;
-  element.style.viewTransitionName = name;
+  element.style.viewTransitionName = 'atlas-topic-photo';
   const clearName = () => { element.style.viewTransitionName = ''; };
   transition.finished.then(clearName, clearName);
 }
@@ -45,21 +45,14 @@ if (topic) {
   if (!hero && heroInfo) {
     const [caption, source] = heroInfo;
     hero = node('figure', null, 'topic-photo');
-    const image = node('img');
-    image.src = `assets/${document.body.dataset.topic}.webp`;
-    image.alt = caption;
     const credit = node('a', 'Photo credits and license');
     credit.href = source;
     const figcaption = node('figcaption');
     figcaption.append(caption, ' · ', credit);
-    hero.append(image, figcaption);
+    hero.append(figcaption);
   }
   if (hero) {
-    const image = hero.querySelector('img');
-    if (image) {
-      image.loading = 'eager';
-      image.fetchPriority = 'high';
-    }
+    hero.querySelector('img')?.remove();
     $('.page-head')?.after(hero);
   }
   if (dashboardEntry(document.referrer, back?.href)) {
@@ -69,19 +62,10 @@ if (topic) {
       history.back();
     });
   }
-  window.addEventListener('pageswap', event => {
-    if (dashboardEntry(event.activation?.entry?.url, back?.href)) {
-      shareTopicElement(event.viewTransition, hero?.querySelector('img'));
-    }
-  });
   if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
     if ('onpagereveal' in window) {
       window.addEventListener('pagereveal', event => {
         if (!event.viewTransition) document.body.classList.add('atlas-entering');
-        else if (dashboardEntry(window.navigation?.activation?.from?.url ?? document.referrer, back?.href) && !location.hash) {
-          shareTopicElement(event.viewTransition, hero?.querySelector('img'));
-          shareTopicElement(event.viewTransition, $('.page-head h1'), 'atlas-topic-title');
-        }
       });
     } else {
       document.body.classList.add('atlas-entering');
@@ -129,7 +113,7 @@ if (search) {
     const target = new URL(destination);
     if (target.origin !== location.origin || target.pathname !== path || target.hash) return;
     const card = [...cards.querySelectorAll('.tile')].find(link => link.pathname === path);
-    shareTopicElement(event.viewTransition, card?.querySelector('img'));
+    shareTopicPhoto(event.viewTransition, card?.querySelector('img'));
   });
 
   function restoreAtlas(event) {
@@ -147,7 +131,7 @@ if (search) {
 
     if (!matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
     if (event.viewTransition) {
-      shareTopicElement(event.viewTransition, card.querySelector('img'));
+      shareTopicPhoto(event.viewTransition, card.querySelector('img'));
       const root = document.documentElement;
       root.classList.add('atlas-returning');
       const clearReturn = () => root.classList.remove('atlas-returning');
