@@ -1,0 +1,327 @@
+import {getPlaceData} from './place-data.js';
+import {query} from './city-data.js';
+
+const L = window.L;
+const atlas = document.getElementById('culture-atlas');
+const status = document.getElementById('culture-status');
+const countryPicker = document.getElementById('culture-country');
+const statePicker = document.getElementById('culture-state');
+const stateControl = document.getElementById('culture-state-control');
+const mapNode = document.getElementById('culture-map');
+const profile = document.getElementById('culture-profile');
+const profileName = document.getElementById('culture-profile-name');
+const cards = document.getElementById('culture-cards');
+const reading = document.getElementById('culture-reading');
+const encyclopedia = 'https://en.wikipedia.org';
+const heritageSources = {
+  'Durga Puja in Kolkata':'https://ich.unesco.org/en/RL/durga-puja-in-kolkata-00703',
+  'Washoku':'https://ich.unesco.org/en/RL/washoku-traditional-dietary-cultures-of-the-japanese-notably-for-the-celebration-of-new-year-00869',
+  'Yoga':'https://ich.unesco.org/en/RL/yoga-01163',
+  'Kumbh Mela':'https://ich.unesco.org/en/RL/kumbh-mela-01258',
+  'Capoeira':'https://ich.unesco.org/en/RL/capoeira-circle-00892',
+};
+const themes = [
+  ['Festivals',/festival|celebration|holiday|carnival|observance/i],
+  ['Food',/cuisine|gastronomy|food|culinary/i],
+  ['Languages',/language|multilingual/i],
+  ['Art',/^(?:the )?arts?$|visual art|painting|music|dance|literature|crafts|architecture|theatre|theater/i],
+  ['Traditions',/tradition|custom|folklore|intangible heritage|religion|ceremon/i],
+];
+const boundsWorld = [[-58,-166],[80,176]];
+const baseStyle = {color:'#a1b7a7',weight:1,fillColor:'#426b61',fillOpacity:.82};
+const activeStyle = {color:'#fbdd91',weight:2,fillColor:'#9b7135',fillOpacity:.9};
+const countryLayers = new Map();
+const stateLayers = new Map();
+let selection;
+let statesRequest;
+
+function articleUrl(title) {
+  return encyclopedia + '/wiki/' + encodeURIComponent(title.replaceAll(' ','_'));
+}
+
+function appendLink(container,text,url) {
+  const link = document.createElement('a');
+  link.href = url;
+  link.textContent = text;
+  container.append(link);
+}
+
+function feature(id,name,coordinates) {
+  return {type:'Feature',id,properties:{name},geometry:{type:'MultiPolygon',coordinates}};
+}
+
+function optionsFor(rows, prompt) {
+  return [new Option(prompt,''),...rows.map(({id,name}) => new Option(name,id))];
+}
+
+function shapeLayer(rows, layers, select, style) {
+  return L.geoJSON(rows,{style,onEachFeature(shape,layer) {
+    const {id,properties:{name}} = shape;
+    layers.set(id,layer);
+    const label = document.createElement('span');
+    label.textContent = name;
+    layer.bindTooltip(label,{sticky:true});
+    layer.on('click',() => select(id));
+    layer.on('add',() => {
+      const path = layer.getElement();
+      if (!path) return;
+      path.setAttribute('role','button');
+      path.setAttribute('aria-label',name);
+      path.setAttribute('tabindex','0');
+      path.onkeydown = event => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        select(id);
+      };
+    });
+  }});
+}
+
+function bestArticle(response) {
+  return response.query?.pages?.find(page => !page.missing && page.pageprops?.disambiguation === undefined);
+}
+
+function extractByTheme(extract, title) {
+  const sections = [...extract.matchAll(/^=+\s*([^=\n]+?)\s*=+\s*\n([\s\S]*?)(?=^=+\s*[^=\n]+?\s*=+\s*$|(?![\s\S]))/gm)];
+  return themes.map(([,pattern]) => {
+    const match = sections.find(([,heading,body]) => pattern.test(heading) && body.trim().length >= 40);
+    if (!match) return null;
+    const heading = match[1].trim();
+    const text = match[2].trim().replace(/\s+/g,' ');
+    const excerpt = text.length <= 420 ? text : text.slice(0,420).replace(/\s+\S*$/,'') + '…';
+    return {title:heading,text:excerpt,source:articleUrl(title) + '#' + encodeURIComponent(heading.replaceAll(' ','_'))};
+  });
+}
+
+async function referenceArticle(title, signal) {
+  const response = await query(encyclopedia,{
+    action:'query',titles:title.replaceAll('_',' '),redirects:'1',prop:'extracts|pageimages|pageprops',
+    exsectionformat:'wiki',explaintext:'1',piprop:'thumbnail|name',pithumbsize:'640',
+  },signal);
+  return bestArticle(response);
+}
+
+function attachPhoto(node, page, description) {
+  const file = page?.pageimage;
+  const src = page?.thumbnail?.source;
+  if (!file || !src || /\b(flag|coa|map|logo|coat of arms|location)\b/i.test(file.replaceAll('_',' '))) return;
+  if (!/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(src)) return;
+  const figure = document.createElement('figure');
+  const photo = document.createElement('img');
+  photo.alt = description;
+  photo.loading = 'lazy';
+  photo.decoding = 'async';
+  const credit = document.createElement('figcaption');
+  const host = src.includes('/commons/') ? 'https://commons.wikimedia.org' : encyclopedia;
+  appendLink(credit,'Photo credit and license',host + '/wiki/File:' + encodeURIComponent(file.replaceAll(' ','_')));
+  photo.addEventListener('error',() => figure.remove(),{once:true});
+  photo.src = src;
+  figure.append(photo,credit);
+  node.prepend(figure);
+}
+
+async function renderProfile(place, curated) {
+  selection?.abort();
+  selection = new AbortController();
+  const cancellation = selection.signal;
+  const signal = AbortSignal.any([cancellation,AbortSignal.timeout(14000)]);
+  profile.hidden = false;
+  profileName.textContent = place.name;
+  cards.replaceChildren();
+  reading.replaceChildren();
+  status.textContent = 'Loading culture details for ' + place.name + '…';
+  const article = (place.article || place.name).replaceAll('_',' ');
+  const subject = 'Culture of ' + place.name;
+  const topics = curated[place.id];
+  const buildCards = rows => themes.map(([label],index) => {
+    const entry = rows[index];
+    const card = document.createElement('article');
+    const type = document.createElement('h4');
+    type.textContent = label;
+    card.append(type);
+    if (entry) {
+      if (entry.title !== label) {
+        const title = document.createElement('h5');
+        title.textContent = entry.title;
+        card.append(title);
+      }
+      const body = document.createElement('p');
+      body.textContent = entry.text;
+      card.append(body);
+      appendLink(card,'Read source',entry.source);
+      const heritage = heritageSources[entry.title];
+      if (heritage) {
+        card.append(' · ');
+        appendLink(card,'UNESCO',heritage);
+      }
+    } else {
+      const body = document.createElement('p');
+      body.textContent = 'A dedicated overview is unavailable for this topic.';
+      card.append(body);
+    }
+    cards.append(card);
+    return card;
+  });
+
+  if (topics) {
+    const rows = topics.map(([title,text]) => ({title,text,source:articleUrl(title)}));
+    const elements = buildCards(rows);
+    status.textContent = place.name + ' selected.';
+    appendLink(reading,'Read more about ' + place.name,articleUrl(article));
+    try {
+      const titles = topics.map(([title]) => title);
+      const response = await query(encyclopedia,{
+        action:'query',titles:titles.join('|'),redirects:'1',prop:'pageimages|pageprops',
+        piprop:'thumbnail|name',pithumbsize:'640',
+      },signal);
+      if (cancellation.aborted) return;
+      const aliases = new Map([...(response.query?.normalized || []),...(response.query?.redirects || [])]
+        .map(({from,to}) => [from,to]));
+      const pages = new Map((response.query?.pages || []).filter(page =>
+        !page.missing && page.pageprops?.disambiguation === undefined).map(page => [page.title,page]));
+      elements.forEach((card,index) => {
+        const title = titles[index];
+        const alias = aliases.get(title) || title;
+        const page = pages.get(aliases.get(alias) || alias);
+        if (!page) {
+          card.querySelector('a').href = articleUrl(article);
+          card.querySelector('a').textContent = 'Read the regional overview';
+          return;
+        }
+        card.querySelector('a').href = articleUrl(page.title);
+        attachPhoto(card,page,title);
+      });
+    } catch {
+      if (!cancellation.aborted) status.textContent = place.name + ' selected. Some photos could not load.';
+    }
+    return;
+  }
+
+  try {
+    const culture = await referenceArticle(subject,signal);
+    const cultureRows = extractByTheme(culture?.extract || '',culture?.title || subject);
+    const general = cultureRows.some(entry => !entry) ? await referenceArticle(article,signal).catch(() => null) : null;
+    if (cancellation.aborted) return;
+    const generalRows = extractByTheme(general?.extract || '',general?.title || article);
+    const rows = cultureRows.map((entry,index) => entry || generalRows[index]);
+    buildCards(rows);
+    const image = culture?.thumbnail ? culture : general;
+    const photo = document.createElement('div');
+    attachPhoto(photo,image,'Image from the article on ' + (image?.title || place.name));
+    if (photo.childElementCount) {
+      photo.className = 'culture-reference-photo';
+      reading.append(photo);
+    }
+    appendLink(reading,'Read the full article',articleUrl(culture?.title || general?.title || article));
+    status.textContent = place.name + (rows.some(Boolean) ? ' selected.' : ' selected. Detailed culture sections are unavailable.');
+  } catch {
+    if (cancellation.aborted) return;
+    buildCards([]);
+    appendLink(reading,'Read about ' + place.name,articleUrl(article));
+    status.textContent = 'Culture details could not load. Choose the place again to retry.';
+  }
+}
+
+async function mountAtlas() {
+  if (!L) throw new Error('Map unavailable');
+  const [countries,curated] = await Promise.all([
+    getPlaceData('countries.json'),
+    getPlaceData('culture-profiles.json').catch(() => ({})),
+  ]);
+  countries.sort((a,b) => a.name.localeCompare(b.name));
+  const countryById = new Map(countries.map(country => [country.id,country]));
+  const map = L.map(mapNode,{scrollWheelZoom:false,zoomSnap:.25,minZoom:0,maxZoom:8}).fitBounds(boundsWorld);
+  map.attributionControl.setPrefix(false).addAttribution('<a href="https://www.naturalearthdata.com/">Natural Earth</a>');
+  let active;
+  let indiaLayer;
+  let countryId;
+  let stateById;
+
+  function focus(layer,center) {
+    active?.setStyle(baseStyle);
+    active = layer;
+    active?.setStyle(activeStyle).bringToFront();
+    const bounds = layer?.getBounds();
+    if (bounds?.isValid() && bounds.getEast()-bounds.getWest() < 175) {
+      map.fitBounds(bounds,{maxZoom:7,padding:[20,20]});
+    } else if (center) {
+      map.setView([center[1],center[0]],2);
+    }
+  }
+
+  function selectState(id) {
+    const state = stateById?.get(id);
+    statePicker.value = state ? id : '';
+    if (!state) {
+      if (countryId === 'IND') selectCountry('IND');
+      return;
+    }
+    focus(stateLayers.get(id),state.center);
+    renderProfile(state,curated);
+  }
+
+  async function selectCountry(id) {
+    countryId = id;
+    const country = countryById.get(id);
+    countryPicker.value = country ? id : '';
+    stateControl.hidden = id !== 'IND';
+    statePicker.value = '';
+    if (!country) {
+      selection?.abort();
+      profile.hidden = true;
+      active?.setStyle(baseStyle);
+      active = undefined;
+      indiaLayer?.remove();
+      map.fitBounds(boundsWorld);
+      status.textContent = 'Choose a country or territory to explore.';
+      return;
+    }
+    if (id !== 'IND') indiaLayer?.remove();
+    focus(countryLayers.get(id),country.center);
+    renderProfile(country,curated);
+    if (id !== 'IND') return;
+    try {
+      statePicker.disabled = true;
+      statesRequest ??= getPlaceData('state-boundaries/IN.json').catch(error => {
+        statesRequest = undefined;
+        throw error;
+      });
+      const boundaries = await statesRequest;
+      if (countryId !== 'IND') return;
+      if (!indiaLayer) {
+        const rows = boundaries.filter(([key]) => /^\d+$/.test(key))
+          .map(([key,name,,polygons]) => feature(key,name,polygons));
+        const places = rows.map(({id,properties:{name}}) => ({id,name,
+          article:id === '23' ? 'Punjab, India' : id === '01' ? 'Andaman and Nicobar Islands' : name}));
+        places.sort((a,b) => a.name.localeCompare(b.name));
+        stateById = new Map(places.map(state => [state.id,state]));
+        statePicker.replaceChildren(...optionsFor(places,'Choose a state or union territory'));
+        indiaLayer = shapeLayer(rows,stateLayers,selectState,() => ({...baseStyle,fillColor:'#527b73'}));
+      }
+      indiaLayer.addTo(map);
+      statePicker.disabled = false;
+    } catch {
+      if (countryId === 'IND') statePicker.replaceChildren(new Option('State boundaries unavailable',''));
+    }
+  }
+
+  shapeLayer(countries.map(country => feature(country.id,country.name,country.polygons.map(([,polygon]) => polygon))),
+    countryLayers,selectCountry,() => baseStyle).addTo(map);
+  countryPicker.replaceChildren(...optionsFor(countries,'Choose a country or territory'));
+  countryPicker.disabled = false;
+  countryPicker.addEventListener('change',() => selectCountry(countryPicker.value));
+  statePicker.addEventListener('change',() => selectState(statePicker.value));
+  document.getElementById('culture-reset').addEventListener('click',() => selectCountry(''));
+  const requested = new URLSearchParams(location.search).get('country');
+  if (countryById.has(requested)) selectCountry(requested);
+  else status.textContent = 'Choose a country or territory to explore.';
+}
+
+const observer = new IntersectionObserver(([entry]) => {
+  if (!entry.isIntersecting) return;
+  observer.disconnect();
+  mountAtlas().catch(() => {
+    status.textContent = 'Culture map could not load. Refresh the page to try again.';
+  });
+},{rootMargin:'220px'});
+observer.observe(atlas);

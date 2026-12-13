@@ -1,10 +1,47 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Culture | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="earth.js"></script></head>
+<title>Culture | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="earth.js"></script><link rel="stylesheet" href="vendor/leaflet.css"><script defer src="vendor/leaflet.js"></script><script type="module" src="culture-atlas.js"></script>
+<style>
+  .culture-atlas{margin-block:24px 36px}
+  .culture-atlas h2,.culture-atlas h3{margin:0 0 10px}
+  .culture-map-controls{display:flex;flex-wrap:wrap;align-items:end;gap:10px 14px;margin:12px 0}
+  .culture-map-controls label{display:grid;gap:4px;min-width:0;max-width:100%}
+  .culture-map-controls label[hidden]{display:none}
+  .culture-map-controls select,.culture-map-controls button{max-width:100%;border:1px solid var(--field-line);border-radius:8px;padding:8px 10px;background:var(--surface-alt);color:var(--ink)}
+  #culture-map{height:clamp(300px,52vw,520px);background:#10263a;border-radius:12px;z-index:0}
+  #culture-map path:focus-visible{stroke:#ffe3a5;stroke-width:3}
+  #culture-status{font-size:.9rem;color:var(--muted)}
+  .culture-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:12px}
+  .culture-cards article{min-width:0;padding:14px;border:1px solid var(--field-line);border-radius:12px;background:var(--surface-alt);overflow-wrap:anywhere}
+  .culture-cards h4,.culture-cards h5{margin:0 0 6px}
+  .culture-cards h5{font-size:1.08rem}
+  .culture-cards p{margin:6px 0 12px}
+  .culture-atlas figure{margin:0 0 12px}
+  .culture-atlas figure img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:8px;background:var(--surface)}
+  .culture-atlas figure figcaption{font-size:.75rem;margin-top:4px}
+  .culture-reference-photo{max-width:360px;margin-top:14px}
+  #culture-reading{margin-top:12px}
+</style></head>
 <body data-topic="culture">
 <header><div class="shell"><div class="bar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a><div class="atlas-header-actions"><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a class="topic-globe" href="globe.html">3D Globe</a></div></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>
-<main class="shell"><div class="page-head"><a class="back" href="./">← Earth Explorer</a><h1>Culture</h1><p>Explore living traditions across communities.</p></div><figure class="topic-photo"><img src="assets/culture.webp" width="1280" height="842" alt="Taj Mahal, Agra" fetchpriority="high"><figcaption>Taj Mahal, Agra · <a href="https://commons.wikimedia.org/wiki/File:Taj_Mahal_%28Edited%29.jpeg">Photo credits and license</a></figcaption></figure><section id="entries" aria-label="Culture articles"></section></main>
+<main class="shell"><div class="page-head"><a class="back" href="./">← Earth Explorer</a><h1>Culture</h1><p>Explore living traditions across communities.</p></div>
+<section id="culture-atlas" class="culture-atlas" aria-labelledby="culture-atlas-title">
+  <h2 id="culture-atlas-title">World culture map</h2>
+  <div class="culture-map-controls">
+    <label>Country or territory <select id="culture-country" disabled><option value="">Choose a country or territory</option></select></label>
+    <label id="culture-state-control" hidden>Indian state or union territory <select id="culture-state" disabled><option value="">Choose a state or union territory</option></select></label>
+    <button id="culture-reset" type="button">World view</button>
+  </div>
+  <div id="culture-map" aria-label="Interactive culture map"></div>
+  <p id="culture-status" role="status">Loading the culture map…</p>
+  <section id="culture-profile" aria-labelledby="culture-profile-name" hidden>
+    <h3 id="culture-profile-name"></h3>
+    <div class="culture-cards" id="culture-cards"></div>
+    <div id="culture-reading"></div>
+  </section>
+</section>
+<figure class="topic-photo"><img src="assets/culture.webp" width="1280" height="842" alt="Taj Mahal, Agra" fetchpriority="high"><figcaption>Taj Mahal, Agra · <a href="https://commons.wikimedia.org/wiki/File:Taj_Mahal_%28Edited%29.jpeg">Photo credits and license</a></figcaption></figure><section id="entries" aria-label="Culture articles"></section></main>
 <footer><div class="shell">Earth Explorer · Source links are included with each entry.</div></footer>
 </body>
 </html>
