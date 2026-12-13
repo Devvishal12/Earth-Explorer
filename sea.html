@@ -21,6 +21,11 @@
   #marine-profile{margin:14px 0;padding:16px;border:1px solid var(--field-line);border-radius:12px;background:var(--surface-alt)}
   #marine-profile img{display:block;width:min(100%,420px);height:auto;border-radius:8px}
   #marine-profile figure{margin:12px 0}
+  #ocean-live{margin:14px 0;padding:16px;border:1px solid var(--field-line);border-radius:12px;background:var(--surface-alt)}
+  #ocean-live dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:12px}
+  #ocean-live dt{font-weight:650}
+  #ocean-live dd{margin:4px 0 0}
+  #ocean-live small{display:block;color:var(--muted)}
   @keyframes ocean-current-flow{to{stroke-dashoffset:-24}}
   @media(prefers-reduced-motion:reduce){.ocean-current-line{animation:none}}
   #ocean-map{height:clamp(290px,53vw,560px);border-radius:12px;background:#102d43;z-index:0}
@@ -86,6 +91,16 @@
     <p id="marine-status" role="status">Choose a habitat to see example sites. Markers show featured locations within a species’ range.</p>
   </details>
   <div id="ocean-map" aria-label="Interactive ocean and coastal map"></div>
+  <section id="ocean-live" aria-labelledby="ocean-live-title">
+    <h3 id="ocean-live-title">Live Ocean Conditions</h3>
+    <p id="ocean-live-status" role="status">Click an ocean location to check the latest available conditions.</p>
+    <div class="ocean-toolbar">
+      <button type="button" id="ocean-live-center">Check map center</button>
+      <button type="button" id="ocean-live-refresh" disabled>Refresh selected location</button>
+    </div>
+    <dl id="ocean-live-grid" hidden></dl>
+    <div id="ocean-live-buoy" hidden></div>
+  </section>
   <article id="marine-profile" aria-labelledby="marine-name" hidden>
     <h3 id="marine-name" tabindex="-1"></h3>
     <p><i id="marine-scientific"></i></p>

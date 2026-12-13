@@ -162,3 +162,113 @@ if (map) map.setView([17,0], 1);
 showView(false);
 addMonsoonCurrents(L, map);
 addMarineLife(L, map, animate);
+
+const liveStatus = byId('live-status');
+const liveGrid = byId('live-grid');
+const buoyPanel = byId('live-buoy');
+const liveCenter = byId('live-center');
+const liveRefresh = byId('live-refresh');
+const oceanTime = new Intl.DateTimeFormat('en-IN', {
+  timeZone:'Asia/Kolkata', dateStyle:'medium', timeStyle:'short',
+});
+let livePoint;
+let liveRequest;
+let livePin;
+
+async function getConditions(url, signal) {
+  const response = await fetch(url, {signal:AbortSignal.any([signal, AbortSignal.timeout(10_000)])});
+  if (!response.ok) throw new Error('Conditions unavailable');
+  return response.json();
+}
+
+function readingTime(value) {
+  if (!value) return 'Time unavailable';
+  const date = new Date(value.endsWith('Z') ? value : value + 'Z');
+  return Number.isFinite(date.getTime()) ? oceanTime.format(date) + ' IST' : 'Time unavailable';
+}
+
+function liveReading(label, value, unit, source, url, timeLabel, time) {
+  const item = document.createElement('div');
+  const available = Number.isFinite(value);
+  const reading = element('dd', available ? `${numberFormat.format(value)} ${unit}` : 'Unavailable');
+  if (available) {
+    const detail = document.createElement('small');
+    const link = element('a', source);
+    link.href = url;
+    detail.append(link, ` · ${timeLabel} ${readingTime(time)}`);
+    reading.append(detail);
+  }
+  item.append(element('dt', label), reading);
+  return item;
+}
+
+async function loadOceanConditions(point) {
+  liveRequest?.abort();
+  const request = new AbortController();
+  liveRequest = request;
+  livePoint = point.wrap();
+  const lat = livePoint.lat.toFixed(2);
+  const lon = livePoint.lng.toFixed(2);
+  liveStatus.textContent = `Loading conditions for ${lat}°, ${lon}°…`;
+  liveGrid.hidden = buoyPanel.hidden = true;
+  liveRefresh.disabled = false;
+
+  livePin ??= L.circleMarker(livePoint, {radius:6, color:'#fff', fillColor:'#007d94', fillOpacity:1, interactive:false}).addTo(map);
+  livePin.setLatLng(point);
+  const localQuery = `latitude=${lat}&longitude=${lon}&cell_selection=nearest&timezone=GMT`;
+  const [marine, weather, observations] = await Promise.all([
+    getConditions(`https://marine-api.open-meteo.com/v1/marine?${localQuery}&current=wave_height,sea_surface_temperature`, request.signal).catch(() => null),
+    getConditions(`https://api.open-meteo.com/v1/forecast?${localQuery}&current=wind_speed_10m`, request.signal).catch(() => null),
+    getConditions(`/api/ocean-observations?lat=${lat}&lon=${lon}`, request.signal).catch(() => null),
+  ]);
+  if (request.signal.aborted) return;
+
+  const sea = marine?.current;
+  const wind = weather?.current;
+  const satellite = observations?.satellite;
+  const marineUrl = 'https://open-meteo.com/en/docs/marine-weather-api';
+  const hasOceanGrid = [sea?.sea_surface_temperature, sea?.wave_height, satellite?.value].some(Number.isFinite);
+  if (!hasOceanGrid && !observations?.buoy) {
+    liveStatus.textContent = `No ocean conditions available for ${lat}°, ${lon}°. Try a point farther offshore or refresh.`;
+    return;
+  }
+
+  liveStatus.textContent = `${lat}°, ${lon}° · Latest available data. Model times are valid times, and satellite and buoy readings have their own observation dates.`;
+  liveGrid.replaceChildren(
+    liveReading('Sea-surface temperature', sea?.sea_surface_temperature, '°C', 'Open-Meteo marine model', marineUrl, 'Valid', sea?.time),
+    liveReading('Significant wave height', sea?.wave_height, 'm', 'Open-Meteo wave model', marineUrl, 'Valid', sea?.time),
+    liveReading('Wind speed at 10 m', hasOceanGrid ? wind?.wind_speed_10m : null, 'km/h', 'Open-Meteo weather model', 'https://open-meteo.com/en/docs', 'Valid', wind?.time),
+    liveReading('Satellite-blended sea temperature', satellite?.value, '°C', 'NOAA OISST daily analysis', 'https://www.ncei.noaa.gov/products/optimum-interpolation-sst', 'Analysis date', satellite?.time)
+  );
+  liveGrid.hidden = false;
+
+  const buoy = observations?.buoy;
+  buoyPanel.hidden = false;
+  if (!buoy) {
+    buoyPanel.textContent = !observations || observations.buoyUnavailable
+      ? 'NOAA buoy observations are temporarily unavailable.'
+      : 'No NOAA buoy reporting within 250 km in the past 12 hours.';
+    return;
+  }
+
+  const station = element('a', `NOAA NDBC buoy ${buoy.id}`);
+  station.href = `https://www.ndbc.noaa.gov/station_page.php?station=${encodeURIComponent(buoy.id)}`;
+  const heading = element('p', '');
+  heading.append(station, ` · ${Math.round(buoy.distance)} km away · Observed ${readingTime(buoy.time)}`);
+  const measurements = element('dl', '');
+  for (const [label, value, unit] of [
+    ['Water temperature', buoy.values.temperature, '°C'],
+    ['Significant wave height', buoy.values.wave, 'm'],
+    ['Wind speed at buoy sensor', buoy.values.wind, 'm/s'],
+  ]) {
+    const field = element('div', '');
+    field.append(element('dt', label), element('dd', Number.isFinite(value) ? `${value} ${unit}` : 'Unavailable'));
+    measurements.append(field);
+  }
+  buoyPanel.replaceChildren(heading, measurements);
+}
+
+liveCenter.disabled = !map;
+liveCenter.addEventListener('click', () => loadOceanConditions(map.getCenter()));
+liveRefresh.addEventListener('click', () => loadOceanConditions(livePoint));
+map?.on('click', event => loadOceanConditions(event.latlng));
