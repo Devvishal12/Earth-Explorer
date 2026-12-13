@@ -12,6 +12,15 @@
   .ocean-currents-paused .ocean-current-line{animation-play-state:paused}
   .ocean-current-arrow{display:grid;place-items:center}
   .ocean-current-arrow span{color:var(--current-color);font-size:23px;font-weight:800;line-height:1;text-shadow:0 1px 3px #031321}
+  .ocean-habitat-marker{width:14px;height:14px;display:inline-block;box-sizing:border-box;border:2px solid #fff;background:#eef6ff;vertical-align:middle;box-shadow:0 0 0 1px #12314a}
+  .ocean-habitat-marker.reef{background:#e6775f;transform:rotate(45deg)}
+  .ocean-habitat-marker.mangrove{background:#288451;border-radius:3px}
+  .ocean-habitat-marker.open-ocean{background:#2475c9;border-radius:50%}
+  .marine-pin{display:grid;place-items:center}
+  .marine-pin.is-selected .ocean-habitat-marker{outline:3px solid #ffe09b;outline-offset:2px}
+  #marine-profile{margin:14px 0;padding:16px;border:1px solid var(--field-line);border-radius:12px;background:var(--surface-alt)}
+  #marine-profile img{display:block;width:min(100%,420px);height:auto;border-radius:8px}
+  #marine-profile figure{margin:12px 0}
   @keyframes ocean-current-flow{to{stroke-dashoffset:-24}}
   @media(prefers-reduced-motion:reduce){.ocean-current-line{animation:none}}
   #ocean-map{height:clamp(290px,53vw,560px);border-radius:12px;background:#102d43;z-index:0}
@@ -61,7 +70,36 @@
     <p id="ocean-current-summary" role="status">Choose a season to compare surface currents.</p>
     <p>Blue arrows show currents that reverse seasonally. Gold shows the generally westward South Equatorial Current. Routes are schematic and animation speed is illustrative. <a href="https://doi.org/10.1016/S0079-6611(01)00083-0">Indian Ocean monsoon circulation</a> · <a href="https://doi.org/10.1016/S0079-6611(02)00024-1">Monsoon currents in the north Indian Ocean</a></p>
   </details>
+  <details id="marine-life">
+    <summary>Marine Life Map</summary>
+    <div class="ocean-toolbar">
+      <label>Show habitat <select id="marine-habitat">
+        <option value="">Marine life off</option>
+        <option value="all">All featured habitats</option>
+        <option value="reef">Coral reefs</option>
+        <option value="mangrove">Mangroves</option>
+        <option value="open-ocean">Open ocean</option>
+      </select></label>
+      <label>Explore a species <select id="marine-species" disabled></select></label>
+    </div>
+    <p><span class="ocean-habitat-marker reef" aria-hidden="true"></span> Coral reef · <span class="ocean-habitat-marker mangrove" aria-hidden="true"></span> Mangrove · <span class="ocean-habitat-marker open-ocean" aria-hidden="true"></span> Open ocean</p>
+    <p id="marine-status" role="status">Choose a habitat to see example sites. Markers show featured locations within a species’ range.</p>
+  </details>
   <div id="ocean-map" aria-label="Interactive ocean and coastal map"></div>
+  <article id="marine-profile" aria-labelledby="marine-name" hidden>
+    <h3 id="marine-name" tabindex="-1"></h3>
+    <p><i id="marine-scientific"></i></p>
+    <figure id="marine-figure" hidden>
+      <img id="marine-photo" width="420" alt="">
+      <figcaption><a id="marine-credit"></a></figcaption>
+    </figure>
+    <dl>
+      <dt><strong>Featured habitat</strong></dt><dd id="marine-place"></dd>
+      <dt><strong>Where it lives</strong></dt><dd id="marine-description"></dd>
+      <dt><strong>Conservation status</strong></dt><dd id="marine-conservation"></dd>
+    </dl>
+    <p><a id="marine-source">Species profile and status · NOAA Fisheries</a></p>
+  </article>
   <p id="ocean-status" role="status">Select a marker or choose a place to open its profile.</p>
   <section id="ocean-profile" aria-labelledby="ocean-profile-title" hidden>
     <h3 id="ocean-profile-title"></h3>
