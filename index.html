@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Explore Earth through satellite imagery, country profiles and seven topic guides.">
 <title>Earth Explorer — A planetary atlas</title>
-<script src="theme.js"></script><link rel="stylesheet" href="earth.css">
+<script src="theme.js"></script><link rel="stylesheet" href="earth.css"><link rel="stylesheet" href="dashboard.css">
 <script type="module" src="earth.js"></script>
 <script type="module" src="country-search.js"></script>
+<script type="module" src="dashboard.js"></script>
 </head>
 <body class="atlas-home">
 <a class="skip" href="#main">Skip to content</a>
@@ -22,7 +23,8 @@
     <div class="shell photo-hero-inner">
       <div class="hero-editorial">
         <h1 id="home-title">Explore <span>Earth.</span></h1>
-        <p class="hero-summary">An interactive atlas of our planet. Discover countries, trace their borders, and get to know the cities within them.</p>
+        <p class="hero-summary">From orbit to street level. Discover countries, cities and the stories that shape our planet.</p>
+        <div class="dashboard-actions"><a class="dashboard-primary" href="globe.html">Open 3D Globe <span aria-hidden="true">↗</span></a><a class="dashboard-secondary" href="#atlas">Browse topics <span aria-hidden="true">↓</span></a></div>
         <form class="country-search" id="country-search" role="search">
           <label for="country-query">Find a country</label>
           <div class="country-search-field"><span class="search-symbol" aria-hidden="true"></span><input id="country-query" name="country" type="search" placeholder="India, Japan, Brazil…" autocomplete="off" aria-controls="country-results"><button type="submit" aria-label="Search countries">Search</button></div>
@@ -30,10 +32,11 @@
         </form>
       </div>
       <figure class="hero-visual">
-        <img class="hero-photo" src="assets/bahamas-landsat.webp" alt="Satellite view of turquoise tidal channels and sand banks in the Bahamas" width="750" height="518" fetchpriority="high">
-        <figcaption class="hero-caption">
-          <strong>Ocean Sand, Bahamas</strong>
-          <a href="https://images.nasa.gov/details/GSFC_20171208_Archive_e001879">NASA Landsat</a>
+        <img class="dashboard-poster" src="assets/globe-poster.webp" alt="Earth seen from orbit" width="520" height="520" fetchpriority="high">
+        <div id="dashboard-earth" aria-hidden="true"></div>
+        <figcaption class="dashboard-caption">
+          <a href="https://visibleearth.nasa.gov/collection/1484/blue-marble">Earth imagery · NASA</a>
+          <button id="dashboard-motion" type="button" hidden>Pause rotation</button>
         </figcaption>
       </figure>
     </div>
