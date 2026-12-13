@@ -21,7 +21,10 @@
       4
     ],
     "dateSource": "https://www.officeholidays.com/countries/india/2027",
-    "dateSourceLabel": "2027 holiday listings"
+    "dateSourceLabel": "2027 holiday listings",
+    "dates2027": [
+      "2027-04-07"
+    ]
   },
   {
     "state": "Arunachal Pradesh",
@@ -39,7 +42,16 @@
       "https://commons.wikimedia.org/wiki/File:Apatani_Tribe.jpg",
       "https://upload.wikimedia.org/wikipedia/commons/8/80/Apatani_Tribe.jpg"
     ],
-    "photoCaption": "Apatani community of the Ziro Valley"
+    "photoCaption": "Apatani community of the Ziro Valley",
+    "dates2027": [
+      "2027-07-05"
+    ],
+    "date2027": "5 July, the customary main celebration.",
+    "dateSource": "https://en.wikipedia.org/wiki/Dree_festival",
+    "dateSourceLabel": "Traditional festival date",
+    "months2027": [
+      7
+    ]
   },
   {
     "state": "Assam",
@@ -62,7 +74,12 @@
       4
     ],
     "dateSource": "https://www.officeholidays.com/countries/india/2027",
-    "dateSourceLabel": "2027 holiday listings"
+    "dateSourceLabel": "2027 holiday listings",
+    "dates2027": [
+      "2027-04-14",
+      "2027-04-15",
+      "2027-04-16"
+    ]
   },
   {
     "state": "Chhattisgarh",
@@ -184,7 +201,10 @@
       4
     ],
     "dateSource": "https://www.officeholidays.com/countries/india/2027",
-    "dateSourceLabel": "2027 holiday listings"
+    "dateSourceLabel": "2027 holiday listings",
+    "dates2027": [
+      "2027-04-09"
+    ]
   },
   {
     "state": "Karnataka",
@@ -208,6 +228,15 @@
       "Vijayadashami",
       "दशहरा",
       "Dasara"
+    ],
+    "dates2027": [
+      "2027-10-10"
+    ],
+    "date2027": "10 October, Karnataka’s listed Vijayadashami. The Mysuru programme may span more days.",
+    "dateSource": "https://www.officeholidays.com/countries/india/karnataka/2027",
+    "dateSourceLabel": "Karnataka 2027 holiday listings",
+    "months2027": [
+      10
     ]
   },
   {
@@ -232,7 +261,10 @@
       9
     ],
     "dateSource": "https://www.officeholidays.com/countries/india/2027",
-    "dateSourceLabel": "2027 holiday listings"
+    "dateSourceLabel": "2027 holiday listings",
+    "dates2027": [
+      "2027-09-12"
+    ]
   },
   {
     "state": "Madhya Pradesh",
@@ -280,6 +312,9 @@
       "Vinayaka Chaturthi",
       "गणेश पूजा",
       "गणेश चतुर्थी"
+    ],
+    "dates2027": [
+      "2027-09-04"
     ]
   },
   {
@@ -298,6 +333,15 @@
       "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Kids_in_Traditional_Attire.jpg/960px-Kids_in_Traditional_Attire.jpg",
       "https://commons.wikimedia.org/wiki/File:Kids_in_Traditional_Attire.jpg",
       "https://upload.wikimedia.org/wikipedia/commons/3/34/Kids_in_Traditional_Attire.jpg"
+    ],
+    "dates2027": [
+      "2027-03-22"
+    ],
+    "date2027": "22 March is listed as the second day in Manipur. Local celebrations span additional days.",
+    "dateSource": "https://www.officeholidays.com/countries/india/2027",
+    "dateSourceLabel": "2027 holiday listings",
+    "months2027": [
+      3
     ]
   },
   {
@@ -315,6 +359,15 @@
       "https://upload.wikimedia.org/wikipedia/commons/c/c1/Wangala_drummer_of_garo_tribe.jpg",
       "https://commons.wikimedia.org/wiki/File:Wangala_drummer_of_garo_tribe.jpg",
       "https://upload.wikimedia.org/wikipedia/commons/c/c1/Wangala_drummer_of_garo_tribe.jpg"
+    ],
+    "dates2027": [
+      "2027-11-14"
+    ],
+    "date2027": "14 November, the listed Meghalaya holiday. Check the organiser for the public festival programme.",
+    "dateSource": "https://www.officeholidays.com/countries/india/2027",
+    "dateSourceLabel": "2027 holiday listings",
+    "months2027": [
+      11
     ]
   },
   {
@@ -349,6 +402,24 @@
       "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Hornbill_Festival%2CNagaland_2.jpg/250px-Hornbill_Festival%2CNagaland_2.jpg",
       "https://commons.wikimedia.org/wiki/File:Hornbill_Festival%2CNagaland_2.jpg",
       "https://upload.wikimedia.org/wikipedia/commons/0/0e/Hornbill_Festival%2CNagaland_2.jpg"
+    ],
+    "dates2027": [
+      "2027-12-01",
+      "2027-12-02",
+      "2027-12-03",
+      "2027-12-04",
+      "2027-12-05",
+      "2027-12-06",
+      "2027-12-07",
+      "2027-12-08",
+      "2027-12-09",
+      "2027-12-10"
+    ],
+    "date2027": "1–10 December on the usual annual schedule. Check the organiser for the 2027 programme.",
+    "dateSource": "https://en.wikipedia.org/wiki/Hornbill_Festival",
+    "dateSourceLabel": "Usual annual schedule",
+    "months2027": [
+      12
     ]
   },
   {
@@ -373,7 +444,10 @@
       7
     ],
     "dateSource": "https://www.officeholidays.com/countries/india/2027",
-    "dateSourceLabel": "2027 holiday listings"
+    "dateSourceLabel": "2027 holiday listings",
+    "dates2027": [
+      "2027-07-05"
+    ]
   },
   {
     "state": "Punjab",
@@ -397,7 +471,10 @@
       4
     ],
     "dateSource": "https://www.officeholidays.com/countries/india/2027",
-    "dateSourceLabel": "2027 holiday listings"
+    "dateSourceLabel": "2027 holiday listings",
+    "dates2027": [
+      "2027-04-14"
+    ]
   },
   {
     "state": "Rajasthan",
@@ -441,7 +518,10 @@
       9
     ],
     "dateSource": "https://www.officeholidays.com/countries/india/2027",
-    "dateSourceLabel": "2027 holiday listings"
+    "dateSourceLabel": "2027 holiday listings",
+    "dates2027": [
+      "2027-09-15"
+    ]
   },
   {
     "state": "Tamil Nadu",
@@ -464,7 +544,10 @@
       1
     ],
     "dateSource": "https://www.officeholidays.com/countries/india/2027",
-    "dateSourceLabel": "2027 holiday listings"
+    "dateSourceLabel": "2027 holiday listings",
+    "dates2027": [
+      "2027-01-15"
+    ]
   },
   {
     "state": "Telangana",
@@ -488,7 +571,10 @@
       10
     ],
     "dateSource": "https://www.officeholidays.com/countries/india/2027",
-    "dateSourceLabel": "2027 holiday listings"
+    "dateSourceLabel": "2027 holiday listings",
+    "dates2027": [
+      "2027-10-07"
+    ]
   },
   {
     "state": "Tripura",
@@ -517,6 +603,9 @@
       "Kharchi Pooja",
       "खारची पूजा",
       "Chaturdasha Devata"
+    ],
+    "dates2027": [
+      "2027-07-28"
     ]
   },
   {
@@ -558,7 +647,10 @@
       7
     ],
     "dateSource": "https://www.officeholidays.com/countries/india/2027",
-    "dateSourceLabel": "2027 holiday listings"
+    "dateSourceLabel": "2027 holiday listings",
+    "dates2027": [
+      "2027-07-16"
+    ]
   },
   {
     "state": "West Bengal",
@@ -598,7 +690,38 @@
       "26"
     ],
     "regions": "West Bengal (Kolkata’s pandals, recognised by UNESCO); also Odisha, Assam and Tripura.",
-    "dateSourceLabel": "2027 holiday listings"
+    "dateSourceLabel": "2027 holiday listings",
+    "dates2027": [
+      "2027-10-06",
+      "2027-10-07",
+      "2027-10-08",
+      "2027-10-09",
+      "2027-10-10"
+    ],
+    "datesByState": {
+      "28": [
+        "2027-10-06",
+        "2027-10-07",
+        "2027-10-08",
+        "2027-10-09"
+      ],
+      "21": [
+        "2027-10-06",
+        "2027-10-07",
+        "2027-10-08",
+        "2027-10-09"
+      ],
+      "03": [
+        "2027-10-08",
+        "2027-10-09"
+      ],
+      "26": [
+        "2027-10-06",
+        "2027-10-07",
+        "2027-10-08",
+        "2027-10-10"
+      ]
+    }
   },
   {
     "name": "Holi",
@@ -637,7 +760,32 @@
     ],
     "dateSource": "https://www.officeholidays.com/countries/india/2027",
     "photoCaption": "Lathmar Holi in Nandgaon, Uttar Pradesh",
-    "dateSourceLabel": "2027 holiday listings"
+    "dateSourceLabel": "2027 holiday listings",
+    "dates2027": [
+      "2027-03-21",
+      "2027-03-22",
+      "2027-03-23"
+    ],
+    "datesByState": {
+      "36": [
+        "2027-03-22",
+        "2027-03-23"
+      ],
+      "34": [
+        "2027-03-21",
+        "2027-03-22"
+      ],
+      "24": [
+        "2027-03-22",
+        "2027-03-23"
+      ],
+      "35": [
+        "2027-03-23"
+      ],
+      "28": [
+        "2027-03-22"
+      ]
+    }
   },
   {
     "name": "Sawan Puja and Kanwar Yatra",
@@ -681,14 +829,25 @@
       "Baidyanath"
     ],
     "regions": "Uttarakhand and Uttar Pradesh (Ganga-water pilgrimage); Bihar and Jharkhand (Shravani Mela and the Baidyanath Dham route); Maharashtra and Gujarat follow Amanta Shravan.",
-    "date2027": "Around 19 July–17 August in the North Indian Purnimanta calendar. Amanta Shravan begins later, around early August. Confirm vrat dates with the local panchang.",
+    "date2027": "Around 19 July–17 August in the North Indian Purnimanta calendar. Amanta Shravan begins later, around early August. Confirm vrat dates with the local panchang. The grid marks estimated Mondays for the northern calendar.",
     "months2027": [
       7,
       8
     ],
     "dateSource": "https://eclipse.gsfc.nasa.gov/phase/phases2001.html",
     "photoCaption": "Kanwar pilgrims at Har Ki Pauri, Haridwar",
-    "dateSourceLabel": "Lunar phase reference · NASA"
+    "dateSourceLabel": "Lunar phase reference · NASA",
+    "dates2027": [
+      "2027-07-19",
+      "2027-07-26",
+      "2027-08-02",
+      "2027-08-09",
+      "2027-08-16"
+    ],
+    "datesByState": {
+      "16": [],
+      "09": []
+    }
   },
   {
     "name": "Saraswati Puja (Vasant Panchami)",
@@ -726,7 +885,10 @@
     ],
     "dateSource": "https://www.officeholidays.com/countries/india/2027",
     "photoCaption": "Painting of Saraswati by Raja Ravi Varma",
-    "dateSourceLabel": "2027 holiday listings"
+    "dateSourceLabel": "2027 holiday listings",
+    "dates2027": [
+      "2027-02-11"
+    ]
   },
   {
     "name": "Maha Shivaratri",
@@ -762,7 +924,10 @@
       3
     ],
     "dateSource": "https://www.officeholidays.com/countries/india/2027",
-    "dateSourceLabel": "2027 holiday listings"
+    "dateSourceLabel": "2027 holiday listings",
+    "dates2027": [
+      "2027-03-06"
+    ]
   },
   {
     "name": "Ram Navami",
@@ -798,7 +963,10 @@
     ],
     "dateSource": "https://www.officeholidays.com/countries/india/2027",
     "photoCaption": "Ram Lalla at Ayodhya",
-    "dateSourceLabel": "2027 holiday listings"
+    "dateSourceLabel": "2027 holiday listings",
+    "dates2027": [
+      "2027-04-15"
+    ]
   },
   {
     "name": "Krishna Janmashtami",
@@ -835,7 +1003,20 @@
     ],
     "dateSource": "https://www.officeholidays.com/countries/india/2027",
     "photoCaption": "Painting of Krishna with Yashoda",
-    "dateSourceLabel": "2027 holiday listings"
+    "dateSourceLabel": "2027 holiday listings",
+    "dates2027": [
+      "2027-08-24",
+      "2027-08-25",
+      "2027-08-26"
+    ],
+    "datesByState": {
+      "36": [
+        "2027-08-24"
+      ],
+      "21": [
+        "2027-08-24"
+      ]
+    }
   },
   {
     "name": "Kojagari Lakshmi Puja",
@@ -871,7 +1052,10 @@
       10
     ],
     "dateSource": "https://www.officeholidays.com/countries/india/2027",
-    "dateSourceLabel": "2027 holiday listings"
+    "dateSourceLabel": "2027 holiday listings",
+    "dates2027": [
+      "2027-10-15"
+    ]
   },
   {
     "name": "Diwali and Lakshmi Puja",
@@ -912,7 +1096,29 @@
       10
     ],
     "dateSource": "https://www.officeholidays.com/countries/india/2027",
-    "dateSourceLabel": "2027 holiday listings"
+    "dateSourceLabel": "2027 holiday listings",
+    "dates2027": [
+      "2027-10-28",
+      "2027-10-29",
+      "2027-10-30"
+    ],
+    "datesByState": {
+      "36": [
+        "2027-10-29"
+      ],
+      "24": [
+        "2027-10-29"
+      ],
+      "35": [
+        "2027-10-29"
+      ],
+      "34": [
+        "2027-10-29"
+      ],
+      "10": [
+        "2027-10-29"
+      ]
+    }
   },
   {
     "name": "Kali Puja",
@@ -947,7 +1153,10 @@
     ],
     "dateSource": "https://www.officeholidays.com/countries/india/2027",
     "photoCaption": "Kali image in Santipur, West Bengal",
-    "dateSourceLabel": "2027 holiday listings"
+    "dateSourceLabel": "2027 holiday listings",
+    "dates2027": [
+      "2027-10-28"
+    ]
   },
   {
     "name": "Govardhan Puja",
@@ -983,7 +1192,10 @@
     ],
     "dateSource": "https://www.officeholidays.com/countries/india/2027",
     "photoCaption": "Shrinathji of Nathdwara",
-    "dateSourceLabel": "2027 holiday listings"
+    "dateSourceLabel": "2027 holiday listings",
+    "dates2027": [
+      "2027-10-30"
+    ]
   },
   {
     "name": "Karam Puja",
@@ -1018,7 +1230,10 @@
       9
     ],
     "dateSource": "https://www.officeholidays.com/countries/india/2027",
-    "dateSourceLabel": "2027 holiday listings"
+    "dateSourceLabel": "2027 holiday listings",
+    "dates2027": [
+      "2027-09-11"
+    ]
   },
   {
     "name": "Savitri Brata",
@@ -1049,7 +1264,10 @@
     ],
     "dateSource": "https://www.officeholidays.com/countries/india/2027",
     "photoCaption": "Illustration of Savitri and Satyavan",
-    "dateSourceLabel": "2027 holiday listings"
+    "dateSourceLabel": "2027 holiday listings",
+    "dates2027": [
+      "2027-06-04"
+    ]
   },
   {
     "name": "Raja Parba",
@@ -1079,6 +1297,11 @@
       6
     ],
     "dateSource": "https://www.officeholidays.com/countries/india/2027",
-    "dateSourceLabel": "2027 holiday listings"
+    "dateSourceLabel": "2027 holiday listings",
+    "dates2027": [
+      "2027-06-14",
+      "2027-06-15",
+      "2027-06-16"
+    ]
   }
 ]

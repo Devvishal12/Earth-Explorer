@@ -33,6 +33,23 @@
   .festival-details figure,.festival-details dl{margin:0}
   .festival-details dt{font-weight:650}
   .festival-details dd{margin:0 0 10px}
+  .festival-month-nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .festival-month-nav h3{margin:0;font-size:1.08rem}
+  .festival-month-nav button,#festival-clear-date{padding:6px 8px;border:1px solid var(--field-line);border-radius:8px;color:var(--ink);background:var(--surface-alt)}
+  .festival-month-nav button:disabled{opacity:.42}
+  .festival-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-block:10px}
+  .festival-weekday{text-align:center;font-size:.8rem;color:var(--muted)}
+  .festival-day{display:flex;flex-direction:column;align-items:start;gap:3px;min-height:64px;min-width:0;padding:5px;border:1px solid var(--field-line);border-radius:6px;color:var(--ink);background:var(--surface);text-align:start}
+  button.festival-day{cursor:pointer;border-color:var(--accent-2,var(--accent));background:var(--surface-alt)}
+  button.festival-day[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:-2px}
+  .festival-day-name{font-size:.7rem;line-height:1.2;overflow-wrap:anywhere}
+  .festival-day-total{display:none;font-size:.75rem;font-weight:650}
+  .festival-date-note{font-size:.87rem;color:var(--muted)}
+  @media(max-width:650px){
+    .festival-day{min-height:48px;padding:3px}
+    .festival-day-name{display:none}
+    .festival-day-total{display:block}
+  }
   .festival-details img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:8px}
   .festival-details figcaption{margin-top:4px;font-size:.78rem}
   .festival-photo{aspect-ratio:3/2;border-radius:8px;background:url(assets/bihar-festivals.webp) top / 100% 300%}
@@ -70,9 +87,19 @@
     <option value="">All months</option>
   </select></label>
   </div>
-  <p id="festival-count" role="status">3 festivals</p>
+  <div id="festival-month-view" hidden>
+    <div class="festival-month-nav">
+      <button id="festival-prev-month" type="button" aria-label="Previous month">←</button>
+      <h3 id="festival-grid-title" aria-live="polite"></h3>
+      <button id="festival-next-month" type="button" aria-label="Next month">→</button>
+    </div>
+    <div id="festival-grid" class="festival-grid" aria-labelledby="festival-grid-title"></div>
+    <p id="festival-grid-note" class="festival-date-note">Dated events appear on the grid. The festival list also includes entries with seasonal timing.</p>
+    <button id="festival-clear-date" type="button" hidden>Show all festivals for this month</button>
+  </div>
+  <p id="festival-count" role="status" tabindex="-1">3 festivals</p>
   <div class="festival-list">
-    <details data-country="IND" data-state="34" data-months="11" data-search="छठ छठ पूजा chhat chhath pooja patna ganga">
+    <details data-country="IND" data-state="34" data-months="11" data-dates="2027-11-04 2027-11-05" data-search="छठ छठ पूजा chhat chhath pooja patna ganga">
       <summary>Chhath Puja <small>Bihar · 4–5 November 2027</small></summary>
       <div class="festival-details">
         <figure>

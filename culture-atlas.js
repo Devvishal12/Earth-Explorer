@@ -20,6 +20,19 @@ const festivalState = document.getElementById('festival-state');
 const festivalMonth = document.getElementById('festival-month');
 const festivalCount = document.getElementById('festival-count');
 const festivalList = document.querySelector('.festival-list');
+const festivalMonthView = document.getElementById('festival-month-view');
+const festivalGrid = document.getElementById('festival-grid');
+const festivalGridTitle = document.getElementById('festival-grid-title');
+const festivalGridNote = document.getElementById('festival-grid-note');
+const festivalPrevMonth = document.getElementById('festival-prev-month');
+const festivalNextMonth = document.getElementById('festival-next-month');
+const festivalClearDate = document.getElementById('festival-clear-date');
+const festivalDatesByState = new WeakMap();
+const festivalYear = 2027;
+const dateName = new Intl.DateTimeFormat('en',{dateStyle:'long',timeZone:'UTC'});
+let gridMonth = 1;
+let selectedDate;
+
 const monthName = new Intl.DateTimeFormat('en',{month:'long',timeZone:'UTC'});
 const calendarCountries = new Map([['IND','India']]);
 const calendarStates = new Map([['34','Bihar']]);
@@ -29,24 +42,118 @@ function calendarMonth(month) {
   return monthName.format(new Date(Date.UTC(2000,month-1,1)));
 }
 
-function filterFestivals() {
+function eventDates(event, state) {
+  return festivalDatesByState.get(event)?.[state] || event.dataset.dates?.split(' ').filter(Boolean) || [];
+}
+
+function festivalDayName(day) {
+  return dateName.format(new Date(day + 'T00:00:00Z'));
+}
+
+function renderFestivalGrid(events, state) {
+  const dates = new Map();
+  for (const event of events) {
+    const summary = event.querySelector('summary');
+    const name = summary.firstChild.textContent.trim();
+    for (const day of eventDates(event,state)) {
+      if (Number(day.slice(5,7)) !== gridMonth) continue;
+      if (!dates.has(day)) dates.set(day,[]);
+      dates.get(day).push(name);
+    }
+  }
+  festivalMonthView.hidden = false;
+  festivalGridTitle.textContent = calendarMonth(gridMonth) + ' ' + festivalYear;
+  festivalPrevMonth.disabled = gridMonth === 1;
+  festivalNextMonth.disabled = gridMonth === 12;
+  festivalClearDate.hidden = !selectedDate;
+  festivalGridNote.textContent = dates.size
+    ? 'Select a marked date for festival details. A number on a date shows how many events it has.'
+    : 'No dated events match this month. Festivals with seasonal timing can still appear below.';
+  festivalGrid.replaceChildren();
+  for (const weekday of ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']) {
+    const header = document.createElement('span');
+    header.className = 'festival-weekday';
+    header.textContent = weekday;
+    festivalGrid.append(header);
+  }
+  const first = new Date(Date.UTC(festivalYear,gridMonth-1,1));
+  const start = (first.getUTCDay()+6)%7;
+  const length = new Date(Date.UTC(festivalYear,gridMonth,0)).getUTCDate();
+  for (let offset = 0; offset < start; offset++) festivalGrid.append(document.createElement('span'));
+  for (let day = 1; day <= length; day++) {
+    const iso = new Date(Date.UTC(festivalYear,gridMonth-1,day)).toISOString().slice(0,10);
+    const marked = dates.get(iso);
+    const cell = document.createElement(marked ? 'button' : 'span');
+    cell.className = 'festival-day';
+    cell.textContent = String(day);
+    if (marked) {
+      cell.type = 'button';
+      cell.setAttribute('aria-label',festivalDayName(iso) + ' · ' + marked.join(', '));
+      cell.setAttribute('aria-pressed',String(iso === selectedDate));
+      const names = document.createElement('span');
+      names.className = 'festival-day-name';
+      names.textContent = marked[0] + (marked.length > 1 ? ' +' + (marked.length-1) : '');
+      const total = document.createElement('span');
+      total.className = 'festival-day-total';
+      total.setAttribute('aria-hidden','true');
+      total.textContent = String(marked.length);
+      cell.append(names,total);
+      cell.addEventListener('click',() => {
+        selectedDate = iso;
+        showFestivalResults();
+        festivalCount.focus();
+      });
+    }
+    festivalGrid.append(cell);
+  }
+}
+
+function showFestivalResults() {
   const {value:month} = festivalMonth;
   const {value:country} = festivalCountry;
   const {value:state} = festivalState;
   const terms = festivalSearch.value.normalize('NFC').toLowerCase().trim().split(/\s+/).filter(Boolean);
-  let visible = 0;
-  for (const event of festivalList.children) {
-    const regions = (event.dataset.state || '').split(' ');
+  const matches = [...festivalList.children].filter(event => {
+    const states = (event.dataset.state || '').split(' ');
     const text = event.dataset.search || event.querySelector('summary').textContent;
-    event.hidden = Boolean(country && country !== event.dataset.country || state && !regions.includes(state) ||
-      month && !event.dataset.months.split(' ').includes(month) ||
-      !terms.every(term => text.normalize('NFC').toLowerCase().includes(term)));
-    if (event.hidden) event.open = false;
-    else visible++;
+    return (!country || country === event.dataset.country) && (!state || states.includes(state)) &&
+      terms.every(term => text.normalize('NFC').toLowerCase().includes(term));
+  });
+  if (month) gridMonth = Number(month);
+  else if (!selectedDate) {
+    const firstMatch = matches.flatMap(event => eventDates(event,state)).sort()[0];
+    gridMonth = firstMatch ? Number(firstMatch.slice(5,7)) : 1;
   }
-  festivalCount.textContent = visible ? visible + (visible === 1 ? ' festival' : ' festivals') :
-    'No festivals listed for these filters.';
+  const visibleEvents = new Set(matches.filter(event =>
+    selectedDate ? eventDates(event,state).includes(selectedDate) :
+      !month || event.dataset.months.split(' ').includes(month)));
+  for (const event of festivalList.children) {
+    event.hidden = !visibleEvents.has(event);
+    if (event.hidden) event.open = false;
+    else if (selectedDate) event.open = true;
+  }
+  const visible = visibleEvents.size;
+  const total = visible ? visible + (visible === 1 ? ' festival' : ' festivals') : 'No festivals listed for these filters.';
+  festivalCount.textContent = selectedDate ? festivalDayName(selectedDate) + ' · ' + total : total;
+  renderFestivalGrid(matches,state);
 }
+
+function filterFestivals() {
+  selectedDate = undefined;
+  showFestivalResults();
+}
+
+function showMonth(month) {
+  festivalMonth.value = month;
+  filterFestivals();
+}
+
+festivalPrevMonth.addEventListener('click',() => showMonth(gridMonth-1));
+festivalNextMonth.addEventListener('click',() => showMonth(gridMonth+1));
+festivalClearDate.addEventListener('click',() => {
+  showMonth(gridMonth);
+  festivalCount.focus();
+});
 
 function addFestival(record) {
   const {stateId,state,name,months,when,where,history,source,photo} = record;
@@ -54,6 +161,8 @@ function addFestival(record) {
   entry.dataset.country = record.countryId || 'IND';
   if (stateId) entry.dataset.state = [stateId,...(record.stateIds || [])].join(' ');
   entry.dataset.months = (record.months2027 || months).join(' ');
+  if (record.dates2027) entry.dataset.dates = record.dates2027.join(' ');
+  if (record.datesByState) festivalDatesByState.set(entry,record.datesByState);
   entry.dataset.search = [name,state,record.country,record.regions,where,...(record.aliases || [])].filter(Boolean).join(' ');
   const title = document.createElement('summary');
   const subtitle = document.createElement('small');
