@@ -186,16 +186,24 @@ function renderElectionDates(record, path, [last,next], scale, compared) {
     else if (path && entry) appendSource(cell,'World Factbook archive',archive + path);
   };
   sourceFor(last,previous);
-  if (previous?.blocs?.length) {
-    const list = document.createElement('ul');
-    for (const [label,seats] of previous.blocs) {
-      const item = document.createElement('li');
-      item.textContent = label + ' · ' + seats + ' seats';
-      list.append(item);
-    }
-    last.append(list);
-    appendSource(last,'Alliance or opposition totals',previous.blocSource);
+  const alignment = previous?.alignment;
+  const list = document.createElement('ul');
+  list.className = 'politics-alignment';
+  for (const [role,bloc] of [
+    ['Ruling party or coalition',alignment?.government],
+    ['Opposition total',alignment?.oppositionLabel ? null : alignment?.opposition],
+    ...(alignment?.oppositionLabel ? [[alignment.oppositionLabel,alignment.opposition]] : []),
+    ['Other elected seats',alignment?.other],
+  ]) {
+    if (role === 'Other elected seats' && !bloc) continue;
+    const item = document.createElement('li');
+    item.textContent = bloc
+      ? role + ' · ' + bloc[0] + ' · ' + bloc[1] + (bloc[1] === 1 ? ' seat' : ' seats')
+      : role + ' · Unknown';
+    list.append(item);
   }
+  last.append(list);
+  appendSource(last,'Government and opposition sources',alignment?.source);
   renderSeatChart(last,previous,scale,compared);
   const expected = previous === ipu && ipu?.next ? ipu : archived;
   next.textContent = hasFutureDate(expected?.next)
