@@ -45,3 +45,5 @@ The globe loads a small poster and 1024×512 texture first. Detailed textures lo
 ## Historical boundaries
 
 The History timeline updates the boundary year when an event is selected. The year field also accepts a specific BCE or CE year. Boundaries and polity records come from [AtlasPI](https://atlaspi.it/docs), with a bundled 250 BCE extract for the Maurya example. Extents are approximate and may represent part of a polity's wider lifespan. Clicking a polygon opens its sources and any boundary reference year provided by the catalog.
+
+Boundary time-lapse samples the selected date range and loads each year before moving on. The Maurya preset includes 300 BCE and 200 BCE extents extracted from [Historical Basemaps](https://github.com/aourednik/historical-basemaps) by André Ourednik and contributors. The extracted coordinates are distributed with the [upstream GPL v3 license](assets/history-maurya-geometry-LICENSE.txt).

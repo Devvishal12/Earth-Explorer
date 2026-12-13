@@ -35,3 +35,11 @@
 .history-boundary-picker{display:grid;gap:4px;margin:8px 0;font-size:.85rem}
 .history-boundary-picker select{width:100%;min-width:0}
 .history-detail ul{margin:6px 0;padding-inline-start:20px}
+
+.history-playback{margin:12px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.history-playback summary{cursor:pointer;font-weight:650}
+.history-playback .history-filters{margin:10px 0}
+.history-playback .history-filters label{flex-basis:100px;min-width:0}
+.history-playback input[type=number]{display:block;width:100%;margin-top:4px;padding:7px 10px;border:1px solid var(--field-line);border-radius:8px;background:var(--surface-alt);color:var(--ink)}
+.history-playback .history-timeline{margin-top:9px}
+#history-playback-slider{display:block;width:100%;margin:8px 0 4px;accent-color:var(--accent)}

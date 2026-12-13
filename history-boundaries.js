@@ -1,3 +1,5 @@
+import {mountBoundaryPlayback} from './history-playback.js';
+
 const atlas = 'https://atlaspi.it';
 const types = new Set([
   'empire','kingdom','sultanate','dynasty','khanate','caliphate','republic','city-state',
@@ -35,6 +37,7 @@ export function mountHistoricalBoundaries(L,map) {
   const detail = document.getElementById('history-polity');
   if (!map) {
     form.hidden = true;
+    document.getElementById('history-playback').hidden = true;
     return () => {};
   }
 
@@ -46,7 +49,8 @@ export function mountHistoricalBoundaries(L,map) {
   let chosenPath;
   let mapRequest;
   let profileRequest;
-  let timer;
+  let pending;
+  let mauryaExtents;
 
   function resetProfile() {
     profileRequest?.abort();
@@ -81,6 +85,14 @@ export function mountHistoricalBoundaries(L,map) {
     const mapSource = element('li','Boundary data · ');
     mapSource.append(sourceLink('AtlasPI record',atlas + '/v1/entities/' + feature.id));
     citation.append(mapSource);
+    if (feature.properties.extentYear) {
+      const reference = element('li','Dated geometry · ');
+      const age = Math.abs(feature.properties.extentYear);
+      reference.append(sourceLink('Historical Basemaps, ' + age + ' BCE',
+        'https://github.com/aourednik/historical-basemaps/blob/master/geojson/world_bc' + age + '.geojson'));
+      citation.append(reference);
+      notes.textContent = 'Approximate reconstruction dated to ' + formatYear(feature.properties.extentYear) + '.';
+    }
     if (feature.id === 37) {
       const entry = element('li','');
       entry.append(sourceLink('Britannica · Mauryan Empire','https://www.britannica.com/topic/Mauryan-empire'));
@@ -104,7 +116,7 @@ export function mountHistoricalBoundaries(L,map) {
       if (feature.id !== 37) {
         description.textContent = info.capital?.name ? 'Recorded capital · ' + info.capital.name : 'Capital unavailable in this record.';
       }
-      if (Number.isInteger(info.boundary_reference_year) && info.boundary_reference_year !== 0) {
+      if (!data.extentYear && Number.isInteger(info.boundary_reference_year) && info.boundary_reference_year !== 0) {
         notes.textContent = 'Approximate extent. Boundary reference year · ' + formatYear(info.boundary_reference_year) + '.';
       }
       const seen = new Set();
@@ -141,52 +153,76 @@ export function mountHistoricalBoundaries(L,map) {
       : 'No mapped historical boundaries for ' + formatYear(year) + '.';
   }
 
+  async function loadYear(year,signal) {
+    const url = year === -250 ? './assets/history-250-bce.geojson' : atlas + '/v1/export/geojson?year=' + year;
+    const collection = await readJSON(url,signal);
+    if (!Array.isArray(collection.features)) throw new Error('Invalid boundary data');
+    if (year === -300 || year === -200) {
+      mauryaExtents ??= readJSON('./assets/history-maurya-extents.json',AbortSignal.timeout(8000))
+        .catch(() => { mauryaExtents = undefined; return {}; });
+      const geometry = (await mauryaExtents)[year];
+      const maurya = collection.features.find(feature => feature.id === 37);
+      if (geometry && maurya) {
+        maurya.geometry = geometry;
+        maurya.properties.extentYear = year;
+      }
+    }
+    return collection;
+  }
+
   function showYear(year) {
     yearField.value = String(Math.abs(year));
     eraField.value = year < 0 ? 'bce' : 'ce';
-    if (requested === year) return;
+    if (requested === year) return pending ?? cache.has(year);
     requested = year;
-    clearTimeout(timer);
     mapRequest?.abort();
+    pending = undefined;
     resetProfile();
     layer.clearLayers();
     if (year < -4500 || year > 2024) {
       status.textContent = 'Boundary catalog covers 4500 BCE to 2024 CE. Event markers are still available.';
-      return;
+      return false;
     }
     if (cache.has(year)) {
       draw(cache.get(year),year);
-      return;
+      return true;
     }
 
     status.textContent = 'Loading boundaries for ' + formatYear(year) + '…';
-    timer = setTimeout(async () => {
-      const request = new AbortController();
-      mapRequest = request;
-      const url = year === -250 ? './assets/history-250-bce.geojson' : atlas + '/v1/export/geojson?year=' + year;
-      try {
-        const collection = await readJSON(url,AbortSignal.any([request.signal,AbortSignal.timeout(12000)]));
-        if (request.signal.aborted) return;
-        if (!Array.isArray(collection.features)) throw new Error('Invalid boundary data');
+    const request = new AbortController();
+    mapRequest = request;
+    pending = loadYear(year,AbortSignal.any([request.signal,AbortSignal.timeout(12000)]))
+      .then(collection => {
+        if (request.signal.aborted) return false;
         cache.set(year,collection);
-        if (cache.size > 6) cache.delete(cache.keys().next().value);
+        if (cache.size > 24) cache.delete(cache.keys().next().value);
         draw(collection,year);
-      } catch {
-        if (request.signal.aborted) return;
+        return true;
+      }).catch(() => {
+        if (request.signal.aborted) return false;
         requested = undefined;
         status.textContent = 'Boundary data unavailable for ' + formatYear(year) + '. Use Show boundaries to retry.';
-      }
-    },180);
+        return false;
+      }).finally(() => {
+        if (mapRequest === request) pending = undefined;
+      });
+    return pending;
+  }
+
+  const playback = mountBoundaryPlayback(showYear,() => map.setView([25,76],4,{animate:false}));
+  function selectYear(year) {
+    playback.stop();
+    return showYear(year);
   }
 
   form.addEventListener('submit',event => {
     event.preventDefault();
-    showYear(Number(yearField.value) * (eraField.value === 'bce' ? -1 : 1));
+    selectYear(Number(yearField.value) * (eraField.value === 'bce' ? -1 : 1));
   });
   form.querySelectorAll('[data-boundary-year]').forEach(button => {
     button.addEventListener('click',() => {
       const year = Number(button.dataset.boundaryYear);
-      showYear(year);
+      selectYear(year);
       if (year === -250) map.setView([25,76],4,{animate:false});
     });
   });
@@ -194,5 +230,5 @@ export function mountHistoricalBoundaries(L,map) {
     const match = paths.get(select.value);
     if (match) inspect(match.feature,match.shape,true);
   });
-  return showYear;
+  return selectYear;
 }
