@@ -2,9 +2,6 @@ import {getPlaceData,findPlaceCountry} from './place-data.js';
 import {query} from './city-data.js';
 
 const picker = document.getElementById('politics-country');
-const comparePicker = document.getElementById('politics-compare-country');
-const comparison = document.getElementById('politics-comparison');
-const comparisonRows = comparison.querySelector('table').rows;
 const governmentFilter = document.getElementById('politics-government-filter');
 const legend = document.getElementById('politics-legend');
 const reset = document.getElementById('politics-reset');
@@ -111,17 +108,20 @@ function currentOfficeholders(claims, property, today) {
   return [...new Set(selected.map(claim => claim.mainsnak.datavalue.value.id))];
 }
 
-async function renderLeaders(country, cells, cancellation) {
+async function loadPoliticalEntity(country, signal) {
+  const result = await query(wikidata,{
+    action:'wbgetentities', sites:'enwiki', titles:country.article.replaceAll('_',' '), redirects:'yes', props:'claims',
+  },signal);
+  return Object.values(result.entities || {}).find(item => item.claims);
+}
+
+async function renderLeaders(entityRequest, cells, cancellation, signal) {
   const officeProperties = ['P35','P6'];
   const titleProperties = ['P1906','P1313'];
-  const signal = AbortSignal.any([cancellation,AbortSignal.timeout(12000)]);
   let entity;
   cells.forEach(cell => { cell.textContent = 'Checking officeholders…'; });
   try {
-    const result = await query(wikidata,{
-      action:'wbgetentities', sites:'enwiki', titles:country.article.replaceAll('_',' '), redirects:'yes', props:'claims',
-    },signal);
-    entity = Object.values(result.entities || {}).find(item => item.claims);
+    entity = await entityRequest;
     const today = new Date().toISOString().slice(0,10);
     const groups = officeProperties.map(property => currentOfficeholders(entity?.claims,property,today));
     const titles = titleProperties.map(property => currentOfficeholders(entity?.claims,property,today)[0]);
@@ -147,6 +147,163 @@ async function renderLeaders(country, cells, cancellation) {
   }
 }
 
+const historyEvent = document.getElementById('politics-history-event');
+const historyDate = document.getElementById('politics-history-date');
+const historyCoverage = document.getElementById('politics-history-coverage');
+const historyResult = document.getElementById('politics-history-result');
+const historyLeaders = ['state','government'].map(role => document.getElementById('politics-history-' + role));
+
+function datedOfficeholders(claims, property, day) {
+  const date = (claim,key) => claim.qualifiers?.[key]?.[0]?.datavalue?.value;
+  const candidates = (claims?.[property] || []).flatMap(claim => {
+    const person = claim.mainsnak?.datavalue?.value?.id;
+    const start = date(claim,'P580');
+    const end = date(claim,'P582');
+    if (!person || claim.rank === 'deprecated' || start?.precision !== 11 ||
+        (end && end.precision !== 11)) return [];
+    const from = start.time.slice(1,11);
+    if (from > day || (end && end.time.slice(1,11) <= day)) return [];
+    return [{person,from}];
+  });
+  const latest = candidates.map(entry => entry.from).sort().at(-1);
+  return [...new Set(candidates.filter(entry => entry.from === latest).map(entry => entry.person))];
+}
+
+async function renderPoliticalHistory(country, archiveRequest, latest, path, entityRequest, cancellation) {
+  const today = new Date().toISOString().slice(0,10);
+  historyCoverage.textContent = 'Loading election history…';
+  historyEvent.disabled = true;
+  historyEvent.replaceChildren();
+  historyResult.replaceChildren();
+  historyDate.max = today;
+  historyDate.value = today;
+  historyDate.onchange = null;
+  historyEvent.onchange = null;
+  historyLeaders.forEach(cell => { cell.textContent = 'Checking dated records…'; });
+  const archiveByCountry = await archiveRequest;
+  if (cancellation.aborted) return;
+  const data = archiveByCountry[country.id === 'KOS' ? 'XKX' : country.id];
+  const india = country.id === 'IND';
+  const electionSources = india ? [
+    ['Election Commission of India','https://www.eci.gov.in/statistical-reports'],
+    ['Lok Sabha · Leaders of the Opposition','https://sansad.in/ls/about/leader-of-opposition'],
+    ['Indian general elections chronology','https://en.wikipedia.org/wiki/List_of_Indian_general_elections'],
+  ] : [['ParlGov · Elections and cabinets','https://www.parlgov.org/data/']];
+  const officeSources = [
+    ['Former Presidents of India','https://www.presidentofindia.gov.in/former-presidents'],
+    ['Former Prime Ministers of India','https://www.pmindia.gov.in/en/former-prime-ministers/'],
+  ];
+  const rows = (data?.elections || []).map(([day,winner,government,opposition,outside,state,primeMinister,label]) =>
+    ({day,winner,government,opposition,outside,state,primeMinister,label:(label || day) + ' · Election',sources:electionSources}));
+  const recorded = latest?.date?.split(/\s+(?:–|-|to)\s+/i).at(-1);
+  const stamp = recorded && !/^\d{4}$/.test(recorded) ? Date.parse(recorded) : NaN;
+  const day = Number.isFinite(stamp) ? new Date(stamp).toISOString().slice(0,10) : '';
+  const year = /\b\d{4}\b/.exec(latest?.date || '')?.[0];
+  if (latest?.date && (day || year) && (day || year) <= today &&
+      !rows.some(row => day ? row.day === day || (india && row.day.startsWith(year)) : row.day.startsWith(year))) {
+    const parties = (latest.parties || []).filter(([name,seats]) => seats > 0 && !/^(other|independent|vacan)/i.test(name));
+    const high = Math.max(0,...parties.map(([,seats]) => seats));
+    const winners = parties.filter(([,seats]) => seats === high);
+    const alignment = latest.alignment;
+    rows.push({
+      day, year, label:latest.date + ' · Recorded election',
+      winner:winners.map(([name,seats]) => name + ' · ' + seats + ' seats').join(' / '),
+      government:alignment?.government?.join(' · '),
+      opposition:alignment?.oppositionLabel ? alignment.opposition?.join(' · ') : null,
+      oppositionTotal:alignment?.opposition?.join(' · '),
+      sources:[
+        [latest.url ? 'IPU Parline' : 'World Factbook archive', latest.url || (path && archive + path)],
+        ['Government and opposition sources',alignment?.source],
+        ...(alignment?.additionalSources || []),
+      ],
+    });
+  }
+  for (const [day,label,state,primeMinister] of data?.milestones || []) {
+    rows.push({day,label:day.slice(0,4) + ' · ' + label,state,primeMinister,milestone:true,
+      sources:[['India’s parliamentary history','https://sansad.in/ls/about/history']]});
+  }
+  rows.sort((a,b) => (b.day || b.year).localeCompare(a.day || a.year));
+  historyCoverage.textContent = india
+    ? 'Independence in 1947, republic in 1950 and Lok Sabha elections from 1951–52. Election entries show the first post-election administration.'
+    : data
+      ? 'Recorded national elections and early post-election cabinets. Coverage varies by country and year.'
+      : 'The timeline shows any available recent election. Earlier officeholders can be looked up by date when dated records are available.';
+  historyEvent.replaceChildren(...(rows.length ? rows.map((row,index) => new Option(row.label,index))
+    : [new Option('No dated election record available','')]));
+  historyEvent.disabled = !rows.length;
+
+  let lookup = 0;
+  async function showOfficeholders() {
+    const day = historyDate.value;
+    const ticket = ++lookup;
+    const known = rows.find(row => row.day === day && row.state && row.primeMinister);
+    if (known || !day || day > today) {
+      historyLeaders.forEach((cell,index) => {
+        cell.textContent = (index ? known?.primeMinister : known?.state) || 'Unknown';
+        if (known) appendSource(cell,...officeSources[index]);
+      });
+      return;
+    }
+    historyLeaders.forEach(cell => { cell.textContent = 'Checking dated records…'; });
+    let entity;
+    let names = {};
+    let groups = [[],[]];
+    try {
+      entity = await entityRequest;
+      groups = ['P35','P6'].map(property => day === today
+        ? currentOfficeholders(entity?.claims,property,day)
+        : datedOfficeholders(entity?.claims,property,day));
+      const ids = [...new Set(groups.flat())];
+      if (ids.length && !cancellation.aborted && ticket === lookup) {
+        const result = await query(wikidata,{
+          action:'wbgetentities',ids:ids.join('|'),props:'labels',languages:'en',languagefallback:'1',
+        },AbortSignal.any([cancellation,AbortSignal.timeout(12000)]));
+        names = result.entities || {};
+      }
+    } catch {
+      // A missing record or request must never substitute the current leader for a historical one.
+    }
+    if (cancellation.aborted || ticket !== lookup) return;
+    historyLeaders.forEach((cell,index) => {
+      cell.textContent = groups[index].map(id => names[id]?.labels?.en?.value).filter(Boolean).join(' and ') || 'Unknown';
+      appendSource(cell,'Wikidata · Officeholder records',entity && wikidata + '/wiki/' + entity.id + (index ? '#P6' : '#P35'));
+    });
+  }
+
+  function showEvent() {
+    const row = rows[Number(historyEvent.value)];
+    historyResult.replaceChildren();
+    if (row && !row.milestone) {
+      const fields = [
+        ['Most seats won',row.winner],
+        ['Ruling party or coalition',row.government],
+        ['Official opposition',row.opposition],
+        ...(row.outside ? [['Largest party outside the first cabinet',row.outside]] : []),
+        ...(row.oppositionTotal && !row.opposition ? [['Opposition seats',row.oppositionTotal]] : []),
+      ];
+      for (const [label,value] of fields) {
+        const term = document.createElement('dt');
+        const detail = document.createElement('dd');
+        term.textContent = label;
+        detail.textContent = value || 'Unknown';
+        historyResult.append(term,detail);
+      }
+    }
+    if (row?.sources?.some(([,url]) => url)) {
+      const term = document.createElement('dt');
+      const detail = document.createElement('dd');
+      term.textContent = 'Sources';
+      for (const [label,url] of row.sources) appendSource(detail,label,url);
+      historyResult.append(term,detail);
+    }
+    historyDate.value = row?.day || (row ? '' : today);
+    showOfficeholders();
+  }
+  historyDate.onchange = showOfficeholders;
+  historyEvent.onchange = showEvent;
+  showEvent();
+}
+
 function hasFutureDate(text) {
   const year = /\b(20\d{2})\b/.exec(text || '');
   if (!year) return false;
@@ -165,11 +322,11 @@ function recordedElection(record) {
   return ipu?.date && !(endDate(archived?.date) > endDate(ipu.date)) ? ipu : archived;
 }
 
-function renderSeatChart(cell, election, scale, compared) {
+function renderSeatChart(cell, election, scale) {
   const parties = election?.parties || [];
   if (!parties.length) return;
   const chart = document.createElement('div');
-  chart.className = compared ? 'election-bars compared' : 'election-bars';
+  chart.className = 'election-bars';
   if (election.voteNote) {
     const note = document.createElement('small');
     note.textContent = election.voteNote;
@@ -414,7 +571,7 @@ function mountStatePolitics(indiaRecords, regionalPolitics, directory) {
   };
 }
 
-function renderElectionDates(record, path, [last,next], scale, compared) {
+function renderElectionDates(record, path, [last,next], scale) {
   const archived = record?.archive;
   const ipu = record?.ipu;
   const previous = recordedElection(record);
@@ -444,7 +601,7 @@ function renderElectionDates(record, path, [last,next], scale, compared) {
   last.append(list);
   appendSource(last,'Government and opposition sources',alignment?.source);
   for (const [label,url] of alignment?.additionalSources || []) appendSource(last,label,url);
-  renderSeatChart(last,previous,scale,compared);
+  renderSeatChart(last,previous,scale);
   const expected = previous === ipu && ipu?.next ? ipu : archived;
   next.textContent = hasFutureDate(expected?.next)
     ? expected.next + ' · Expected'
@@ -506,63 +663,44 @@ async function mountPolitics() {
 
   let map;
   let active;
-  let compared;
-  let comparisonRequest;
+  let profileRequest;
+  let historyArchive;
   const layers = new Map();
   function select(id) {
-    comparisonRequest?.abort();
+    profileRequest?.abort();
     if (active) active.setStyle(styleFor(active.feature.id));
-    if (compared) compared.setStyle(styleFor(compared.feature.id));
     active = layers.get(id);
     const country = countryById.get(id);
     picker.value = country ? id : '';
-    if (!country || comparePicker.value === id) comparePicker.value = '';
-    for (const option of comparePicker.options) option.disabled = Boolean(country && option.value === id);
-    comparePicker.disabled = !country;
-    const second = countryById.get(comparePicker.value);
-    compared = layers.get(comparePicker.value);
-    comparison.hidden = !second;
-    panel.hidden = !country || Boolean(second);
-    setRegionalCountry(second ? undefined : country);
-    if (!panel.hidden) {
+    panel.hidden = !country;
+    setRegionalCountry(country);
+    if (country) {
       slider.scrollLeft = 0;
       syncCardNavigation();
     }
-    comparison.parentElement.classList.toggle('politics-comparing',Boolean(second));
     map?.invalidateSize({pan:false});
     if (!country) {
       if (map) map.fitBounds(world,{animate:animated});
       return;
     }
-    comparisonRequest = new AbortController();
-    if (second) {
-      const pair = [country,second];
-      const scale = Math.max(1,...pair.flatMap(entry =>
-        (recordedElection(electionRecords[entry.id])?.parties || []).map(([,seats]) => seats)));
-      pair.forEach((entry, index) => {
-        const fields = Array.from(comparisonRows,row => row.cells[index+1]);
-        renderFacts(entry,profiles?.[entry.id],fields);
-        renderLeaders(entry,fields.slice(5,7),comparisonRequest.signal);
-        renderElectionDates(electionRecords[entry.id],profiles?.[entry.id]?.[3],fields.slice(7,9),scale,Boolean(index));
-      });
-    } else {
-      renderFacts(country,profiles?.[id],[heading,government,legislature,elections,source]);
-      renderLeaders(country,leaderCells,comparisonRequest.signal);
-      const scale = Math.max(1,...(recordedElection(electionRecords[id])?.parties || []).map(([,seats]) => seats));
-      renderElectionDates(electionRecords[id],profiles?.[id]?.[3],electionDates,scale,false);
-    }
+    profileRequest = new AbortController();
+    const cancellation = profileRequest.signal;
+    const signal = AbortSignal.any([cancellation,AbortSignal.timeout(12000)]);
+    const entity = loadPoliticalEntity(country,signal);
+    const record = electionRecords[id];
+    const path = profiles?.[id]?.[3];
+    const latest = recordedElection(record);
+    renderFacts(country,profiles?.[id],[heading,government,legislature,elections,source]);
+    renderLeaders(entity,leaderCells,cancellation,signal);
+    const scale = Math.max(1,...(latest?.parties || []).map(([,seats]) => seats));
+    renderElectionDates(record,path,electionDates,scale);
+    historyArchive ??= getPlaceData('politics-history.json').catch(() => ({}));
+    renderPoliticalHistory(country,historyArchive,latest,path,entity,cancellation);
     if (!active) return;
     active.setStyle({...styleFor(id),...selectedStyle}).bringToFront();
-    let bounds = active.getBounds();
-    if (compared) {
-      compared.setStyle({...styleFor(second.id),...selectedStyle,color:'#63c7fc',dashArray:'5 4'}).bringToFront();
-      if (bounds.isValid()) bounds = L.latLngBounds(bounds.getSouthWest(),bounds.getNorthEast()).extend(compared.getBounds());
-      else bounds = compared.getBounds();
-    }
+    const bounds = active.getBounds();
     if (bounds.isValid() && bounds.getEast()-bounds.getWest() < 175) {
       map.fitBounds(bounds,{maxZoom:7,padding:[22,22],animate:animated});
-    } else if (second) {
-      map.fitBounds(world,{animate:animated});
     } else {
       map.setView([country.center[1],country.center[0]],2,{animate:animated});
     }
@@ -580,8 +718,8 @@ async function mountPolitics() {
         layer.bindTooltip(label,{sticky:true});
         layer.on({
           click:() => select(feature.id),
-          mouseover:() => { if (layer !== active && layer !== compared) layer.setStyle({fillOpacity:1}); },
-          mouseout:() => { if (layer !== active && layer !== compared) layer.setStyle(styleFor(feature.id)); },
+          mouseover:() => { if (layer !== active) layer.setStyle({fillOpacity:1}); },
+          mouseout:() => { if (layer !== active) layer.setStyle(styleFor(feature.id)); },
         });
       },
     }).addTo(map);
@@ -592,7 +730,6 @@ async function mountPolitics() {
   function applyFilter() {
     const category = governmentFilter.value;
     const previous = picker.value;
-    const previousComparison = comparePicker.value;
     const visible = countries.filter(({id}) => !category || categoryById.get(id) === category);
     const visibleIds = new Set(visible.map(({id}) => id));
     for (const [id,layer] of layers) {
@@ -601,9 +738,6 @@ async function mountPolitics() {
     }
     picker.replaceChildren(new Option('Choose a country or territory',''),
       ...visible.map(({id,name}) => new Option(name,id)));
-    comparePicker.replaceChildren(new Option('Choose a second country',''),
-      ...visible.map(({id,name}) => new Option(name,id)));
-    if (visibleIds.has(previousComparison)) comparePicker.value = previousComparison;
     select(visibleIds.has(previous) ? previous : '');
     status.textContent = !profiles ? 'The political profiles could not load. Refresh the page to try again.' :
       visible.length + ' countries and territories shown. ' +
@@ -613,7 +747,6 @@ async function mountPolitics() {
   reset.disabled = false;
   governmentFilter.addEventListener('change',applyFilter);
   picker.addEventListener('change',() => select(picker.value));
-  comparePicker.addEventListener('change',() => select(picker.value));
   reset.addEventListener('click',() => {
     governmentFilter.value = '';
     picker.value = '';

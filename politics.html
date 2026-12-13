@@ -22,19 +22,12 @@
   .politics-slider>section{min-width:0;max-height:32rem;overflow-y:auto;scroll-snap-align:start;padding:8px 6px 10px 0}
   .politics-slider h4{margin:0}
   .politics-slide-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
-  .politics-slide-nav button,.politics-slider select{border:1px solid var(--field-line);border-radius:8px;padding:7px;background:var(--surface-alt);color:var(--ink)}
+  .politics-slide-nav button,.politics-slider select,.politics-slider input[type="date"]{border:1px solid var(--field-line);border-radius:8px;padding:7px;background:var(--surface-alt);color:var(--ink)}
   .politics-slider select{display:block;max-width:100%;margin:5px 0}
   #politics-india-map{height:270px;margin-top:8px;border-radius:8px;background:#101d31}
   #politics-india-map path:focus-visible{stroke:#fff3ce;stroke-width:3}
   .politics-facts .politics-alignment{margin-block:8px;padding-inline-start:16px}
-  .politics-comparing{grid-template-columns:minmax(0,1fr)}
-  .politics-comparison{width:100%;table-layout:fixed;border-collapse:collapse;text-align:start;font-size:.9rem}
-  .politics-comparison th,.politics-comparison td{padding:8px 6px;border-bottom:1px solid var(--field-line);text-align:start;vertical-align:top;overflow-wrap:anywhere}
-  .politics-comparison th:first-child{width:24%}
-  .politics-comparison thead th:nth-child(2){border-bottom:3px solid #ffe2a2}
-  .politics-comparison thead th:nth-child(3){border-bottom:3px dashed #63c7fc}
   .election-bars{margin-top:10px;--seat-color:#ad6b22}
-  .election-bars.compared{--seat-color:#2479a3}
   .politics-facts .seat-list{display:grid;gap:8px;padding:0;margin:8px 0;list-style:none}
   .seat-caption{display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:space-between;font-size:.79rem}
   .seat-caption span{color:var(--muted);font-variant-numeric:tabular-nums}
@@ -50,7 +43,6 @@
   <h2 id="politics-atlas-title">World politics map</h2>
   <div class="politics-controls">
     <label>Country or territory<select id="politics-country" disabled><option value="">Choose a country or territory</option></select></label>
-    <label>Compare with<select id="politics-compare-country" disabled><option value="">Choose a second country</option></select></label>
     <label>Government type<select id="politics-government-filter" disabled><option value="">All government types</option></select></label>
     <button type="button" id="politics-reset" disabled>Reset map</button>
   </div>
@@ -84,6 +76,17 @@
             <dt>Expected next lower-house election</dt><dd id="politics-next-election"></dd>
           </dl>
         </section>
+        <section aria-label="Political history">
+          <h4>Political history</h4>
+          <p class="politics-note" id="politics-history-coverage"></p>
+          <label>Timeline event<select id="politics-history-event"></select></label>
+          <dl id="politics-history-result"></dl>
+          <label>Officeholders on <input id="politics-history-date" type="date"></label>
+          <dl>
+            <dt>Head of state</dt><dd id="politics-history-state"></dd>
+            <dt>Head of government</dt><dd id="politics-history-government"></dd>
+          </dl>
+        </section>
         <section id="politics-india-states" aria-label="States and regions" hidden>
           <h4 id="politics-regions-title">States and regions</h4>
           <label><span id="politics-regional-filter-label">Ruling party or alliance</span> <select id="politics-india-ruling-filter"><option value="">All states</option></select></label>
@@ -113,23 +116,6 @@
         <button type="button" id="politics-next-card" aria-label="Next details card">→</button>
       </nav>
     </article>
-    <section class="politics-facts" id="politics-comparison" aria-labelledby="politics-comparison-title" hidden>
-      <h3 id="politics-comparison-title">Compare countries</h3>
-      <table class="politics-comparison" aria-labelledby="politics-comparison-title">
-        <thead><tr><th scope="col">Political system</th><th scope="col"></th><th scope="col"></th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Government type</th><td></td><td></td></tr>
-          <tr><th scope="row">Parliament or legislature</th><td></td><td></td></tr>
-          <tr><th scope="row">Legislative election system</th><td></td><td></td></tr>
-          <tr><th scope="row">Source</th><td></td><td></td></tr>
-          <tr><th scope="row">Current head of state</th><td></td><td></td></tr>
-          <tr><th scope="row">Current head of government</th><td></td><td></td></tr>
-          <tr><th scope="row">Latest recorded lower-house election result</th><td></td><td></td></tr>
-          <tr><th scope="row">Expected next lower-house election</th><td></td><td></td></tr>
-        </tbody>
-      </table>
-      <p class="politics-note">Officeholders are checked when you compare. Election records are sourced snapshots. Seat bars use the same scale for both countries. Vote percentages appear where reported. Expected dates can change.</p>
-    </section>
   </div>
   <p class="politics-note">Map colors follow the archived World Factbook. Government and opposition totals use seats won in the displayed election and the documented alignment after it. An official opposition label covers that party or bloc only.</p>
 </section>
