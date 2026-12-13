@@ -3,6 +3,7 @@ import {getPlaceData} from './place-data.js';
 
 const byId = id => document.getElementById(id);
 const region = byId('land-region');
+const state = byId('land-state');
 const type = byId('land-type');
 const picker = byId('land-place');
 const profile = byId('land-profile');
@@ -13,7 +14,7 @@ const animate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 const map = L?.map('land-map', {minZoom:1, maxZoom:12, scrollWheelZoom:false});
 const layer = map && L.layerGroup().addTo(map);
 const markers = new Map();
-const colors = {'Mountain range':'#70449d', Plateau:'#1d7869', Desert:'#aa4d15', Canyon:'#953e31'};
+const colors = {Mountain:'#70449d', 'Mountain range':'#70449d', 'Mountain pass':'#70449d', Hills:'#70449d', Plateau:'#1d7869', Escarpment:'#1d7869', Desert:'#aa4d15', Canyon:'#953e31', Valley:'#953e31'};
 let selected;
 
 if (map) {
@@ -34,6 +35,10 @@ if (map) {
   }).addTo(map)).catch(() => {});
 }
 
+function mapPoint(place) {
+  return place.regionPoints?.[state.value] ?? place.countryPoints?.[region.value] ?? place.point;
+}
+
 function showProfile(place) {
   markers.get(selected)?.getElement()?.classList.remove('is-selected');
   selected = place;
@@ -45,18 +50,24 @@ function showProfile(place) {
   const heading = byId('land-profile-name');
   heading.textContent = place.name;
   byId('land-profile-location').textContent = `${place.type} · ${place.location}`;
+  const regionNames = Object.entries(place.regions).map(([country, regions]) =>
+    regions.length ? `${country} (${regions.join(', ')})` : country);
+  byId('land-profile-location').append(` · ${regionNames.join(' · ')}`);
   byId('land-measure-label').textContent = place.measure[0];
   byId('land-measure').textContent = place.measure[1];
   byId('land-formation').textContent = place.formation;
   byId('land-source').href = place.source;
-  const [image, source, credit] = photos[place.photoKey];
-  byId('land-photo-credit').href = source;
-  byId('land-photo-credit').textContent = credit;
-  photo.alt = place.alt;
-  byId('land-figure').hidden = false;
-  photo.src = image;
+  const picture = photos[place.photoKey];
+  byId('land-figure').hidden = !picture;
+  if (picture) {
+    const [image, source, credit] = picture;
+    byId('land-photo-credit').href = source;
+    byId('land-photo-credit').textContent = credit;
+    photo.alt = place.alt;
+    photo.src = image;
+  }
   status.textContent = `${place.name} profile opened below the map.`;
-  map?.flyTo(place.point, place.zoom, {animate, duration:.8});
+  map?.flyTo(mapPoint(place), place.zoom, {animate, duration:.8});
   heading.focus({preventScroll:true});
   profile.scrollIntoView({block:'nearest', behavior:animate ? 'smooth' : 'auto'});
 }
@@ -65,8 +76,11 @@ function updateLandforms() {
   showProfile(null);
   layer?.clearLayers();
   markers.clear();
-  const visible = landforms.filter(place =>
-    (region.value === 'all' || place.india) && (!type.value || place.type === type.value));
+  const visible = landforms.filter(place => {
+    const regions = place.regions[region.value];
+    return (!region.value || regions) && (!state.value || regions?.includes(state.value))
+      && (!type.value || place.type === type.value);
+  });
   picker.replaceChildren(new Option('Choose a place', ''), ...visible.map(place => new Option(place.name, place.name)));
   picker.disabled = !visible.length;
   status.textContent = visible.length
@@ -78,18 +92,28 @@ function updateLandforms() {
     const dot = document.createElement('span');
     dot.style.setProperty('--land-color', colors[place.type]);
     const icon = L.divIcon({className:'land-marker', html:dot, iconSize:[28,28]});
-    const marker = L.marker(place.point, {icon, title:place.name, alt:place.name})
+    const marker = L.marker(mapPoint(place), {icon, title:place.name, alt:place.name})
       .bindTooltip(place.name).on('click', () => showProfile(place)).addTo(layer);
     markers.set(place, marker);
   }
-  map.fitBounds(visible.map(place => place.point), {padding:[26,26], maxZoom:5, animate});
+  map.fitBounds(visible.map(mapPoint), {padding:[26,26], maxZoom:5, animate});
 }
 
 picker.addEventListener('change', () => showProfile(landforms.find(place => place.name === picker.value)));
-region.addEventListener('change', updateLandforms);
+const sorted = values => [...new Set(values)].sort((a,b) => a.localeCompare(b,'en'));
+region.append(...sorted(landforms.flatMap(place => Object.keys(place.regions))).map(name => new Option(name, name)));
+type.append(...sorted(landforms.map(place => place.type)).map(name => new Option(name, name)));
+function updateStates() {
+  const regions = sorted(landforms.flatMap(place => place.regions[region.value] ?? []));
+  state.replaceChildren(new Option('All states and regions', ''), ...regions.map(name => new Option(name, name)));
+  state.disabled = !regions.length;
+  updateLandforms();
+}
+region.addEventListener('change', updateStates);
+state.addEventListener('change', updateLandforms);
 type.addEventListener('change', updateLandforms);
 photo.addEventListener('error', () => { byId('land-figure').hidden = true; });
-updateLandforms();
+updateStates();
 
 const stages = [
   ['Magma', 'Molten rock beneath the surface can cool and solidify. Underground cooling can form granite. Lava at the surface can cool into basalt.'],
