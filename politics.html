@@ -1,10 +1,48 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Politics | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="earth.js"></script></head>
+<title>Politics | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="earth.js"></script>
+<link rel="stylesheet" href="vendor/leaflet.css"><script defer src="vendor/leaflet.js"></script><script type="module" src="politics.js"></script>
+<style>
+  .politics-atlas{margin-block:0 32px}
+  .politics-controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:12px 0}
+  .politics-controls label{display:grid;gap:6px}
+  .politics-controls select,.politics-controls button{border:1px solid var(--field-line);border-radius:8px;padding:8px 10px;background:var(--surface-alt);color:var(--ink)}
+  .politics-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;align-items:start}
+  #politics-map{height:clamp(270px,45vw,520px);background:#101d31;border-radius:12px}
+  .politics-facts{padding:16px;background:var(--surface-alt);border:1px solid var(--field-line);border-radius:12px}
+  .politics-facts h3,.politics-facts dl,.politics-facts dd{margin:0}
+  .politics-facts dt{font-weight:650;margin-top:12px}
+  .politics-facts dd,.politics-facts p{overflow-wrap:anywhere}
+  .politics-facts ul{margin:4px 0;padding-inline-start:20px}
+  .politics-note{color:var(--muted);font-size:.82rem}
+  @media(max-width:760px){.politics-layout{grid-template-columns:1fr}}
+</style></head>
 <body data-topic="politics">
 <header><div class="shell"><div class="bar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a><div class="atlas-header-actions"><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a class="topic-globe" href="globe.html">3D Globe</a></div></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>
-<main class="shell"><div class="page-head"><a class="back" href="./">← Earth Explorer</a><h1>Politics</h1><p>Explore how governments, institutions and borders shape public life.</p></div><figure class="topic-photo"><img src="assets/politics.webp" width="1280" height="960" alt="United Nations General Assembly" fetchpriority="high"><figcaption>United Nations General Assembly · <a href="https://commons.wikimedia.org/wiki/File:United_Nations_General_Assembly_in_2026.jpg">Photo credits and license</a></figcaption></figure><section id="entries" aria-label="Politics articles"></section></main>
+<main class="shell"><div class="page-head"><a class="back" href="./">← Earth Explorer</a><h1>Politics</h1><p>Explore how governments, institutions and borders shape public life.</p></div>
+<section class="politics-atlas" aria-labelledby="politics-atlas-title">
+  <h2 id="politics-atlas-title">World politics map</h2>
+  <div class="politics-controls">
+    <label>Country or territory<select id="politics-country" disabled><option value="">Choose a country or territory</option></select></label>
+    <button type="button" id="politics-reset" disabled>Reset map</button>
+  </div>
+  <p class="politics-note" id="politics-status" role="status">Loading the world map…</p>
+  <div class="politics-layout">
+    <div id="politics-map" aria-label="Interactive map of countries and territories"></div>
+    <article class="politics-facts" id="politics-facts" aria-live="polite" hidden>
+      <h3 id="politics-country-name"></h3>
+      <dl>
+        <dt>Government type</dt><dd id="politics-government"></dd>
+        <dt>Parliament or legislature</dt><dd id="politics-legislature"></dd>
+        <dt>Legislative election system</dt><dd id="politics-elections"></dd>
+      </dl>
+      <p class="politics-note" id="politics-source"></p>
+    </article>
+  </div>
+  <p class="politics-note">Boundaries follow the Earth Explorer country map. Political profiles use an archived World Factbook edition and link to the source.</p>
+</section>
+<figure class="topic-photo"><img src="assets/politics.webp" width="1280" height="960" alt="United Nations General Assembly" loading="lazy"><figcaption>United Nations General Assembly · <a href="https://commons.wikimedia.org/wiki/File:United_Nations_General_Assembly_in_2026.jpg">Photo credits and license</a></figcaption></figure><section id="entries" aria-label="Politics articles"></section></main>
 <footer><div class="shell">Earth Explorer · Source links are included with each entry.</div></footer>
 </body>
 </html>
