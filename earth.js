@@ -1,6 +1,8 @@
 import {topics} from './topics.js';
 
 const $ = selector => document.querySelector(selector);
+const plainClick = event => !event.defaultPrevented && event.button === 0 &&
+  !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
 function node(tag,text,className) {
   const element = document.createElement(tag);
   if (text) element.textContent = text;
@@ -16,6 +18,20 @@ for (const [slug,topic] of Object.entries(topics)) {
 }
 const topic = topics[document.body.dataset.topic];
 if (topic) {
+  const back = $('.page-head .back');
+  const previous = document.referrer && new URL(document.referrer);
+  if (back && previous) {
+    const dashboard = new URL(back.href);
+    const index = new URL('index.html', dashboard);
+    if (previous.origin === dashboard.origin &&
+        (previous.pathname === dashboard.pathname || previous.pathname === index.pathname)) {
+      back.addEventListener('click', event => {
+        if (!plainClick(event) || history.length < 2) return;
+        event.preventDefault();
+        history.back();
+      });
+    }
+  }
   if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
     if ('onpagereveal' in window) {
       window.addEventListener('pagereveal', event => {
@@ -52,6 +68,41 @@ if (search) {
     link.append(image,copy);
     return link;
   }));
+  cards.addEventListener('click', event => {
+    const card = event.target.closest('.tile');
+    if (!card || !plainClick(event)) return;
+    history.replaceState({...history.state, atlasReturn:{
+      path:card.pathname, scroll:window.scrollY, width:window.innerWidth,
+      offset:card.getBoundingClientRect().top,
+    }}, '');
+  });
+
+  function restoreAtlas(event) {
+    const snapshot = history.state?.atlasReturn;
+    const traversal = window.navigation?.activation?.navigationType === 'traverse' ||
+      performance.getEntriesByType('navigation')[0]?.type === 'back_forward' || event.persisted;
+    if (!snapshot || !traversal) return;
+    const card = [...cards.querySelectorAll('.tile')].find(link => link.pathname === snapshot.path);
+    if (!card) return;
+
+    const scroll = window.innerWidth === snapshot.width ? snapshot.scroll :
+      window.scrollY + card.getBoundingClientRect().top - Math.min(snapshot.offset, window.innerHeight / 2);
+    window.scrollTo({top:scroll, behavior:'instant'});
+    card.focus({preventScroll:true});
+
+    if (!matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+    if (event.viewTransition) {
+      const root = document.documentElement;
+      root.classList.add('atlas-returning');
+      const clearReturn = () => root.classList.remove('atlas-returning');
+      event.viewTransition.finished.then(clearReturn, clearReturn);
+    } else {
+      $('#atlas').animate([{opacity:.65,transform:'translateY(-6px)'},{opacity:1,transform:'translateY(0)'}],
+        {duration:220,easing:'ease-out'});
+    }
+  }
+
+  window.addEventListener('onpagereveal' in window ? 'pagereveal' : 'pageshow', restoreAtlas);
   const allEntries = records.flatMap(([slug,section])=>section.entries.map(([title,group,description],index)=>({
     title,group,description,section:section.title,href:slug+'.html#entry-'+index
   })));
