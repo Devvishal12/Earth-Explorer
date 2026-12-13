@@ -1,4 +1,4 @@
-import {getPlaceData} from './place-data.js';
+import {getPlaceData,findPlaceCountry} from './place-data.js';
 import {query} from './city-data.js';
 
 const picker = document.getElementById('politics-country');
@@ -211,59 +211,75 @@ function renderSeatChart(cell, election, scale, compared) {
   cell.append(chart);
 }
 
-function mountStatePolitics(records, india) {
+function mountStatePolitics(indiaRecords, regionalPolitics, directory) {
   const mapNode = document.getElementById('politics-india-map');
   const mapStatus = document.getElementById('politics-india-map-status');
   const filter = document.getElementById('politics-india-ruling-filter');
   const stateLegend = document.getElementById('politics-india-legend');
   const ruling = document.getElementById('politics-state-ruling');
+  const rulingLabel = document.getElementById('politics-regional-ruling-label');
+  const filterLabel = document.getElementById('politics-regional-filter-label');
   const chief = document.getElementById('politics-chief-minister');
   const governor = document.getElementById('politics-governor');
   const result = document.getElementById('politics-state-election');
   const leadersTitle = document.getElementById('politics-india-leaders-title');
   const electionTitle = document.getElementById('politics-india-election-title');
+  const cardTitle = document.getElementById('politics-regions-title');
+  const chiefLabel = document.getElementById('politics-regional-leader-label');
+  const governorLabel = document.getElementById('politics-regional-governor-label');
+  const electionLabel = document.getElementById('politics-regional-election-label');
   const stateLayers = new Map();
-  const groups = {
+  const indiaGroups = {
     nda:['NDA and affiliated state alliances','#d48640'],
     india:['INDIA and affiliated state alliances','#389d9a'],
     aap:['AAP','#699bed'],
     zpm:['ZPM','#809a54'],
     tvk:['TVK-led','#bc608a'],
-    unknown:['Unknown','#596476'],
   };
-  const groupFor = id => records.states[id]?.ruling?.group || 'unknown';
+  let groups;
+  let records;
+  let states = {};
+  let regionCountry;
+  let countryCode;
+  let countryRequest;
+  let resizeObserver;
+  const groupFor = id => states[id]?.ruling?.group || 'unknown';
   const styleForState = id => ({color:'#b2c6d0',weight:1,fillColor:groups[groupFor(id)][1],fillOpacity:.85});
-  for (const [key,[name,color]] of Object.entries(groups)) {
-    filter.add(new Option(name,key));
-    const item = document.createElement('li');
-    const swatch = document.createElement('span');
-    swatch.className = 'politics-swatch';
-    swatch.style.setProperty('--category-color',color);
-    swatch.setAttribute('aria-hidden','true');
-    item.append(swatch,name);
-    stateLegend.append(item);
+  function renderLegend() {
+    filter.replaceChildren(new Option('All states and regions',''));
+    stateLegend.replaceChildren();
+    for (const [key,[name,color]] of Object.entries(groups)) {
+      filter.add(new Option(name,key));
+      const item = document.createElement('li');
+      const swatch = document.createElement('span');
+      swatch.className = 'politics-swatch';
+      swatch.style.setProperty('--category-color',color);
+      swatch.setAttribute('aria-hidden','true');
+      item.append(swatch,name);
+      stateLegend.append(item);
+    }
   }
   let selectedLayer;
   let loaded;
   let map;
   function applyStateFilter() {
     const previous = statePicker.value;
-    const visible = Object.entries(records.states).filter(([id]) => !filter.value || groupFor(id) === filter.value);
+    const visible = Object.entries(states).filter(([id]) => !filter.value || groupFor(id) === filter.value);
     const ids = new Set(visible.map(([id]) => id));
-    statePicker.replaceChildren(new Option('Choose a state',''),...visible.map(([id,state]) => new Option(state.name,id)));
+    statePicker.replaceChildren(new Option('Choose a state or region',''),...visible.map(([id,state]) => new Option(state.name,id)));
     statePicker.disabled = !visible.length;
     if (map) {
       for (const [id,layer] of stateLayers) {
         if (ids.has(id)) layer.addTo(map);
         else layer.remove();
       }
-      mapStatus.textContent = visible.length ? visible.length + ' states shown. Tap a state to open its details.' :
-        'No states match this filter.';
+      mapStatus.textContent = visible.length ? visible.length + ' regions shown. Select a region to open its details.' :
+        'No regions match this filter.';
     }
     selectState(ids.has(previous) ? previous : '',false);
   }
   function selectState(id, navigate = true) {
-    const state = records.states[id];
+    const state = states[id];
     statePicker.value = state ? id : '';
     stateLeaders.hidden = stateElection.hidden = !state || stateCard.hidden;
     if (selectedLayer) selectedLayer.setStyle(styleForState(selectedLayer.feature.id));
@@ -272,12 +288,12 @@ function mountStatePolitics(records, india) {
     syncCardNavigation();
     if (!state) return;
     leadersTitle.textContent = state.name + ' · Leaders';
-    electionTitle.textContent = state.name + ' · Vidhan Sabha';
+    electionTitle.textContent = state.name + (countryCode === 'IN' ? ' · Vidhan Sabha' : ' · Elections');
     ruling.textContent = state.ruling?.label || 'Unknown';
     if (state.ruling) appendSource(ruling,'Government alignment · ' + records.checked,state.ruling.source || records.cmSource);
     chief.textContent = state.cm || 'Unknown';
     governor.textContent = state.governor || 'Unknown';
-    if (state.cm) appendSource(chief,'Chief minister directory · ' + records.checked,records.cmSource);
+    if (state.cm) appendSource(chief,'Officeholder source · ' + records.checked,state.leaderSource || records.cmSource);
     if (state.governor) appendSource(governor,'Governor directory · ' + records.checked,records.governorSource);
     const election = state.election;
     result.textContent = election?.parties?.length
@@ -293,25 +309,30 @@ function mountStatePolitics(records, india) {
   }
   statePicker.addEventListener('change',() => selectState(statePicker.value));
   filter.addEventListener('change',applyStateFilter);
-  applyStateFilter();
 
   async function loadMap() {
     const L = window.L;
-    if (!L || !india) {
-      mapStatus.textContent = 'Map unavailable. Choose a state from the list.';
-      return;
-    }
-    mapStatus.textContent = 'Loading state boundaries…';
+    const request = countryRequest;
+    mapStatus.textContent = 'Loading regional boundaries…';
     try {
-      const boundaries = await getPlaceData('state-boundaries/IN.json');
-      const idsByName = new Map(Object.entries(records.states).map(([id,{name}]) => [name,id]));
-      const features = boundaries.flatMap(([,name,,polygons]) => {
-        const id = idsByName.get(name);
-        return id ? [{type:'Feature',id,properties:{name},geometry:{type:'MultiPolygon',coordinates:polygons}}] : [];
+      const boundaries = await getPlaceData('state-boundaries/' + countryCode + '.json',request.signal);
+      if (request.signal.aborted) return;
+      if (countryCode !== 'IN') {
+        states = Object.fromEntries(boundaries.map(([id,name]) => [id,{name,...records.states?.[id]}]));
+      }
+      const idsByName = new Map(Object.entries(states).map(([id,{name}]) => [name,id]));
+      const features = boundaries.flatMap(([boundaryId,name,,polygons]) => {
+        const id = countryCode === 'IN' ? idsByName.get(name) : boundaryId;
+        return id && polygons.length ? [{type:'Feature',id,properties:{name},geometry:{type:'MultiPolygon',coordinates:polygons}}] : [];
       });
+      applyStateFilter();
+      if (!L || !features.length) {
+        mapStatus.textContent = 'Regional map unavailable. Use the region list where available.';
+        return;
+      }
       mapNode.hidden = false;
       map = L.map(mapNode,{scrollWheelZoom:false,zoomSnap:.25,maxZoom:8});
-      const outline = L.geoJSON(countryFeature(india),{
+      const outline = L.geoJSON(countryFeature(regionCountry),{
         interactive:false,style:{color:'#72929e',weight:1,fillColor:'#273d58',fillOpacity:.75},
       }).addTo(map);
       L.geoJSON(features,{
@@ -319,7 +340,7 @@ function mountStatePolitics(records, india) {
         onEachFeature(feature,layer) {
           stateLayers.set(feature.id,layer);
           const label = document.createElement('span');
-          label.textContent = feature.properties.name + ' · ' + (records.states[feature.id].ruling?.label || 'Unknown');
+          label.textContent = feature.properties.name + ' · ' + (states[feature.id].ruling?.label || 'Unknown');
           layer.bindTooltip(label,{sticky:true});
           layer.on('click',() => selectState(feature.id));
           layer.on('add',() => {
@@ -337,25 +358,60 @@ function mountStatePolitics(records, india) {
       }).addTo(map);
       const bounds = outline.getBounds();
       const fit = () => {
-        if (!mapNode.clientWidth || !bounds.isValid()) return;
+        if (request.signal.aborted || !mapNode.clientWidth || !bounds.isValid()) return;
         map.invalidateSize({pan:false});
         map.fitBounds(bounds,{padding:[12,12],animate:false});
       };
-      new ResizeObserver(fit).observe(mapNode);
+      resizeObserver = new ResizeObserver(fit);
+      resizeObserver.observe(mapNode);
       fit();
       map.attributionControl.setPrefix(false).addAttribution('<a href="https://www.naturalearthdata.com/">Natural Earth</a>');
       applyStateFilter();
     } catch {
+      if (request.signal.aborted) return;
       mapNode.hidden = true;
-      mapStatus.textContent = 'State map unavailable. Choose a state from the list.';
+      mapStatus.textContent = 'Regional boundaries unavailable for this country.';
     }
   }
-  new IntersectionObserver(([entry]) => {
+  const observer = new IntersectionObserver(([entry]) => {
     if (entry.isIntersecting && !loaded) {
       loaded = true;
       loadMap();
     }
-  },{root:slider,threshold:.6}).observe(stateCard);
+  },{root:slider,threshold:.45});
+  return country => {
+    if (regionCountry?.id === country?.id) return;
+    regionCountry = country;
+    countryRequest?.abort();
+    resizeObserver?.disconnect();
+    map?.remove();
+    map = undefined;
+    mapNode.hidden = true;
+    stateLayers.clear();
+    selectedLayer = undefined;
+    statePicker.value = '';
+    loaded = false;
+    observer.unobserve(stateCard);
+    countryCode = country && findPlaceCountry(directory,country.id)?.[0];
+    stateCard.hidden = !countryCode;
+    stateLeaders.hidden = stateElection.hidden = true;
+    if (!countryCode) return;
+    countryRequest = new AbortController();
+    records = (countryCode === 'IN' ? indiaRecords : regionalPolitics[countryCode]) || {};
+    states = countryCode === 'IN' ? records.states || {} : {};
+    groups = {...(countryCode === 'IN' ? indiaGroups : records.groups),unknown:['Unknown','#596476']};
+    const isIndia = countryCode === 'IN';
+    cardTitle.textContent = isIndia ? 'Indian states' : country.name + ' · States and regions';
+    stateCard.setAttribute('aria-label',isIndia ? 'Indian states' : 'States and regions');
+    chiefLabel.textContent = isIndia ? 'Chief minister' : records.leaderTitle || 'Regional leader';
+    rulingLabel.textContent = filterLabel.textContent = records.rulingTitle || 'Ruling party or alliance';
+    governorLabel.hidden = governor.hidden = !isIndia;
+    electionLabel.textContent = isIndia ? 'Latest Vidhan Sabha general election' : 'Latest regional election';
+    mapStatus.textContent = 'Regional map loads when this card opens.';
+    renderLegend();
+    applyStateFilter();
+    observer.observe(stateCard);
+  };
 }
 
 function renderElectionDates(record, path, [last,next], scale, compared) {
@@ -422,13 +478,15 @@ function renderFacts(country, profile, [name,government,legislature,elections,so
 }
 
 async function mountPolitics() {
-  const [countries, profiles, electionRecords, statePolitics] = await Promise.all([
+  const [countries, profiles, electionRecords, statePolitics, regionalPolitics, directory] = await Promise.all([
     getPlaceData('countries.json'),
     getPlaceData('politics-profiles.json').catch(() => null),
     getPlaceData('politics-elections.json').catch(() => ({})),
     getPlaceData('india-state-politics.json').catch(() => null),
+    getPlaceData('regional-politics.json').catch(() => ({})),
+    getPlaceData('place-catalog.json').catch(() => []),
   ]);
-  if (statePolitics) mountStatePolitics(statePolitics,countries.find(country => country.id === 'IND'));
+  const setRegionalCountry = mountStatePolitics(statePolitics,regionalPolitics,directory);
   countries.sort((a,b) => a.name.localeCompare(b.name));
   const countryById = new Map(countries.map(country => [country.id,country]));
   const categoryById = new Map(countries.map(({id}) => [id,governmentCategory(id,profiles?.[id]?.[0])]));
@@ -465,8 +523,7 @@ async function mountPolitics() {
     compared = layers.get(comparePicker.value);
     comparison.hidden = !second;
     panel.hidden = !country || Boolean(second);
-    stateCard.hidden = id !== 'IND' || !statePolitics;
-    stateLeaders.hidden = stateElection.hidden = stateCard.hidden || !statePicker.value;
+    setRegionalCountry(second ? undefined : country);
     if (!panel.hidden) {
       slider.scrollLeft = 0;
       syncCardNavigation();
