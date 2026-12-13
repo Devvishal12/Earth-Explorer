@@ -2,6 +2,10 @@ import {createHistoryData,mountHistoricalBoundaries} from './history-boundaries.
 import {addRelief,mountHistoryExplorer} from './history-explorer.js';
 import {eras, events} from './history-events.js';
 
+import {mountEmpireReading} from './history-reading.js';
+
+mountEmpireReading();
+
 const byId = name => document.getElementById('history-' + name);
 const era = byId('era');
 const region = byId('region');

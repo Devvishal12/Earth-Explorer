@@ -1,4 +1,5 @@
 import {mountEmpireMap} from './history-empire-map.js';
+import {empireReadingURL} from './history-reading.js';
 import {formatYear} from './history-boundaries.js';
 import {places,polities,routes} from './history-explorer-data.js';
 
@@ -185,6 +186,15 @@ function mountEmpireComparison(L,atlasData) {
       for (const polity of pair) {
         row.insertCell().append(key === 'source' ? link(polity[key]) : polity[key] || 'Not listed in the catalog');
       }
+    }
+    const sources = body.insertRow();
+    const sourcesLabel = node('th','Further reading');
+    sourcesLabel.scope = 'row';
+    sources.append(sourcesLabel);
+    for (const polity of pair) {
+      const source = node('a',polity.name + ' sources');
+      source.href = empireReadingURL(polity.id);
+      sources.insertCell().append(source);
     }
     get('empire-table').replaceChildren(table);
   }

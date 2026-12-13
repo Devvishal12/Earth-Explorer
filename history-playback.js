@@ -1,4 +1,5 @@
 import {formatYear} from './history-boundaries.js';
+import {empireReadingURL} from './history-reading.js';
 import {curatedRulers} from './history-rulers.js';
 
 const api = 'https://atlaspi.it/v1';
@@ -315,6 +316,7 @@ export function mountBoundaryPlayback(L,map,atlasData,setFocus) {
     attestation.hidden = true;
     get('cards').hidden = false;
     get('source').href = api + '/entities/' + empire.id;
+    get('reading').href = empireReadingURL(empire.id);
     get('history').textContent = 'Loading ' + empire.name + ' history…';
     slider.value = '0';
     const request = new AbortController();

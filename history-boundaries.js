@@ -1,6 +1,8 @@
 import {polities} from './history-explorer-data.js';
 import {mountBoundaryPlayback} from './history-playback.js';
 
+import {showEmpireReading} from './history-reading.js';
+
 const atlas = 'https://atlaspi.it';
 const types = new Set([
   'empire','kingdom','sultanate','dynasty','khanate','caliphate','republic','city-state',
@@ -154,7 +156,9 @@ export function mountHistoricalBoundaries(L,map,atlasData,markerLayer) {
     const description = element('p',feature.id === 37
       ? 'Around 250 BCE, Ashoka ruled the Mauryan Empire from Pataliputra. His edicts and monuments, including Sanchi, help historians reconstruct its reach.'
       : curated?.territory || 'Loading capital and bibliography…');
-    detail.replaceChildren(heading,dates,description,notes,element('h4','Sources'),citation);
+    const reading = element('section','');
+    detail.replaceChildren(heading,dates,description,notes,element('h4','Boundary sources'),citation,reading);
+    showEmpireReading(reading,feature.id,initialName);
     detail.hidden = false;
 
     try {

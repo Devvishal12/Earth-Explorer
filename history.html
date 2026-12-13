@@ -12,6 +12,7 @@
     <nav class="history-jump" aria-label="On this page">
       <a href="#historical-atlas">Historical atlas</a>
       <a href="#history-tools">Map tools</a>
+      <a href="#empire-sources">Empire sources</a>
       <a href="#entries">History articles</a>
     </nav>
   </div>
@@ -71,7 +72,7 @@
         <article class="history-detail">
           <h3>Empire history</h3>
           <p id="history-playback-history"></p>
-          <a id="history-playback-source">AtlasPI empire record</a>
+          <a id="history-playback-source">AtlasPI empire record</a> · <a id="history-playback-reading">Further reading</a>
         </article>
         <article class="history-detail">
           <h3 id="history-playback-ruler-title">Ruler at this point</h3>
@@ -107,6 +108,16 @@
         <article id="history-detail" class="history-detail" aria-label="Selected event profile" hidden></article>
       </div>
     </div>
+    <section id="empire-sources" class="history-tools" aria-labelledby="empire-sources-title">
+      <h3 id="empire-sources-title">Empire sources</h3>
+      <p class="history-note">Find articles, historical references, maps, and images for every empire in the atlas.</p>
+      <div class="history-filters">
+        <label>Search by name <input type="search" placeholder="e.g. Maurya or Aksum" aria-controls="empire-sources-record" disabled></label>
+        <label>Choose an atlas record <select id="empire-sources-record" disabled></select></label>
+      </div>
+      <p class="history-note" role="status">Loading the empire source library…</p>
+      <article class="history-detail" hidden></article>
+    </section>
     <div id="history-tools" class="history-tools">
       <h3>Map tools</h3>
       <details id="history-network">
