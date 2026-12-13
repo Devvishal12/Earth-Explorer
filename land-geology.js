@@ -1,4 +1,4 @@
-import {landforms, photos} from './land-geology-data.js';
+import {landforms, photos, rockSamples} from './land-geology-data.js';
 import {getPlaceData} from './place-data.js';
 
 const byId = id => document.getElementById(id);
@@ -162,3 +162,48 @@ function toggleCycle() {
 byId('rock-next').addEventListener('click', nextStage);
 play.addEventListener('click', toggleCycle);
 showStage(0);
+
+const samplePanel = byId('rock-sample');
+const sampleHeading = byId('rock-sample-name');
+const samplePhoto = byId('rock-sample-photo');
+const sampleFigure = byId('rock-sample-figure');
+const sampleButtons = new Map();
+
+function setSampleFact(field, [text, label, url]) {
+  const link = document.createElement('a');
+  link.textContent = label;
+  link.href = url;
+  byId('rock-sample-' + field).replaceChildren(text, ' ', link);
+}
+
+function showSample(rock) {
+  for (const [entry, button] of sampleButtons) button.setAttribute('aria-pressed', entry === rock);
+  sampleHeading.textContent = rock.name;
+  byId('rock-sample-type').textContent = rock.type;
+  const [image, source, credit] = rock.photo;
+  byId('rock-sample-credit').href = source;
+  byId('rock-sample-credit').textContent = credit;
+  samplePhoto.alt = rock.alt;
+  sampleFigure.hidden = false;
+  samplePhoto.src = image;
+  setSampleFact('formation', rock.formation);
+  setSampleFact('india', rock.india);
+  setSampleFact('world', rock.world);
+  samplePanel.hidden = false;
+  sampleHeading.focus({preventScroll:true});
+  samplePanel.scrollIntoView({block:'nearest', behavior:animate ? 'smooth' : 'auto'});
+}
+
+samplePhoto.addEventListener('error', () => { sampleFigure.hidden = true; });
+for (const rock of rockSamples) {
+  const item = document.createElement('li');
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = rock.name;
+  button.setAttribute('aria-pressed', 'false');
+  button.setAttribute('aria-controls', samplePanel.id);
+  button.addEventListener('click', () => showSample(rock));
+  sampleButtons.set(rock, button);
+  item.append(button);
+  byId('rock-samples').append(item);
+}

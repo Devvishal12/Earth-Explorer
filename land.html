@@ -20,6 +20,14 @@
   .rock-steps{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none}
   .rock-steps button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:650}
   #rock-stage{border-inline-start:4px solid var(--accent);padding-inline-start:12px}
+  #rock-sample{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:18px;margin-top:12px;padding:16px;border:1px solid var(--field-line);border-radius:10px;background:var(--surface)}
+  #rock-sample[hidden]{display:none}
+  #rock-sample h4{margin:0 0 6px}
+  #rock-sample figure{margin:0}
+  #rock-sample img{display:block;width:100%;max-height:300px;object-fit:contain;border-radius:8px}
+  #rock-sample dt{font-weight:650}
+  #rock-sample dd{margin:4px 0 12px}
+  @media(max-width:650px){#rock-sample{grid-template-columns:1fr}}
 </style></head>
 <body data-topic="land">
 <header><div class="shell"><div class="bar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a><div class="atlas-header-actions"><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a class="topic-globe" href="globe.html">3D Globe</a></div></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>
@@ -49,6 +57,20 @@
   <div id="rock-stage"><h3 id="rock-stage-title">Magma</h3><p id="rock-stage-copy">Molten rock beneath the surface can cool and solidify.</p></div>
   <div class="land-controls"><button type="button" id="rock-play" aria-pressed="false">Play cycle</button><button type="button" id="rock-next">Next stage</button></div>
   <a href="https://www.usgs.gov/faqs/what-are-igneous-sedimentary-and-metamorphic-rocks">Rock types and their formation · USGS</a>
+  <h3>Explore rock samples</h3>
+  <ul class="rock-steps" id="rock-samples" aria-label="Rock samples"></ul>
+  <article id="rock-sample" aria-labelledby="rock-sample-name" hidden>
+    <figure id="rock-sample-figure"><img id="rock-sample-photo" width="450" alt=""><figcaption><a id="rock-sample-credit"></a></figcaption></figure>
+    <div>
+      <h4 id="rock-sample-name" tabindex="-1"></h4>
+      <p id="rock-sample-type"></p>
+      <dl>
+        <dt>How it forms</dt><dd id="rock-sample-formation"></dd>
+        <dt>Where it’s found in India</dt><dd id="rock-sample-india"></dd>
+        <dt>Where it’s found elsewhere</dt><dd id="rock-sample-world"></dd>
+      </dl>
+    </div>
+  </article>
 </section>
 <section class="entry" aria-labelledby="layers-title"><h2 id="layers-title">Explore Earth’s layers</h2>
 <details><summary>Crust</summary><p>The outer solid layer includes thin oceanic crust and thicker continental crust.</p></details>

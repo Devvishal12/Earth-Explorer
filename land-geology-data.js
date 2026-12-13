@@ -741,3 +741,42 @@ export const photos = {
   "Blue_Mountains_(New_South_Wales)": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Three_Sisters_Sunset.jpg/250px-Three_Sisters_Sunset.jpg","https://commons.wikimedia.org/wiki/File:Three_Sisters_Sunset.jpg","JJ Harrison ( https://www.jjharrison.com.au/ ) · CC BY-SA 3.0"],
   "Southern_Alps": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/South_Island.jpg/330px-South_Island.jpg","https://commons.wikimedia.org/wiki/File:South_Island.jpg","Jacques Descloitres, MODIS Land Rapid Response Team at NASA GSFC · Public domain"],
 };
+
+export const rockSamples = [
+  {
+    name:"Granite",
+    type:"Intrusive igneous rock",
+    alt:"Polished granite showing coarse, interlocking light and dark mineral grains",
+    formation:["Magma cools slowly underground, giving crystals of quartz, feldspar and other minerals time to grow. This produces the visible, interlocking grains typical of granite.", "Granite formation · Britannica", "https://www.britannica.com/science/granite"],
+    india:["Jalore in western Rajasthan is known for its granite.", "Jalore, Rajasthan", "https://en.wikipedia.org/wiki/Jalore"],
+    world:["Yosemite, California, United States, exposes granitic rocks that crystallized beneath the surface and were later uncovered by erosion. The park also contains related rocks such as granodiorite.", "Yosemite geology · National Park Service", "https://www.nps.gov/yose/learn/nature/geology.htm"],
+    photo:["https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Bianco_Sardo_Granit_mit_polierter_Oberfl%C3%A4che.jpg/330px-Bianco_Sardo_Granit_mit_polierter_Oberfl%C3%A4che.jpg", "https://commons.wikimedia.org/wiki/File:Bianco_Sardo_Granit_mit_polierter_Oberfl%C3%A4che.jpg", "The stone gate · CC BY-SA 4.0"],
+  },
+  {
+    name:"Basalt",
+    type:"Extrusive igneous rock",
+    alt:"Fine-grained dark basalt specimen",
+    formation:["Lava rich in iron and magnesium cools rapidly at or near the surface, forming fine-grained basalt. Gas bubbles can leave rounded holes in some samples.", "Basalt formation · Britannica", "https://www.britannica.com/science/basalt"],
+    india:["The Deccan Traps in western and central India expose stacks of basalt lava flows. Layered flows form many of the stepped cliffs in Maharashtra.", "Deccan Traps", "https://en.wikipedia.org/wiki/Deccan_Traps"],
+    world:["Kīlauea on Hawaiʻi Island, United States, erupts basaltic lava, which cools to form new volcanic rock.", "Kīlauea geology", "https://en.wikipedia.org/wiki/K%C4%ABlauea"],
+    photo:["https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Basalt_12_%2848674276333%29.jpg/250px-Basalt_12_%2848674276333%29.jpg", "https://commons.wikimedia.org/wiki/File:Basalt_12_%2848674276333%29.jpg", "James St. John · CC BY 2.0"],
+  },
+  {
+    name:"Sandstone",
+    type:"Sedimentary rock",
+    alt:"A rough sandstone specimen with a visible granular surface",
+    formation:["Sand collects in places such as rivers, beaches and dunes. Burial compacts the grains, and minerals such as silica or calcite cement them together into rock.", "Sandstone formation · Britannica", "https://www.britannica.com/science/sandstone"],
+    india:["At Badami in Karnataka, the historic cave temples were cut into red sandstone cliffs.", "Badami cave temples", "https://en.wikipedia.org/wiki/Badami_cave_temples"],
+    world:["The cliffs of Zion National Park, Utah, United States, expose Navajo Sandstone, which preserves layers from ancient sand dunes.", "Zion geology · National Park Service", "https://www.nps.gov/zion/learn/nature/geology.htm"],
+    photo:["https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/USDA_Mineral_Sandstone_93c3955.jpg/250px-USDA_Mineral_Sandstone_93c3955.jpg", "https://commons.wikimedia.org/wiki/File:USDA_Mineral_Sandstone_93c3955.jpg", "USDA image collection · Public domain"],
+  },
+  {
+    name:"Marble",
+    type:"Metamorphic rock",
+    alt:"A marble sample with pale, crystalline texture",
+    formation:["Heat and pressure cause the carbonate minerals in limestone or dolostone to recrystallize while the rock stays solid. Impurities can give marble veins or color.", "Marble formation · Britannica", "https://www.britannica.com/science/marble-rock"],
+    india:["At Bhedaghat near Jabalpur, Madhya Pradesh, the Narmada River cuts a gorge through the Marble Rocks.", "Marble Rocks at Bhedaghat", "https://en.wikipedia.org/wiki/Marble_Rocks"],
+    world:["Carrara in the Apuan Alps of Tuscany, Italy, is known for its white marble quarries.", "Carrara · Britannica", "https://www.britannica.com/place/Carrara"],
+    photo:["https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Marmo_z17.JPG/250px-Marmo_z17.JPG", "https://commons.wikimedia.org/wiki/File:Marmo_z17.JPG", "Zyance · CC BY-SA 2.5"],
+  },
+];
