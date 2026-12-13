@@ -1,5 +1,6 @@
 import {places} from './ocean-places.js';
 import {getPlaceData} from './place-data.js';
+import {addMonsoonCurrents} from './monsoon-currents.js';
 
 const byId = id => document.getElementById('ocean-' + id);
 const picker = byId('place');
@@ -158,3 +159,4 @@ byId('dive').addEventListener('click', () => {
 updateDepth();
 if (map) map.setView([17,0], 1);
 showView(false);
+addMonsoonCurrents(L, map);
