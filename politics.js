@@ -115,17 +115,71 @@ function hasFutureDate(text) {
   return date >= new Date().setHours(0,0,0,0);
 }
 
-function renderElectionDates(record, path, [last,next]) {
+function recordedElection(record) {
   const archived = record?.archive;
   const ipu = record?.ipu;
   const endDate = value => Date.parse(value?.split(/\s+(?:-|–|to)\s+/i).at(-1));
-  const previous = ipu?.date && !(endDate(archived?.date) > endDate(ipu.date)) ? ipu : archived;
-  last.textContent = [previous?.date,previous?.result].filter(Boolean).join(' · ') || 'Election result not listed.';
+  return ipu?.date && !(endDate(archived?.date) > endDate(ipu.date)) ? ipu : archived;
+}
+
+function renderSeatChart(cell, election, scale, compared) {
+  const parties = election?.parties || [];
+  if (!parties.length) return;
+  const chart = document.createElement('div');
+  chart.className = compared ? 'election-bars compared' : 'election-bars';
+  if (election.voteNote) {
+    const note = document.createElement('small');
+    note.textContent = election.voteNote;
+    chart.append(note);
+  }
+  function seatList(rows) {
+    const list = document.createElement('ul');
+    list.className = 'seat-list';
+    for (const [party,seats,votes] of rows) {
+      const item = document.createElement('li');
+      const caption = document.createElement('div');
+      caption.className = 'seat-caption';
+      const name = document.createElement('strong');
+      name.textContent = party;
+      const value = document.createElement('span');
+      value.textContent = seats + (seats === 1 ? ' seat' : ' seats') +
+        (votes == null ? '' : ' · ' + votes.toLocaleString('en',{maximumFractionDigits:2}) + '% of votes');
+      caption.append(name,value);
+      const track = document.createElement('span');
+      track.className = 'seat-track';
+      track.setAttribute('aria-hidden','true');
+      const bar = document.createElement('i');
+      bar.style.width = seats / scale * 100 + '%';
+      track.append(bar);
+      item.append(caption,track);
+      list.append(item);
+    }
+    return list;
+  }
+  chart.append(seatList(parties.slice(0,6)));
+  if (parties.length > 6) {
+    const more = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = 'Show all ' + parties.length + ' listed results';
+    more.append(summary,seatList(parties.slice(6)));
+    chart.append(more);
+  }
+  appendSource(chart,'Party results and vote share',election.voteSource);
+  cell.append(chart);
+}
+
+function renderElectionDates(record, path, [last,next], scale, compared) {
+  const archived = record?.archive;
+  const ipu = record?.ipu;
+  const previous = recordedElection(record);
+  last.textContent = [previous?.date,previous?.parties?.length ? '' : previous?.result].filter(Boolean).join(' · ') ||
+    (previous?.parties?.length ? 'Party results' : 'Election result not listed.');
   const sourceFor = (cell, entry) => {
     if (entry?.url) appendSource(cell,'IPU Parline',entry.url);
     else if (path && entry) appendSource(cell,'World Factbook archive',archive + path);
   };
   sourceFor(last,previous);
+  renderSeatChart(last,previous,scale,compared);
   const expected = previous === ipu && ipu?.next ? ipu : archived;
   next.textContent = hasFutureDate(expected?.next)
     ? expected.next + ' · Expected'
@@ -208,11 +262,14 @@ async function mountPolitics() {
     }
     if (second) {
       comparisonRequest = new AbortController();
-      [country,second].forEach((entry, index) => {
+      const pair = [country,second];
+      const scale = Math.max(1,...pair.flatMap(entry =>
+        (recordedElection(electionRecords[entry.id])?.parties || []).map(([,seats]) => seats)));
+      pair.forEach((entry, index) => {
         const fields = Array.from(comparisonRows,row => row.cells[index+1]);
         renderFacts(entry,profiles?.[entry.id],fields);
         renderLeaders(entry,fields.slice(5,7),comparisonRequest.signal);
-        renderElectionDates(electionRecords[entry.id],profiles?.[entry.id]?.[3],fields.slice(7,9));
+        renderElectionDates(electionRecords[entry.id],profiles?.[entry.id]?.[3],fields.slice(7,9),scale,Boolean(index));
       });
     } else {
       renderFacts(country,profiles?.[id],[heading,government,legislature,elections,source]);

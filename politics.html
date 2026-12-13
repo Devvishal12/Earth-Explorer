@@ -24,6 +24,13 @@
   .politics-comparison th:first-child{width:24%}
   .politics-comparison thead th:nth-child(2){border-bottom:3px solid #ffe2a2}
   .politics-comparison thead th:nth-child(3){border-bottom:3px dashed #63c7fc}
+  .election-bars{margin-top:10px;--seat-color:#ad6b22}
+  .election-bars.compared{--seat-color:#2479a3}
+  .politics-facts .seat-list{display:grid;gap:8px;padding:0;margin:8px 0;list-style:none}
+  .seat-caption{display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:space-between;font-size:.79rem}
+  .seat-caption span{color:var(--muted);font-variant-numeric:tabular-nums}
+  .seat-track{display:block;height:6px;margin-top:4px;border-radius:4px;background:var(--field-line)}
+  .seat-track i{display:block;height:100%;border-radius:inherit;background:var(--seat-color)}
   .politics-note{color:var(--muted);font-size:.82rem}
   @media(max-width:760px){.politics-layout{grid-template-columns:1fr}}
 </style></head>
@@ -66,7 +73,7 @@
           <tr><th scope="row">Expected next lower-house election</th><td></td><td></td></tr>
         </tbody>
       </table>
-      <p class="politics-note">Officeholders are checked when you compare. Election records are sourced snapshots. Expected dates can change.</p>
+      <p class="politics-note">Officeholders are checked when you compare. Election records are sourced snapshots. Seat bars use the same scale for both countries. Vote percentages appear where reported. Expected dates can change.</p>
     </section>
   </div>
   <p class="politics-note">Map colors group forms of government from the archived World Factbook. Country profiles show the source wording. Boundaries follow the Earth Explorer country map.</p>
