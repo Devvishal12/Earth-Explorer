@@ -1,3 +1,4 @@
+import {mountEmpireMap} from './history-empire-map.js';
 import {formatYear} from './history-boundaries.js';
 import {places,polities,routes} from './history-explorer-data.js';
 
@@ -94,7 +95,8 @@ function mountStories(map,selectBoundaryYear) {
   chooseStory(false);
 }
 
-function mountEmpireComparison() {
+function mountEmpireComparison(L) {
+  const updateMap = mountEmpireMap(L,addRelief);
   const catalogStatus = get('empire-catalog-status');
   const selected = [37,1];
   const editorial = new Map(polities.map(polity => [polity.id,polity]));
@@ -142,6 +144,7 @@ function mountEmpireComparison() {
 
   function render() {
     const pair = selected.map(id => byId.get(id));
+    updateMap(pair);
     const table = node('table');
     const heading = table.createTHead().insertRow();
     for (const name of ['Fact',...pair.map(polity => polity.label || polity.name)]) {
@@ -321,7 +324,7 @@ function mountYearComparison(L,atlasData) {
 
 export function mountHistoryExplorer(L,map,atlasData,selectBoundaryYear) {
   mountStories(map,selectBoundaryYear);
-  mountEmpireComparison();
+  mountEmpireComparison(L);
   if (map) {
     mountNetwork(L,map);
     mountYearComparison(L,atlasData);
