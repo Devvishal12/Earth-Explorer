@@ -70,3 +70,5 @@
 #history-empire-map-legend li>span:last-child{grid-column:2;color:var(--muted);font-size:.8rem}
 .history-empire-swatch{border-top:3px solid}
 #history-empire-map-retry{margin-bottom:6px}
+.history-empire-date .history-boundary-inputs input{width:7.5em;margin-top:0}
+.history-empire-date .history-boundary-inputs select{width:auto;margin-top:0}

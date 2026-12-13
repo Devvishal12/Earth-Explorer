@@ -135,12 +135,28 @@
             <input type="search" id="history-empire-first-search" placeholder="Name or alternate name" aria-controls="history-empire-first">
             <select id="history-empire-first" aria-label="First empire"></select>
             <p id="history-empire-first-status" class="history-note" role="status"></p>
+            <form id="history-empire-first-date" class="history-empire-date">
+              <label for="history-empire-first-year">Boundary year</label>
+              <div class="history-boundary-inputs">
+                <input id="history-empire-first-year" name="year" type="number" min="1" max="4500" step="1" placeholder="Reference">
+                <select name="era" aria-label="First empire calendar era"><option value="-1">BCE</option><option value="1">CE</option></select>
+                <button type="submit">Apply year</button>
+              </div>
+            </form>
           </div>
           <div class="history-empire-picker">
             <label for="history-empire-second-search">Search second empire</label>
             <input type="search" id="history-empire-second-search" placeholder="Name or alternate name" aria-controls="history-empire-second">
             <select id="history-empire-second" aria-label="Second empire"></select>
             <p id="history-empire-second-status" class="history-note" role="status"></p>
+            <form id="history-empire-second-date" class="history-empire-date">
+              <label for="history-empire-second-year">Boundary year</label>
+              <div class="history-boundary-inputs">
+                <input id="history-empire-second-year" name="year" type="number" min="1" max="4500" step="1" placeholder="Reference">
+                <select name="era" aria-label="Second empire calendar era"><option value="-1">BCE</option><option value="1">CE</option></select>
+                <button type="submit">Apply year</button>
+              </div>
+            </form>
           </div>
         </div>
         <p id="history-empire-catalog-status" class="history-note" role="status"></p>
@@ -148,7 +164,7 @@
           <h4 id="history-empire-map-title">Territory comparison</h4>
           <ul id="history-empire-map-legend" aria-live="polite"></ul>
           <div id="history-empire-map" aria-labelledby="history-empire-map-title"></div>
-          <p class="history-note">AtlasPI outlines are approximate and may represent different years. Mapped area estimates use the boundary polygons.</p>
+          <p class="history-note">Choose a year for either empire. Clear the field and apply to return to the reference outline. AtlasPI can reuse a single outline across multiple years. Mapped area is estimated from the displayed polygon.</p>
           <button id="history-empire-map-retry" type="button" hidden>Retry boundary loading</button>
         </section>
         <div class="history-table-scroll" id="history-empire-table" aria-live="polite"></div>

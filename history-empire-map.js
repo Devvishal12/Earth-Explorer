@@ -20,7 +20,7 @@ function mappedArea({type,coordinates}) {
     sum + ringArea(outline) - holes.reduce((total,hole) => total + ringArea(hole),0),0);
 }
 
-export function mountEmpireMap(L,addRelief) {
+export function mountEmpireMap(L,addRelief,atlasData) {
   const panel = document.getElementById('history-empire-map-panel');
   if (!L) {
     panel.hidden = true;
@@ -55,7 +55,7 @@ export function mountEmpireMap(L,addRelief) {
       layer = L.featureGroup().addTo(map);
     }
     map.invalidateSize();
-    const key = pair.map(empire => empire.id).join(',');
+    const key = pair.map(({empire,year}) => empire.id + ':' + (year ?? '')).join(',');
     if (displayed === key) return;
     displayed = key;
 
@@ -66,7 +66,7 @@ export function mountEmpireMap(L,addRelief) {
     layer.clearLayers();
     retry.hidden = true;
 
-    const entries = pair.map((empire,index) => {
+    const entries = pair.map(({empire,year},index) => {
       const entry = document.createElement('li');
       const swatch = document.createElement('span');
       swatch.className = 'history-empire-swatch';
@@ -74,7 +74,7 @@ export function mountEmpireMap(L,addRelief) {
       if (index) swatch.style.borderStyle = 'dashed';
       swatch.setAttribute('aria-hidden','true');
       const name = document.createElement('strong');
-      name.textContent = empire.label || empire.name;
+      name.textContent = (empire.label || empire.name) + (year ? ' · ' + formatYear(year) : '');
       const note = document.createElement('span');
       note.textContent = 'Loading boundary…';
       entry.append(swatch,name,note);
@@ -82,28 +82,52 @@ export function mountEmpireMap(L,addRelief) {
     });
     legend.replaceChildren(...entries.map(([entry]) => entry));
 
-    pair.forEach(async (empire,index) => {
+    const snapshots = new Map();
+    const records = new Map();
+    pair.forEach(async ({empire,year},index) => {
       const [,note] = entries[index];
+      if (year && (year < -4500 || year > 2024)) {
+        note.textContent = 'The atlas covers 4500 BCE to 2024 CE.';
+        return;
+      }
+      if (year && (year < empire.start || year > empire.end)) {
+        note.textContent = 'Outside the empire’s recorded period (' +
+          formatYear(empire.start) + '–' + formatYear(empire.end) + ').';
+        return;
+      }
       try {
-        const record = await boundary(empire.id,signal);
+        if (!records.has(empire.id)) records.set(empire.id,boundary(empire.id,signal));
+        if (year && !snapshots.has(year)) snapshots.set(year,atlasData.loadYear(year,signal));
+        const [record,snapshot] = await Promise.all([records.get(empire.id),snapshots.get(year)]);
         if (request.signal.aborted) return;
-        const geometry = record.boundary_geojson;
-        if (!['Polygon','MultiPolygon'].includes(geometry?.type) || record.boundary_source === 'approximate_circle') {
+        const feature = snapshot?.features.find(item => item.id === empire.id);
+        if (year && !feature) {
+          note.textContent = 'No mapped boundary for this empire in this year.';
+          return;
+        }
+        const geometry = feature?.geometry ?? record.boundary_geojson;
+        const dated = feature?.properties.extentYear;
+        if (!['Polygon','MultiPolygon'].includes(geometry?.type) ||
+          (!dated && record.boundary_source === 'approximate_circle')) {
           note.textContent = 'Historical outline unavailable in AtlasPI.';
           return;
         }
         const label = document.createElement('span');
-        label.textContent = empire.label || empire.name;
+        label.textContent = entries[index][0].querySelector('strong').textContent;
         L.geoJSON(geometry,{style:{
           color:colors[index],fillColor:colors[index],weight:3,fillOpacity:.22,
           dashArray:index ? '8 5' : undefined,
         }}).bindTooltip(label,{sticky:true}).addTo(layer);
         const bounds = layer.getBounds();
         if (bounds.isValid()) map.fitBounds(bounds,{padding:[18,18],maxZoom:6,animate:false});
-        const year = record.boundary_reference_year || record.boundary_aourednik_year;
+        const reference = dated || record.boundary_reference_year || record.boundary_aourednik_year;
+        const dating = reference === year && year
+          ? 'Dated reconstruction for ' + formatYear(year)
+          : reference ? 'Outline reference year ' + formatYear(reference)
+          : year ? 'Catalog outline; no separately dated boundary'
+          : 'Reference year unavailable';
         const area = mappedArea(geometry);
-        note.textContent = (year ? 'Reference year ' + formatYear(year) : 'Reference year unavailable') +
-          (area > 0 ? ' · approx. ' + number.format(area) + ' km² mapped' : '');
+        note.textContent = dating + (area > 0 ? ' · approx. ' + number.format(area) + ' km² mapped' : '');
       } catch {
         if (request.signal.aborted) return;
         note.textContent = 'Boundary could not be loaded.';
