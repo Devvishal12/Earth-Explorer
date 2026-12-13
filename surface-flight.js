@@ -21,10 +21,63 @@ let map;
 let aerial;
 let streets;
 let marker;
+let cityLandmarks;
 let flightVersion = 0;
 let destinationRequest;
 
 let leafletLoading;
+
+const patnaLandmarks = [
+  {
+    name:'Golghar', point:[25.6203374,85.1394483], article:'Golghar',
+    file:'Golghar_%E0%A5%AA.jpg', path:'9/91',
+    info:'A domed granary built in 1786. Its external stairways spiral up to the top.',
+  },
+  {
+    name:'Bihar Museum', point:[25.6081,85.121], article:'Bihar_Museum',
+    file:'Bihar_Museum_Bailey_Road_02.jpg', path:'0/08',
+    info:'A museum on Bailey Road with galleries on Bihar’s history, archaeology and art.',
+  },
+];
+
+function showPatnaLandmarks() {
+  const L = window.L;
+  cityLandmarks = L.layerGroup().addTo(map);
+  for (const {name,point,article,file,path,info} of patnaLandmarks) {
+    const pin = L.marker(point,{title:name,alt:name}).addTo(cityLandmarks);
+    pin.bindTooltip(name);
+    pin.on('click', () => {
+      const card = document.createElement('article');
+      const heading = document.createElement('strong');
+      const photo = document.createElement('img');
+      const description = document.createElement('p');
+      const source = document.createElement('a');
+      const credit = document.createElement('a');
+      heading.textContent = name;
+      photo.src = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/' + path + '/' + file + '/500px-' + file;
+      photo.alt = name;
+      photo.width = 220;
+      description.textContent = info;
+      source.href = 'https://en.wikipedia.org/wiki/' + article;
+      source.textContent = 'Read more';
+      credit.href = 'https://commons.wikimedia.org/wiki/File:' + file;
+      credit.textContent = 'Photo credit';
+      card.append(heading,document.createElement('br'),photo,description,source,' · ',credit);
+      const show = () => {
+        if (map.hasLayer(pin)) L.popup({maxWidth:240}).setLatLng(point).setContent(card).openOn(map);
+      };
+      map.stop();
+      map.closePopup();
+      if (reducedMotion.matches) {
+        map.setView(point,17,{animate:false});
+        show();
+      } else {
+        map.once('moveend',show);
+        map.flyTo(point,17,{duration:1.1});
+      }
+    });
+  }
+}
 
 function loadLeaflet() {
   if (window.L) return Promise.resolve();
@@ -98,6 +151,7 @@ export async function flyToSurface(country, globe, destination, signal) {
     const icon = window.L.divIcon({className:'surface-pin',html:'',iconSize:[18,18],iconAnchor:[9,9]});
     marker = window.L.marker(landing,{icon,title:target.name}).addTo(map);
   }
+  if (target.placeId === 1260086) showPatnaLandmarks();
   map.setView([Math.max(-85,Math.min(85,countryLat)),countryLon],5,{animate:false});
   if (reducedMotion.matches) map.setView(landing,finalZoom,{animate:false});
   else map.flyTo(landing,finalZoom,{duration:3.1});
@@ -106,7 +160,10 @@ export async function flyToSurface(country, globe, destination, signal) {
 export function returnToOrbit() {
   flightVersion++;
   destinationRequest?.abort();
+  if (cityLandmarks) map.removeLayer(cityLandmarks);
+  cityLandmarks = undefined;
   map?.stop();
+  map?.closePopup();
   if (buildingOutline) map.removeLayer(buildingOutline);
   buildingOutline = undefined;
   stage.hidden = true;
