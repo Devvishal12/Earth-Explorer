@@ -6,7 +6,13 @@ const types = new Set([
   'confederation','state','duchy','principality','shogunate','federation',
 ]);
 const colors = ['#ffbc69','#82d8ff','#fc9ba8','#baacff','#91e2aa','#f2d181'];
-const knownNames = new Map([[37,'Maurya Empire']]);
+const latinName = value => typeof value === 'string' && value.trim() &&
+  /^\p{Script=Latin}+$/u.test(value.replace(/[^\p{Letter}]/gu,''));
+
+function englishName(feature,names) {
+  const original = feature.properties.name_original;
+  return names[feature.id] || (latinName(original) ? original : 'Polity #' + feature.id);
+}
 const formatYear = year => year < 0 ? -year + ' BCE' : year + ' CE';
 
 function element(tag,value) {
@@ -51,6 +57,9 @@ export function mountHistoricalBoundaries(L,map) {
   let profileRequest;
   let pending;
   let mauryaExtents;
+  let names = {};
+  const namesReady = readJSON('./assets/history-polity-names.json',AbortSignal.timeout(8000))
+    .then(data => { names = data; }).catch(() => {});
 
   function resetProfile() {
     profileRequest?.abort();
@@ -75,7 +84,7 @@ export function mountHistoricalBoundaries(L,map) {
     }
 
     const data = feature.properties;
-    const initialName = knownNames.get(feature.id) || data.name_original;
+    const initialName = englishName(feature,names);
     const heading = element('h3',initialName);
     const dates = element('p',[
       data.entity_type.replaceAll('_',' '), formatYear(data.year_start) + '–' + formatYear(data.year_end),
@@ -112,7 +121,7 @@ export function mountHistoricalBoundaries(L,map) {
         AbortSignal.any([request.signal,AbortSignal.timeout(9000)]));
       if (request.signal.aborted) return;
       const english = info.name_variants?.find(variant => variant.lang === 'en')?.name;
-      if (english && english !== data.name_original) heading.textContent = english + ' · ' + data.name_original;
+      if (!names[feature.id] && latinName(english)) heading.textContent = english;
       if (feature.id !== 37) {
         description.textContent = info.capital?.name ? 'Recorded capital · ' + info.capital.name : 'Capital unavailable in this record.';
       }
@@ -137,7 +146,7 @@ export function mountHistoricalBoundaries(L,map) {
       ['Polygon','MultiPolygon'].includes(feature.geometry?.type) && types.has(feature.properties?.entity_type));
     const options = [new Option('Choose a polity','')];
     for (const feature of features) {
-      const name = knownNames.get(feature.id) || feature.properties.name_original;
+      const name = englishName(feature,names);
       const shape = L.geoJSON(feature,{
         pane:'history-territories',
         style:{color:colors[feature.id % colors.length],weight:1.2,fillOpacity:.28},
@@ -155,7 +164,7 @@ export function mountHistoricalBoundaries(L,map) {
 
   async function loadYear(year,signal) {
     const url = year === -250 ? './assets/history-250-bce.geojson' : atlas + '/v1/export/geojson?year=' + year;
-    const collection = await readJSON(url,signal);
+    const [collection] = await Promise.all([readJSON(url,signal),namesReady]);
     if (!Array.isArray(collection.features)) throw new Error('Invalid boundary data');
     if (year === -300 || year === -200) {
       mauryaExtents ??= readJSON('./assets/history-maurya-extents.json',AbortSignal.timeout(8000))
