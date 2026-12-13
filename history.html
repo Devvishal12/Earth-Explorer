@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>History | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="earth.js"></script><link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="history-atlas.css"><script defer src="vendor/leaflet.js"></script><script type="module" src="history-atlas.js"></script><style>
+<title>History | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="earth.js"></script><link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="history-atlas.css"><script defer src="vendor/leaflet.js"></script><script type="module" src="history-atlas.js"></script><script type="module" src="world-wars-map.js"></script><style>
   .world-wars{margin-block:32px 48px}
   .world-wars>p,.world-war>p{max-width:78ch}
   .world-war{padding:clamp(16px,3vw,34px);margin-top:20px;border:1px solid var(--field-line);border-radius:16px;background:var(--surface)}
@@ -14,6 +14,23 @@
   .world-war-timeline li{padding:12px 14px;border-inline-start:2px solid var(--accent);background:var(--surface-alt);border-radius:0 8px 8px 0}
   .world-war-timeline p{margin:6px 0 0}
   @media(max-width:700px){.world-war-timeline{grid-template-columns:1fr}}
+  .war-map-controls,.war-map-legend{display:flex;flex-wrap:wrap;gap:8px 16px}
+  .war-map-controls label{display:grid;gap:4px;min-width:0}
+  .war-map-controls select,.war-map-detail button{max-width:100%;border:1px solid var(--field-line);border-radius:7px;background:var(--surface-alt);color:var(--ink);padding:6px 9px}
+  .war-map-legend{list-style:none;padding:0;margin:0 0 12px;font-size:.82rem}
+  .war-map-legend li{display:flex;align-items:center;gap:6px}
+  .war-map-legend i{display:inline-block;width:13px;height:13px;background:var(--key);border-radius:3px}
+  .war-map-legend .war-map-front-key{width:16px;height:0;border-top:3px dashed #b46f00;border-radius:0}
+  .war-map-legend .war-map-event-key{border:2px solid #a05f00;border-radius:50%}
+  .war-map-context{font-size:.875rem;color:var(--muted)}
+  #world-war-map{height:clamp(280px,50vw,490px);border-radius:10px;background:#101d31;z-index:0}
+  .war-map-pin{box-sizing:border-box;border:2px solid #fff6da;border-radius:50%;background:#ba6f00;box-shadow:0 0 0 2px #3b210d}
+  .war-map-pin:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  .war-map-detail:not([hidden]){display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px;border-top:1px solid var(--field-line);padding-top:14px}
+  .war-map-detail h4{margin:0}
+  .war-map-detail button{float:right;margin-left:8px}
+  #war-map-photo{aspect-ratio:3/2;border-radius:8px;background-image:url(assets/world-war-battles.webp);background-size:400% 400%}
+  @media(max-width:620px){.war-map-detail:not([hidden]){grid-template-columns:1fr}}
 </style>
 </head>
 <body data-topic="history">
@@ -240,6 +257,39 @@
       <a href="#world-war-one">World War I · 1914–1918</a>
       <a href="#world-war-two">World War II · 1939–1945</a>
     </nav>
+
+    <section class="world-war war-map-section" aria-labelledby="war-map-title">
+      <h3 id="war-map-title">World Wars interactive map</h3>
+      <div class="war-map-controls">
+        <label>War <select id="war-map-war"><option value="1">World War I</option><option value="2">World War II</option></select></label>
+        <label>Year <select id="war-map-year"><option>1914</option></select></label>
+        <label>Map view <select id="war-map-theater"><option value="europe">Europe and nearby fronts</option><option value="pacific">Asia and the Pacific</option><option value="world">World</option></select></label>
+        <label>Battle or event <select id="war-map-battle"><option value="">Choose a battle or event</option></select></label>
+      </div>
+      <p class="war-map-context">Approximate fronts and selected control changes at moments within each year. The base map uses modern geography as a reference.</p>
+      <ul class="war-map-legend" aria-label="Map legend">
+        <li><i class="war-map-front-key"></i>Front or demarcation</li>
+        <li><i style="--key:#b84e64"></i>Selected Central Powers or Axis control</li>
+        <li><i style="--key:#258e83"></i>Selected Allied gains</li>
+        <li><i style="--key:#7761ba"></i>Other territorial changes</li>
+        <li><i class="war-map-event-key"></i>Battle or event</li>
+      </ul>
+      <div id="world-war-map" aria-label="World War battle locations, fronts and territorial changes"></div>
+      <p><span id="war-map-note" role="status">Loading the World Wars map…</span> <a id="war-map-source" href="https://www.britannica.com/event/World-War-I">Read the chronology</a></p>
+      <article id="war-map-detail" class="war-map-detail" aria-labelledby="war-map-event-title" hidden>
+        <figure>
+          <div id="war-map-photo" role="img"></div>
+          <figcaption><span id="war-map-caption"></span><a id="war-map-photo-credit" href="https://commons.wikimedia.org/">Image credit and license</a></figcaption>
+        </figure>
+        <div>
+          <button id="war-map-close" type="button" aria-label="Close battle details">Close</button>
+          <h4 id="war-map-event-title"></h4>
+          <p id="war-map-event-date"></p>
+          <p id="war-map-event-text"></p>
+          <a id="war-map-event-source" href="https://en.wikipedia.org/">Read about this event</a>
+        </div>
+      </article>
+    </section>
 
     <article id="world-war-one" class="world-war" aria-labelledby="world-war-one-title">
       <h3 id="world-war-one-title">World War I</h3>
