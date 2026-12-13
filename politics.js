@@ -104,20 +104,163 @@ function portraitLookup(key, load) {
   return portraitLookups.get(key);
 }
 
-function appendPortrait(cell, name, entity) {
+const leaderDialog = document.getElementById('politics-leader-profile');
+const leaderProfileName = document.getElementById('politics-leader-name');
+const leaderProfilePhoto = document.getElementById('politics-leader-photo');
+const leaderProfileCredit = document.getElementById('politics-leader-photo-credit');
+const leaderProfileBio = document.getElementById('politics-leader-bio');
+const leaderProfileParties = document.getElementById('politics-leader-parties');
+const leaderProfileTerms = document.getElementById('politics-leader-terms');
+let leaderProfileRequest;
+
+leaderDialog.addEventListener('close',() => {
+  if (!leaderDialog.open) leaderProfileRequest?.abort();
+});
+
+function profileClaims(person, property) {
+  return (person.claims?.[property] || []).filter(claim =>
+    claim.rank !== 'deprecated' && claim.mainsnak?.datavalue?.value?.id);
+}
+
+function officeDate(claim, property) {
+  const value = claim.qualifiers?.[property]?.[0]?.datavalue?.value;
+  const date = /^\+(\d{4})-(\d{2})-(\d{2})T/.exec(value?.time || '');
+  if (!date || value.precision < 9) return '';
+  if (value.precision === 9) return date[1];
+  const month = value.precision >= 10 ? date[2] : '01';
+  const day = value.precision >= 11 ? date[3] : '01';
+  const timestamp = new Date(date[1] + '-' + month + '-' + day + 'T00:00:00Z');
+  return Number.isNaN(timestamp.valueOf()) ? '' : new Intl.DateTimeFormat('en',{
+    year:'numeric',month:'short',...(value.precision >= 11 ? {day:'numeric'} : {}),timeZone:'UTC',
+  }).format(timestamp);
+}
+
+function isCurrentOffice(office, id, label = '') {
+  if (office?.id) return office.id === id;
+  return Boolean(office?.region && label.toLowerCase() === 'chief minister of ' + office.region.toLowerCase());
+}
+
+function renderProfileClaims(container, claims, labels, person, property, currentOffice) {
+  container.textContent = claims.length ? '' : 'Unknown';
+  if (claims.length) {
+    const list = document.createElement('ul');
+    const seen = new Set();
+    for (const claim of claims) {
+      const id = claim.mainsnak.datavalue.value.id;
+      const label = labels?.[id]?.labels?.en?.value;
+      const from = officeDate(claim,'P580');
+      const to = officeDate(claim,'P582');
+      const incumbent = property === 'P39' && isCurrentOffice(currentOffice,id,label) && !to;
+      const dates = from || to || incumbent ? (from || 'Unknown start') + ' – ' +
+        (to || (incumbent ? 'Present' : 'End date not recorded')) : '';
+      const key = id + '|' + dates;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = wikidata + '/wiki/' + id;
+      link.textContent = label || 'View Wikidata record';
+      item.append(link);
+      if (dates) item.append(' · ' + dates);
+      else if (property === 'P39') item.append(' · Dates not recorded');
+      list.append(item);
+    }
+    container.append(list);
+  }
+  appendSource(container,'Wikidata · ' + (property === 'P39' ? 'Office records' : 'Party records'),
+    wikidata + '/wiki/' + person.id + '#' + property);
+  if (property === 'P39') appendSource(container,'Current office source',currentOffice?.source);
+}
+
+async function openLeaderProfile(name, personRequest, photo, credit, currentOffice) {
+  leaderProfileRequest?.abort();
+  const request = new AbortController();
+  leaderProfileRequest = request;
+  const {signal} = request;
+  leaderProfileName.textContent = name;
+  leaderProfilePhoto.hidden = leaderProfileCredit.hidden = !photo;
+  if (photo) {
+    leaderProfilePhoto.src = photo.src;
+    leaderProfilePhoto.alt = photo.alt;
+    leaderProfileCredit.href = credit.href;
+  } else {
+    leaderProfilePhoto.removeAttribute('src');
+  }
+  leaderProfileBio.textContent = leaderProfileParties.textContent = leaderProfileTerms.textContent = 'Loading…';
+  if (!leaderDialog.open) leaderDialog.showModal();
+  const person = await personRequest;
+  if (signal.aborted) return;
+  if (!person) {
+    leaderProfileBio.textContent = 'Biography unavailable.';
+    leaderProfileParties.textContent = leaderProfileTerms.textContent = 'Unknown';
+    return;
+  }
+  const fetchSignal = AbortSignal.any([signal,AbortSignal.timeout(10000)]);
+  const title = person.sitelinks?.enwiki?.title;
+  const parties = profileClaims(person,'P102');
+  const positions = profileClaims(person,'P39');
+  if (currentOffice?.id && !positions.some(claim => claim.mainsnak.datavalue.value.id === currentOffice.id)) {
+    positions.push(...currentOffice.claims);
+  }
+  const ids = [...new Set([...parties,...positions].map(claim => claim.mainsnak.datavalue.value.id))];
+  const batches = [];
+  for (let index = 0; index < ids.length; index += 40) {
+    batches.push(query(wikidata,{
+      action:'wbgetentities',ids:ids.slice(index,index+40).join('|'),props:'labels',languages:'en',
+    },fetchSignal));
+  }
+  const showBio = async () => {
+    const source = title && 'https://en.wikipedia.org/wiki/' + encodeURIComponent(title.replaceAll(' ','_'));
+    try {
+      const result = title && await query('https://en.wikipedia.org',{
+        action:'query',titles:title,prop:'extracts',redirects:'1',exintro:'1',explaintext:'1',exsentences:'3',
+      },fetchSignal);
+      if (signal.aborted) return;
+      leaderProfileBio.textContent = result?.query?.pages?.[0]?.extract?.trim() || 'Biography unavailable.';
+    } catch {
+      if (signal.aborted) return;
+      leaderProfileBio.textContent = 'Biography unavailable.';
+    }
+    appendSource(leaderProfileBio,'Wikipedia · Biography and references',source);
+  };
+  const biography = showBio();
+  const results = await Promise.allSettled(batches);
+  if (signal.aborted) return;
+  const labels = Object.assign({},...results.flatMap(result => result.status === 'fulfilled' ? [result.value.entities] : []));
+  const officeFirst = claim => {
+    const id = claim.mainsnak.datavalue.value.id;
+    const name = labels[id]?.labels?.en?.value || '';
+    if (isCurrentOffice(currentOffice,id,name)) return 0;
+    return /\b(prime minister|chief minister|head of state|president of|governor|chancellor|premier)\b/i.test(name) ? 1 : 2;
+  };
+  positions.sort((a,b) => officeFirst(a)-officeFirst(b) ||
+    (b.qualifiers?.P580?.[0]?.datavalue?.value?.time || '').localeCompare(a.qualifiers?.P580?.[0]?.datavalue?.value?.time || ''));
+  renderProfileClaims(leaderProfileParties,parties,labels,person,'P102');
+  renderProfileClaims(leaderProfileTerms,positions,labels,person,'P39',currentOffice);
+  await biography;
+}
+
+function appendPortrait(cell, name, entity, currentOffice) {
   if (!name || name === 'Unknown' || name.startsWith('President’s Rule')) return;
   const label = name.replace(/\s*\((?:acting|Governor-General)\)$/i,'');
   const figure = document.createElement('figure');
   figure.className = 'politics-portrait';
-  figure.hidden = true;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = 'View profile';
+  button.setAttribute('aria-label','View profile of ' + label);
+  figure.append(button);
   cell.append(figure);
+  let profilePhoto;
+  let profileCredit;
   const person = entity ? Promise.resolve(entity) : portraitLookup('person:' + label,async () => {
     const results = await query(wikidata,{
-      action:'wbgetentities',sites:'enwiki',titles:label,props:'claims',redirects:'yes',
+      action:'wbgetentities',sites:'enwiki',titles:label,props:'claims|sitelinks',sitefilter:'enwiki',redirects:'yes',
     },AbortSignal.timeout(9000));
     const match = Object.values(results.entities || {}).find(item => item.claims);
     return match?.claims.P31?.some(claim => claim.mainsnak?.datavalue?.value?.id === 'Q5') ? match : null;
   });
+  button.addEventListener('click',() => openLeaderProfile(label,person,profilePhoto,profileCredit,currentOffice));
   person.then(async item => {
     const images = (item?.claims?.P18 || []).filter(claim => claim.rank !== 'deprecated' && claim.mainsnak?.datavalue?.value);
     const file = (images.find(claim => claim.rank === 'preferred') || images[0])?.mainsnak.datavalue.value;
@@ -139,9 +282,12 @@ function appendPortrait(cell, name, entity) {
     credit.textContent = 'Photo credit and license';
     const caption = document.createElement('figcaption');
     caption.append(credit);
-    photo.addEventListener('load',() => { figure.hidden = false; },{once:true});
-    photo.addEventListener('error',() => figure.remove(),{once:true});
-    figure.append(photo,caption);
+    photo.addEventListener('load',() => {
+      profilePhoto = photo;
+      profileCredit = credit;
+      button.replaceChildren(photo);
+      figure.append(caption);
+    },{once:true});
     photo.src = info.thumburl;
   });
 }
@@ -182,7 +328,7 @@ async function renderLeaders(entityRequest, cells, cancellation, signal) {
     const titles = titleProperties.map(property => currentOfficeholders(entity?.claims,property,today)[0]);
     const ids = [...new Set([...groups.flat(),...titles.filter(Boolean)])];
     const people = ids.length ? await query(wikidata,{
-      action:'wbgetentities',ids:ids.join('|'),props:'labels|claims',languages:'en',languagefallback:'1',
+      action:'wbgetentities',ids:ids.join('|'),props:'labels|claims|sitelinks',sitefilter:'enwiki',languages:'en',languagefallback:'1',
     },signal) : {};
     if (cancellation.aborted) return;
     cells.forEach((cell,index) => {
@@ -192,7 +338,14 @@ async function renderLeaders(entityRequest, cells, cancellation, signal) {
         ? (title ? title + ' · ' : '') + names.join(' and ')
         : 'Current officeholder not listed.';
       appendSource(cell,'Wikidata',entity && wikidata + '/wiki/' + entity.id + '#' + officeProperties[index]);
-      groups[index].forEach(id => appendPortrait(cell,people.entities?.[id]?.labels?.en?.value,people.entities?.[id]));
+      groups[index].forEach(id => {
+        const office = titles[index];
+        const claims = office ? (entity?.claims?.[officeProperties[index]] || [])
+          .filter(claim => claim.rank !== 'deprecated' && claim.mainsnak?.datavalue?.value?.id === id)
+          .map(claim => ({...claim,mainsnak:{datavalue:{value:{id:office}}}})) : [];
+        appendPortrait(cell,people.entities?.[id]?.labels?.en?.value,people.entities?.[id],
+          {id:office,claims,source:entity && wikidata + '/wiki/' + entity.id + '#' + officeProperties[index]});
+      });
     });
   } catch {
     if (cancellation.aborted) return;
@@ -315,7 +468,7 @@ async function renderPoliticalHistory(country, archiveRequest, latest, path, ent
       const ids = [...new Set(groups.flat())];
       if (ids.length && !cancellation.aborted && ticket === lookup) {
         const result = await query(wikidata,{
-          action:'wbgetentities',ids:ids.join('|'),props:'labels|claims',languages:'en',languagefallback:'1',
+          action:'wbgetentities',ids:ids.join('|'),props:'labels|claims|sitelinks',sitefilter:'enwiki',languages:'en',languagefallback:'1',
         },AbortSignal.any([cancellation,AbortSignal.timeout(12000)]));
         names = result.entities || {};
       }
@@ -589,7 +742,9 @@ function mountStatePolitics(indiaRecords, regionalPolitics, directory) {
     governor.textContent = state.governor || 'Unknown';
     if (state.cm) appendSource(chief,'Officeholder source · ' + records.checked,state.leaderSource || records.cmSource);
     if (state.governor) appendSource(governor,'Governor directory · ' + records.checked,records.governorSource);
-    appendPortrait(chief,state.cm);
+    appendPortrait(chief,state.cm,undefined,countryCode === 'IN'
+      ? {region:state.name,source:state.leaderSource || records.cmSource}
+      : undefined);
     if (!governor.hidden) appendPortrait(governor,state.governor);
     const election = state.election;
     result.textContent = election?.parties?.length

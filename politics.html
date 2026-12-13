@@ -36,7 +36,18 @@
   .seat-track{display:block;height:6px;margin-top:4px;border-radius:4px;background:var(--field-line)}
   .seat-track i{display:block;height:100%;border-radius:inherit;background:var(--seat-color)}
   .politics-portrait{display:block;width:fit-content;margin:8px 12px 6px 0;vertical-align:top}
-  .politics-portrait[hidden]{display:none}
+  .politics-portrait button,.politics-leader-profile button{padding:6px 9px;border:1px solid var(--field-line);border-radius:8px;background:var(--surface-alt);color:var(--ink);cursor:pointer}
+  .politics-portrait button:has(img){padding:0;border:0}
+  .politics-leader-profile{width:min(620px,calc(100% - 24px));max-height:calc(100dvh - 24px);box-sizing:border-box;overflow:auto;padding:clamp(14px,4vw,26px);color:var(--ink);background:var(--surface);border:1px solid var(--field-line);border-radius:14px}
+  .politics-leader-profile::backdrop{background:#0a1324ad}
+  .politics-leader-profile header{display:flex;align-items:start;justify-content:space-between;gap:12px;position:static;background:none;border:0}
+  .politics-leader-profile h2,.politics-leader-profile figure{margin:0}
+  .politics-leader-profile figure{margin-block:12px}
+  .politics-leader-profile img{display:block;width:auto;height:auto;max-width:min(100%,220px);max-height:240px;border-radius:8px}
+  .politics-leader-profile img[hidden]{display:none}
+  .politics-leader-profile figcaption{font-size:.78rem}
+  .politics-leader-profile h3{margin:14px 0 4px}
+  .politics-leader-profile ul{margin:4px 0;padding-inline-start:20px}
   .politics-portrait img{display:block;width:120px;height:144px;max-width:100%;object-fit:contain;object-position:center;background:var(--surface);border:1px solid var(--field-line);border-radius:8px}
   .politics-portrait figcaption{max-width:120px;margin-top:4px;font-size:.72rem}
   .politics-note{color:var(--muted);font-size:.82rem}
@@ -134,6 +145,22 @@
   <p class="politics-note">Map colors follow the archived World Factbook. Government and opposition totals use seats won in the displayed election and the documented alignment after it. An official opposition label covers that party or bloc only.</p>
 </section>
 <figure class="topic-photo"><img src="assets/politics.webp" width="1280" height="960" alt="United Nations General Assembly" loading="lazy"><figcaption>United Nations General Assembly · <a href="https://commons.wikimedia.org/wiki/File:United_Nations_General_Assembly_in_2026.jpg">Photo credits and license</a></figcaption></figure><section id="entries" aria-label="Politics articles"></section></main>
+<dialog class="politics-leader-profile" id="politics-leader-profile" aria-labelledby="politics-leader-name">
+  <header>
+    <h2 id="politics-leader-name"></h2>
+    <form method="dialog"><button type="submit" autofocus>Close</button></form>
+  </header>
+  <figure>
+    <img id="politics-leader-photo" alt="" hidden>
+    <figcaption><a id="politics-leader-photo-credit" hidden>Photo credit and license</a></figcaption>
+  </figure>
+  <h3>Biography</h3>
+  <p id="politics-leader-bio"></p>
+  <h3>Political party membership</h3>
+  <div id="politics-leader-parties"></div>
+  <h3>Offices and terms</h3>
+  <div id="politics-leader-terms"></div>
+</dialog>
 <footer><div class="shell">Earth Explorer · Source links are included with each entry.</div></footer>
 </body>
 </html>
