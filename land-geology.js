@@ -181,6 +181,68 @@ function fitRockLocations() {
   if (bounds?.isValid()) map.fitBounds(bounds, {padding:[30,30], maxZoom:7, animate});
 }
 
+function rockSiteImagery([lat, lon]) {
+  const longitudeSpan = .025 / Math.max(.2, Math.cos(lat * Math.PI / 180));
+  const bbox = [lon - longitudeSpan, lat - .016, lon + longitudeSpan, lat + .016].join(',');
+  const service = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer';
+  const params = new URLSearchParams({bbox, bboxSR:'4326', imageSR:'3857', size:'320,210', format:'jpg', f:'image'});
+  return [`${service}/export?${params}`, service, 'Esri World Imagery and contributors', 'Satellite or aerial view around the marker'];
+}
+
+function rockLocationPopup(location) {
+  const popup = document.createElement('div');
+  const heading = document.createElement('strong');
+  heading.textContent = location.name;
+  const place = document.createElement('p');
+  place.textContent = `${location.region}, ${location.country}`;
+  popup.append(heading, place);
+
+  const photoNote = document.createElement('p');
+  const nearbyPhotos = document.createElement('a');
+  nearbyPhotos.href = `https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=${encodeURIComponent(`${location.name} ${location.region}`)}`;
+  nearbyPhotos.textContent = 'Search Wikimedia Commons for location photos';
+  photoNote.append(nearbyPhotos);
+  const siteImagery = rockSiteImagery(location.point);
+  const figure = document.createElement('figure');
+  function showImage(imageInfo) {
+    const [image, page, credit, caption] = imageInfo;
+    const img = document.createElement('img');
+    img.alt = caption;
+    const figcaption = document.createElement('figcaption');
+    const attribution = document.createElement('a');
+    attribution.href = page;
+    attribution.textContent = credit;
+    figcaption.append(caption, ' · ', attribution);
+    img.addEventListener('error', () => {
+      if (imageInfo === siteImagery) figure.replaceWith(photoNote);
+      else showImage(siteImagery);
+    }, {once:true});
+    img.src = image;
+    figure.replaceChildren(img, figcaption);
+  }
+  showImage(location.photo ?? siteImagery);
+  popup.append(figure);
+
+  const facts = document.createElement('dl');
+  for (const [title, text] of [['Rock age', location.age], ['How it formed here', location.formation]]) {
+    const label = document.createElement('dt');
+    const value = document.createElement('dd');
+    label.textContent = title;
+    value.textContent = text;
+    facts.append(label, value);
+  }
+  popup.append(facts);
+  for (const [label, url] of [location.source, location.ageSource].filter(Boolean)) {
+    const line = document.createElement('p');
+    const link = document.createElement('a');
+    link.textContent = label;
+    link.href = url;
+    line.append(link);
+    popup.append(line);
+  }
+  return popup;
+}
+
 function showRockLocations(rock) {
   if (!rockLayer) return;
   if (mappedRock !== rock) {
@@ -212,24 +274,16 @@ function renderRockLocations() {
       cut = longitudes[i];
     }
   }
-  for (const {point:[lat, lon], name, country, region, detail:summary, source:[label, url]} of visible) {
+  for (const location of visible) {
+    const {point:[lat, lon], name} = location;
     const longitude = lon < cut ? lon + 360 : lon;
     const symbol = document.createElement('span');
     symbol.setAttribute('aria-hidden', 'true');
     const icon = L.divIcon({className:'rock-location-marker', html:symbol, iconSize:[25,25]});
-    const popup = document.createElement('div');
-    const heading = document.createElement('strong');
-    heading.textContent = name;
-    const source = document.createElement('a');
-    source.textContent = label;
-    source.href = url;
-    const detail = document.createElement('p');
-    detail.textContent = summary;
-    const place = document.createElement('p');
-    place.textContent = `${region}, ${country}`;
-    popup.append(heading, place, detail, source);
     L.marker([lat, longitude], {icon, title:`${rock.name} · ${name}`, zIndexOffset:600})
-      .bindTooltip(name).bindPopup(popup).addTo(rockLayer);
+      .bindTooltip(name)
+      .bindPopup(() => rockLocationPopup(location), {className:'rock-location-popup', maxWidth:265, maxHeight:340})
+      .addTo(rockLayer);
   }
 
   byId('rock-map-status').textContent = `${rock.name} · ${visible.length} of ${rock.locations.length} example locations. Markers are approximate.`;
