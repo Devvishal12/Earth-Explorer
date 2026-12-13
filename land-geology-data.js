@@ -745,7 +745,14 @@ export const photos = {
 export const rockSamples = [
   {
     name:"Granite",
-    locations:[[[25.35, 72.62], "Jalore, Rajasthan, India", "india"], [[37.734, -119.637], "Yosemite Valley, California, United States", "world"]],
+    locations:[
+      {"point": [25.35,72.62],"name": "Jalore","country": "India","region": "Rajasthan","detail": "Jalore in western Rajasthan is known for its granite.","source": ["Jalore, Rajasthan","https://en.wikipedia.org/wiki/Jalore"]},
+      {"point": [37.734,-119.637],"name": "Yosemite Valley","country": "United States","region": "California","detail": "Yosemite, California, United States, exposes granitic rocks that crystallized beneath the surface and were later uncovered by erosion. The park also contains related rocks such as granodiorite.","source": ["Yosemite geology · National Park Service","https://www.nps.gov/yose/learn/nature/geology.htm"]},
+      {"point": [12.51,77.3],"name": "Closepet Granite near Ramanagara","country": "India","region": "Karnataka","detail": "The Closepet Granite is an ancient granitic intrusion exposed in the southern Dharwar Craton.","source": ["Closepet Granite of Southern India","https://doi.org/10.1007/bf02843480"]},
+      {"point": [32.27,76.35],"name": "Dhauladhar granite belt","country": "India","region": "Himachal Pradesh","detail": "Orbicular granite has been documented in the Dhauladhar Range north of Dharamshala.","source": ["Geological Society of India · Dhauladhar granite","https://doi.org/10.17491/jgsi/1975/160315"]},
+      {"point": [50.578,-3.918],"name": "Dartmoor tors","country": "United Kingdom","region": "England","detail": "Weathering and erosion of a large granite intrusion left rocky tors across the uplands.","source": ["Dartmoor geology","https://en.wikipedia.org/wiki/Dartmoor"]},
+      {"point": [-34.06,118.16],"name": "Porongurup Range","country": "Australia","region": "Western Australia","detail": "Granite forms the rounded summits and outcrops of this ancient range.","source": ["Porongurup Range","https://en.wikipedia.org/wiki/Porongurup_Range"]},
+    ],
     type:"Intrusive igneous rock",
     alt:"Polished granite showing coarse, interlocking light and dark mineral grains",
     formation:["Magma cools slowly underground, giving crystals of quartz, feldspar and other minerals time to grow. This produces the visible, interlocking grains typical of granite.", "Granite formation · Britannica", "https://www.britannica.com/science/granite"],
@@ -755,7 +762,15 @@ export const rockSamples = [
   },
   {
     name:"Basalt",
-    locations:[[[18.98, 73.32], "Deccan Traps, Maharashtra, India", "india"], [[19.406, -155.283], "Kīlauea, Hawaiʻi, United States", "world"]],
+    locations:[
+      {"point": [18.98,73.32],"name": "Deccan Traps","country": "India","region": "Maharashtra","detail": "The Deccan Traps in western and central India expose stacks of basalt lava flows. Layered flows form many of the stepped cliffs in Maharashtra.","source": ["Deccan Traps","https://en.wikipedia.org/wiki/Deccan_Traps"]},
+      {"point": [19.406,-155.283],"name": "Kīlauea","country": "United States","region": "Hawaiʻi","detail": "Kīlauea on Hawaiʻi Island, United States, erupts basaltic lava, which cools to form new volcanic rock.","source": ["Kīlauea geology","https://en.wikipedia.org/wiki/K%C4%ABlauea"]},
+      {"point": [22.485,73.532],"name": "Pavagadh Hill","country": "India","region": "Gujarat","detail": "Pavagadh is formed from volcanic rocks of the Deccan province, including basaltic flows.","source": ["Champaner–Pavagadh landscape","https://en.wikipedia.org/wiki/Pavagadh_Hill"]},
+      {"point": [21.342,78.362],"name": "Lonar crater","country": "India","region": "Maharashtra","detail": "The impact excavated a crater in Deccan basalt flows and exposed the volcanic bedrock.","source": ["Lonar crater geology","https://en.wikipedia.org/wiki/Lonar_Lake"]},
+      {"point": [14.93,78.02],"name": "Tadpatri volcanic beds","country": "India","region": "Andhra Pradesh","detail": "Pillowed basalt in the Tadpatri Formation preserves evidence of ancient lava erupted underwater.","source": ["Geological Society of India · Tadpatri basalts","https://doi.org/10.17491/jgsi/1988/320107"]},
+      {"point": [55.241,-6.512],"name": "Giant’s Causeway","country": "United Kingdom","region": "Northern Ireland","detail": "Cooling lava fractured into thousands of basalt columns.","source": ["Giant’s Causeway · UNESCO","https://whc.unesco.org/en/list/369/"]},
+      {"point": [63.404,-19.045],"name": "Reynisfjara sea cliffs","country": "Iceland","region": "Southern Region","detail": "The cliff at Reynisfjara exposes basalt columns formed as lava cooled and contracted.","source": ["Reynisfjara and Reynisdrangar","https://en.wikipedia.org/wiki/Reynisdrangar"]},
+    ],
     type:"Extrusive igneous rock",
     alt:"Fine-grained dark basalt specimen",
     formation:["Lava rich in iron and magnesium cools rapidly at or near the surface, forming fine-grained basalt. Gas bubbles can leave rounded holes in some samples.", "Basalt formation · Britannica", "https://www.britannica.com/science/basalt"],
@@ -765,7 +780,14 @@ export const rockSamples = [
   },
   {
     name:"Sandstone",
-    locations:[[[15.918, 75.684], "Badami, Karnataka, India", "india"], [[37.25, -112.96], "Zion Canyon, Utah, United States", "world"]],
+    locations:[
+      {"point": [15.918,75.684],"name": "Badami","country": "India","region": "Karnataka","detail": "At Badami in Karnataka, the historic cave temples were cut into red sandstone cliffs.","source": ["Badami cave temples","https://en.wikipedia.org/wiki/Badami_cave_temples"]},
+      {"point": [37.25,-112.96],"name": "Zion Canyon","country": "United States","region": "Utah","detail": "The cliffs of Zion National Park, Utah, United States, expose Navajo Sandstone, which preserves layers from ancient sand dunes.","source": ["Zion geology · National Park Service","https://www.nps.gov/zion/learn/nature/geology.htm"]},
+      {"point": [26.298,73.019],"name": "Mehrangarh Fort hill","country": "India","region": "Rajasthan","detail": "Mehrangarh stands on a rocky sandstone hill above Jodhpur.","source": ["Mehrangarh geology","https://en.wikipedia.org/wiki/Mehrangarh"]},
+      {"point": [22.939,77.613],"name": "Bhimbetka rock shelters","country": "India","region": "Madhya Pradesh","detail": "Erosion hollowed out shelters among the massive sandstone outcrops of the Vindhyan foothills.","source": ["Bhimbetka · UNESCO","https://whc.unesco.org/en/list/925/"]},
+      {"point": [30.328,35.445],"name": "Petra","country": "Jordan","region": "Ma’an","detail": "Natural cliffs and carved façades expose layers of sandstone at Petra.","source": ["Petra · UNESCO","https://whc.unesco.org/en/list/326/"]},
+      {"point": [-25.345,131.036],"name": "Uluṟu","country": "Australia","region": "Northern Territory","detail": "Uluṟu is primarily arkose, a sandstone rich in feldspar.","source": ["Uluru geology","https://en.wikipedia.org/wiki/Uluru"]},
+    ],
     type:"Sedimentary rock",
     alt:"A rough sandstone specimen with a visible granular surface",
     formation:["Sand collects in places such as rivers, beaches and dunes. Burial compacts the grains, and minerals such as silica or calcite cement them together into rock.", "Sandstone formation · Britannica", "https://www.britannica.com/science/sandstone"],
@@ -775,7 +797,14 @@ export const rockSamples = [
   },
   {
     name:"Marble",
-    locations:[[[23.13, 79.803], "Bhedaghat, Madhya Pradesh, India", "india"], [[44.087, 10.135], "Carrara quarry area, Tuscany, Italy", "world"]],
+    locations:[
+      {"point": [23.13,79.803],"name": "Bhedaghat","country": "India","region": "Madhya Pradesh","detail": "At Bhedaghat near Jabalpur, Madhya Pradesh, the Narmada River cuts a gorge through the Marble Rocks.","source": ["Marble Rocks at Bhedaghat","https://en.wikipedia.org/wiki/Marble_Rocks"]},
+      {"point": [44.087,10.135],"name": "Carrara quarry area","country": "Italy","region": "Tuscany","detail": "Carrara in the Apuan Alps of Tuscany, Italy, is known for its white marble quarries.","source": ["Carrara · Britannica","https://www.britannica.com/place/Carrara"]},
+      {"point": [27.04,74.72],"name": "Makrana marble district","country": "India","region": "Rajasthan","detail": "Makrana quarries are known for white marble used in architecture and sculpture.","source": ["Makrana marble","https://en.wikipedia.org/wiki/Makrana_marble"]},
+      {"point": [24.33,72.86],"name": "Ambaji marble district","country": "India","region": "Gujarat","detail": "Marble is quarried in the Ambaji area of northern Gujarat.","source": ["Indian Minerals Yearbook 2023 · Gujarat","https://ibm.gov.in/writereaddata/files/1768904841696f5889c118d13.01.2026__FINAL_COPY_IMYB_BOOK_2023__Ebook.pdf"]},
+      {"point": [38.067,23.873],"name": "Mount Pentelicus","country": "Greece","region": "Attica","detail": "Pentelic marble was prized for sculpture and classical architecture in Athens.","source": ["Mount Pentelicus","https://en.wikipedia.org/wiki/Mount_Pentelicus"]},
+      {"point": [43.615,-73.012],"name": "Proctor and Rutland marble belt","country": "United States","region": "Vermont","detail": "The western Vermont marble belt supplied decorative and building stone.","source": ["Vermont Marble Museum","https://en.wikipedia.org/wiki/Vermont_Marble_Museum"]},
+    ],
     type:"Metamorphic rock",
     alt:"A marble sample with pale, crystalline texture",
     formation:["Heat and pressure cause the carbonate minerals in limestone or dolostone to recrystallize while the rock stays solid. Impurities can give marble veins or color.", "Marble formation · Britannica", "https://www.britannica.com/science/marble-rock"],
@@ -790,7 +819,14 @@ export const rockSamples = [
     formation:["Limestone forms when calcium carbonate accumulates and hardens, often from marine shells and skeletons or by precipitation from water.", "Limestone formation · Britannica", "https://www.britannica.com/science/limestone"],
     india:["Near Sohra in Meghalaya, Krem Mawmluh and other caves formed where water dissolved limestone.", "Caves of Meghalaya", "https://en.wikipedia.org/wiki/Caves_of_Meghalaya"],
     world:["At Mammoth Cave in Kentucky, United States, slightly acidic groundwater enlarged fractures in limestone into cave passages.", "Mammoth Cave geology · National Park Service", "https://www.nps.gov/maca/learn/nature/geology.htm"],
-    locations:[[[25.245, 91.706], "Krem Mawmluh area, Meghalaya, India", "india"], [[37.187, -86.103], "Mammoth Cave, Kentucky, United States", "world"]],
+    locations:[
+      {"point": [25.245,91.706],"name": "Krem Mawmluh area","country": "India","region": "Meghalaya","detail": "Near Sohra in Meghalaya, Krem Mawmluh and other caves formed where water dissolved limestone.","source": ["Caves of Meghalaya","https://en.wikipedia.org/wiki/Caves_of_Meghalaya"]},
+      {"point": [37.187,-86.103],"name": "Mammoth Cave","country": "United States","region": "Kentucky","detail": "At Mammoth Cave in Kentucky, United States, slightly acidic groundwater enlarged fractures in limestone into cave passages.","source": ["Mammoth Cave geology · National Park Service","https://www.nps.gov/maca/learn/nature/geology.htm"]},
+      {"point": [15.102,78.111],"name": "Belum Caves","country": "India","region": "Andhra Pradesh","detail": "Underground water dissolved limestone to form the passages of Belum Caves.","source": ["Belum Caves geology","https://en.wikipedia.org/wiki/Belum_Caves"]},
+      {"point": [18.865,81.936],"name": "Kotumsar Cave","country": "India","region": "Chhattisgarh","detail": "Kotumsar is a limestone cave in the Kanger Valley area.","source": ["Kotumsar Cave geology","https://en.wikipedia.org/wiki/Kotumsar_Cave"]},
+      {"point": [20.9,107.09],"name": "Ha Long Bay","country": "Vietnam","region": "Quảng Ninh","detail": "Limestone karst towers rise above the flooded valleys of Ha Long Bay.","source": ["Ha Long Bay · UNESCO","https://whc.unesco.org/en/list/672/"]},
+      {"point": [24.82,103.32],"name": "Shilin Stone Forest","country": "China","region": "Yunnan","detail": "Dissolution along fractures in carbonate bedrock created tall limestone pinnacles.","source": ["South China Karst · UNESCO","https://whc.unesco.org/en/list/1248/"]},
+    ],
     photo:["https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/ElTorcal0408.jpg/250px-ElTorcal0408.jpg", "https://commons.wikimedia.org/wiki/File:ElTorcal0408.jpg", "Fernando Domínguez Cerejido · CC BY-SA 4.0"],
   },
   {
@@ -800,7 +836,14 @@ export const rockSamples = [
     formation:["Clay- and silt-sized particles settle in relatively quiet water. As overlying sediment buries and compacts them, they form a fine-grained rock that can split along thin layers.", "Shale formation · Britannica", "https://www.britannica.com/science/shale"],
     india:["The Jurassic Spiti Shale Formation in Himachal Pradesh contains marine sediments and fossils such as ammonites.", "Spiti Shale facies study", "https://doi.org/10.1016/j.jop.2021.09.001"],
     world:["The Burgess Shale in Yoho National Park, British Columbia, Canada, preserves Cambrian fossils, including soft-bodied animals.", "Burgess Shale · Parks Canada", "https://parks.canada.ca/pn-np/bc/yoho/activ/burgess"],
-    locations:[[[32.224, 78.072], "Spiti Valley, Himachal Pradesh, India", "india"], [[51.437, -116.472], "Burgess Shale, British Columbia, Canada", "world"]],
+    locations:[
+      {"point": [32.224,78.072],"name": "Spiti Valley","country": "India","region": "Himachal Pradesh","detail": "The Jurassic Spiti Shale Formation in Himachal Pradesh contains marine sediments and fossils such as ammonites.","source": ["Spiti Shale facies study","https://doi.org/10.1016/j.jop.2021.09.001"]},
+      {"point": [51.437,-116.472],"name": "Burgess Shale","country": "Canada","region": "British Columbia","detail": "The Burgess Shale in Yoho National Park, British Columbia, Canada, preserves Cambrian fossils, including soft-bodied animals.","source": ["Burgess Shale · Parks Canada","https://parks.canada.ca/pn-np/bc/yoho/activ/burgess"]},
+      {"point": [23.63,87.09],"name": "Raniganj Basin","country": "India","region": "West Bengal","detail": "Carbon-rich shale occurs in the Lower Permian Barakar Formation of the Raniganj Basin.","source": ["Journal of the Geological Society of India · Raniganj shale","https://doi.org/10.17491/jgsi/2025/174248"]},
+      {"point": [14.92,78.02],"name": "Tadpatri Formation","country": "India","region": "Andhra Pradesh","detail": "Fine-grained sediments are part of the ancient sedimentary succession in the Tadpatri Formation.","source": ["Tadpatri Formation depositional study","https://doi.org/10.1007/s43217-020-00004-9"]},
+      {"point": [42.98,-76.33],"name": "Marcellus type area","country": "United States","region": "New York","detail": "The Devonian Marcellus Formation includes organic-rich black shale.","source": ["Marcellus Formation geology","https://en.wikipedia.org/wiki/Marcellus_Formation"]},
+      {"point": [50.61,-2.065],"name": "Kimmeridge Bay","country": "United Kingdom","region": "England","detail": "The coastal section exposes Jurassic mudrocks including organic-rich shale beds.","source": ["Kimmeridge Clay geology","https://en.wikipedia.org/wiki/Kimmeridge_Clay"]},
+    ],
     photo:["https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Shale_formation%2C_Marble_Canyon%2C_Kootenay_National_Park%2C_British_Columbia%2C_2025-07-11.jpg/250px-Shale_formation%2C_Marble_Canyon%2C_Kootenay_National_Park%2C_British_Columbia%2C_2025-07-11.jpg", "https://commons.wikimedia.org/wiki/File:Shale_formation%2C_Marble_Canyon%2C_Kootenay_National_Park%2C_British_Columbia%2C_2025-07-11.jpg", "Chris Woodrich · CC BY-SA 4.0"],
   },
   {
@@ -810,7 +853,14 @@ export const rockSamples = [
     formation:["Low-grade metamorphism transforms shale or similar fine-grained rocks. Pressure aligns new minerals, giving slate cleavage that lets it split into thin, flat sheets.", "Slate formation · Britannica", "https://www.britannica.com/science/slate-geology"],
     india:["Kund in the Rewari area of Haryana is known for its slate, which has been studied for its mechanical properties.", "Mechanical properties of Indian (Kund) slate", "https://doi.org/10.1016/0148-9062(86)91682-7"],
     world:["The slate quarries of northwest Wales, United Kingdom, supplied roofing slate around the world. Dinorwig is part of the region’s UNESCO-listed quarrying landscape.", "Slate Landscape of Northwest Wales · UNESCO", "https://whc.unesco.org/en/list/1633/"],
-    locations:[[[28.132, 76.482], "Kund area, Haryana, India", "india"], [[53.121, -4.109], "Dinorwig, Wales, United Kingdom", "world"]],
+    locations:[
+      {"point": [28.132,76.482],"name": "Kund area","country": "India","region": "Haryana","detail": "Kund in the Rewari area of Haryana is known for its slate, which has been studied for its mechanical properties.","source": ["Mechanical properties of Indian (Kund) slate","https://doi.org/10.1016/0148-9062(86)91682-7"]},
+      {"point": [53.121,-4.109],"name": "Dinorwig","country": "United Kingdom","region": "Wales","detail": "The slate quarries of northwest Wales, United Kingdom, supplied roofing slate around the world. Dinorwig is part of the region’s UNESCO-listed quarrying landscape.","source": ["Slate Landscape of Northwest Wales · UNESCO","https://whc.unesco.org/en/list/1633/"]},
+      {"point": [32.222,76.377],"name": "Dharamshala slate district","country": "India","region": "Himachal Pradesh","detail": "Slate roofing has a long history in the Dharamshala area, where slate was quarried locally.","source": ["Slate and historical use in Dharamshala","https://en.wikipedia.org/wiki/Slate"]},
+      {"point": [42.413,-6.981],"name": "Valdeorras slate district","country": "Spain","region": "Galicia","detail": "The Valdeorras district in Galicia is a major slate-producing area.","source": ["Slate industry in Spain","https://en.wikipedia.org/wiki/Slate_industry_in_Spain"]},
+      {"point": [43.403,-73.262],"name": "Poultney Slate Valley","country": "United States","region": "Vermont","detail": "Slate was historically quarried and split for roofing across the Vermont–New York Slate Valley.","source": ["USGS · Slate deposits and slate industry","https://doi.org/10.3133/b275"]},
+      {"point": [28.279,76.152],"name": "Mahendragarh slate district","country": "India","region": "Haryana","detail": "The Indian Minerals Yearbook identifies Mahendragarh district as a slate-bearing area.","source": ["Indian Minerals Yearbook 2023 · Haryana","https://ibm.gov.in/writereaddata/files/1768904841696f5889c118d13.01.2026__FINAL_COPY_IMYB_BOOK_2023__Ebook.pdf"]},
+    ],
     photo:["https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Slate_%28Knife_Lake_Formation%2C_metamorphism_at_2.7_Ga%2C_Neoarchean%3B_Rt._135_roadcut%2C_Gilbert%2C_Minnesota%2C_USA%29_3_%2823140002749%29.jpg/250px-Slate_%28Knife_Lake_Formation%2C_metamorphism_at_2.7_Ga%2C_Neoarchean%3B_Rt._135_roadcut%2C_Gilbert%2C_Minnesota%2C_USA%29_3_%2823140002749%29.jpg", "https://commons.wikimedia.org/wiki/File:Slate_%28Knife_Lake_Formation%2C_metamorphism_at_2.7_Ga%2C_Neoarchean%3B_Rt._135_roadcut%2C_Gilbert%2C_Minnesota%2C_USA%29_3_%2823140002749%29.jpg", "James St. John · CC BY 2.0"],
   },
   {
@@ -820,7 +870,14 @@ export const rockSamples = [
     formation:["At high metamorphic grades, minerals recrystallize within rocks such as granite or sedimentary rocks. Deformation and mineral segregation often produce alternating light and dark bands.", "Gneiss formation · Britannica", "https://www.britannica.com/science/gneiss"],
     india:["Lalbagh in Bengaluru, Karnataka, exposes ancient Peninsular Gneiss on the rock hill inside the botanical garden.", "Peninsular Gneiss and Lalbagh outcrop", "https://en.wikipedia.org/wiki/Peninsular_Gneiss"],
     world:["The Acasta Gneiss of the Northwest Territories, Canada, includes rock that formed about 4.0 billion years ago and was later metamorphosed.", "Acasta Gneiss", "https://en.wikipedia.org/wiki/Acasta_Gneiss"],
-    locations:[[[12.949, 77.587], "Lalbagh, Bengaluru, India", "india"], [[65.17, -115.55], "Acasta River area, Northwest Territories, Canada", "world"]],
+    locations:[
+      {"point": [12.949,77.587],"name": "Lalbagh, Bengaluru","country": "India","region": "Karnataka","detail": "Lalbagh in Bengaluru, Karnataka, exposes ancient Peninsular Gneiss on the rock hill inside the botanical garden.","source": ["Peninsular Gneiss and Lalbagh outcrop","https://en.wikipedia.org/wiki/Peninsular_Gneiss"]},
+      {"point": [65.17,-115.55],"name": "Acasta River area","country": "Canada","region": "Northwest Territories","detail": "The Acasta Gneiss of the Northwest Territories, Canada, includes rock that formed about 4.0 billion years ago and was later metamorphosed.","source": ["Acasta Gneiss","https://en.wikipedia.org/wiki/Acasta_Gneiss"]},
+      {"point": [26.11,74.16],"name": "Central Rajasthan basement","country": "India","region": "Rajasthan","detail": "The ancient basement of the Aravalli region includes banded gneisses and related metamorphic rocks.","source": ["Aravalli geology","https://en.wikipedia.org/wiki/Aravalli_Range"]},
+      {"point": [19.04,83.16],"name": "Eastern Ghats near Rayagada","country": "India","region": "Odisha","detail": "The Eastern Ghats contain banded metamorphic rocks including khondalite, a garnet- and sillimanite-bearing gneiss.","source": ["Khondalite in the Eastern Ghats","https://en.wikipedia.org/wiki/Khondalite"]},
+      {"point": [58.173,-5.3],"name": "Assynt Lewisian outcrops","country": "United Kingdom","region": "Scotland","detail": "Ancient banded Lewisian gneiss crops out in the northwest Scottish Highlands.","source": ["Lewisian complex geology","https://en.wikipedia.org/wiki/Lewisian_complex"]},
+      {"point": [65.17,-49.83],"name": "Isua and Itsaq gneiss region","country": "Greenland","region": "Sermersooq","detail": "Ancient gneisses in the Itsaq complex preserve part of Greenland’s early continental crust.","source": ["The 3.9–3.6 Ga Itsaq Gneiss Complex of Greenland","https://doi.org/10.1016/B978-0-444-63901-1.00017-4"]},
+    ],
     photo:["https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Gneiss.jpg/250px-Gneiss.jpg", "https://commons.wikimedia.org/wiki/File:Gneiss.jpg", "Siim (attributed on Wikimedia Commons) · CC BY-SA 3.0"],
   },
 ];

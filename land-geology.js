@@ -11,7 +11,7 @@ const status = byId('land-map-status');
 const photo = byId('land-photo');
 const L = window.L;
 const animate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-const map = L?.map('land-map', {minZoom:1, maxZoom:12, scrollWheelZoom:false});
+const map = L?.map('land-map', {minZoom:0, maxZoom:12, scrollWheelZoom:false});
 const layer = map && L.layerGroup().addTo(map);
 const markers = new Map();
 const colors = {Mountain:'#70449d', 'Mountain range':'#70449d', 'Mountain pass':'#70449d', Hills:'#70449d', Plateau:'#1d7869', Escarpment:'#1d7869', Desert:'#aa4d15', Canyon:'#953e31', Valley:'#953e31'};
@@ -171,7 +171,10 @@ const sampleButtons = new Map();
 const rockLayer = map && L.featureGroup().addTo(map);
 const rockMapControls = byId('rock-map-controls');
 const rockMapLink = byId('rock-sample-map');
+const rockCountry = byId('rock-map-country');
+const rockState = byId('rock-map-state');
 let selectedRock;
+let mappedRock;
 
 function fitRockLocations() {
   const bounds = rockLayer?.getBounds();
@@ -180,13 +183,37 @@ function fitRockLocations() {
 
 function showRockLocations(rock) {
   if (!rockLayer) return;
+  if (mappedRock !== rock) {
+    mappedRock = rock;
+    const countries = sorted(rock?.locations.map(location => location.country) ?? []);
+    rockCountry.replaceChildren(new Option('All countries and territories', ''), ...countries.map(name => new Option(name, name)));
+    updateRockStates();
+  } else {
+    renderRockLocations();
+  }
+}
+
+function renderRockLocations() {
+  const rock = mappedRock;
   rockLayer.clearLayers();
   rockMapControls.hidden = !rock;
   if (!rock) return;
 
-  const origin = rock.locations[0][0][1];
-  for (const [[lat, lon], name, key] of rock.locations) {
-    const longitude = origin + ((lon - origin + 540) % 360) - 180;
+  const visible = rock.locations.filter(location =>
+    (!rockCountry.value || location.country === rockCountry.value) &&
+    (!rockState.value || location.region === rockState.value));
+  const longitudes = visible.map(({point}) => point[1]).sort((a,b) => a-b);
+  let cut = longitudes[0];
+  let largestGap = (cut + 360) - longitudes.at(-1);
+  for (let i = 1; i < longitudes.length; i++) {
+    const gap = longitudes[i] - longitudes[i - 1];
+    if (gap > largestGap) {
+      largestGap = gap;
+      cut = longitudes[i];
+    }
+  }
+  for (const {point:[lat, lon], name, country, region, detail:summary, source:[label, url]} of visible) {
+    const longitude = lon < cut ? lon + 360 : lon;
     const symbol = document.createElement('span');
     symbol.setAttribute('aria-hidden', 'true');
     const icon = L.divIcon({className:'rock-location-marker', html:symbol, iconSize:[25,25]});
@@ -194,21 +221,33 @@ function showRockLocations(rock) {
     const heading = document.createElement('strong');
     heading.textContent = name;
     const source = document.createElement('a');
-    source.textContent = rock[key][1];
-    source.href = rock[key][2];
+    source.textContent = label;
+    source.href = url;
     const detail = document.createElement('p');
-    detail.textContent = rock[key][0];
-    popup.append(heading, detail, source);
+    detail.textContent = summary;
+    const place = document.createElement('p');
+    place.textContent = `${region}, ${country}`;
+    popup.append(heading, place, detail, source);
     L.marker([lat, longitude], {icon, title:`${rock.name} · ${name}`, zIndexOffset:600})
       .bindTooltip(name).bindPopup(popup).addTo(rockLayer);
   }
 
-  byId('rock-map-status').textContent = `${rock.name} · ${rock.locations.length} example locations`;
+  byId('rock-map-status').textContent = `${rock.name} · ${visible.length} of ${rock.locations.length} example locations. Markers are approximate.`;
   fitRockLocations();
+}
+
+function updateRockStates() {
+  const regions = sorted(mappedRock?.locations.filter(location => location.country === rockCountry.value)
+    .map(location => location.region) ?? []);
+  rockState.replaceChildren(new Option('All states and regions', ''), ...regions.map(name => new Option(name, name)));
+  rockState.disabled = !regions.length;
+  renderRockLocations();
 }
 
 rockMapLink.hidden = !map;
 rockMapLink.addEventListener('click', () => showRockLocations(selectedRock));
+rockCountry.addEventListener('change', updateRockStates);
+rockState.addEventListener('change', renderRockLocations);
 byId('rock-map-fit').addEventListener('click', fitRockLocations);
 byId('rock-map-clear').addEventListener('click', () => showRockLocations(null));
 
