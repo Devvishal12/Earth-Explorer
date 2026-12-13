@@ -12,26 +12,105 @@ const profile = document.getElementById('culture-profile');
 const profileName = document.getElementById('culture-profile-name');
 const cards = document.getElementById('culture-cards');
 const reading = document.getElementById('culture-reading');
-const biharCalendarLink = document.getElementById('culture-bihar-calendar');
+const placeCalendarLink = document.getElementById('culture-place-calendar');
+const festivalState = document.getElementById('festival-state');
 const festivalMonth = document.getElementById('festival-month');
 const festivalCount = document.getElementById('festival-count');
-const festivals = [...document.querySelectorAll('#festival-calendar details')];
+const festivalList = document.querySelector('.festival-list');
 const monthName = new Intl.DateTimeFormat('en',{month:'long',timeZone:'UTC'});
-for (let month = 1; month <= 12; month++) {
-  festivalMonth.add(new Option(monthName.format(new Date(Date.UTC(2000,month-1,1))),month));
+const calendarStates = new Map([['34','Bihar']]);
+let calendarPlace;
+
+function calendarMonth(month) {
+  return monthName.format(new Date(Date.UTC(2000,month-1,1)));
 }
-festivalMonth.disabled = false;
-festivalMonth.addEventListener('change',() => {
-  const month = festivalMonth.value;
+
+function filterFestivals() {
+  const {value:month} = festivalMonth;
+  const {value:state} = festivalState;
   let visible = 0;
-  for (const event of festivals) {
-    event.hidden = Boolean(month) && !event.dataset.months.split(' ').includes(month);
+  for (const event of festivalList.children) {
+    event.hidden = Boolean(state && state !== event.dataset.state ||
+      month && !event.dataset.months.split(' ').includes(month));
     if (event.hidden) event.open = false;
     else visible++;
   }
   festivalCount.textContent = visible ? visible + (visible === 1 ? ' festival' : ' festivals') :
-    'No festivals listed for this month.';
+    'No festivals listed for these filters.';
+}
+
+function addFestival(record) {
+  const {stateId,state,name,months,when,where,history,source,photo} = record;
+  const entry = document.createElement('details');
+  entry.dataset.state = stateId;
+  entry.dataset.months = months.join(' ');
+  const title = document.createElement('summary');
+  const subtitle = document.createElement('small');
+  subtitle.textContent = state + ' · ' + months.map(calendarMonth).join('–');
+  title.append(name,subtitle);
+  entry.append(title);
+  entry.addEventListener('toggle',() => {
+    if (!entry.open || entry.childElementCount > 1) return;
+    const body = document.createElement('div');
+    body.className = 'festival-details';
+    const figure = document.createElement('figure');
+    if (photo) {
+      const image = document.createElement('img');
+      image.alt = record.photoCaption || 'Festival photograph of ' + name;
+      image.decoding = 'async';
+      const credit = document.createElement('figcaption');
+      if (record.photoCaption) credit.append(record.photoCaption + ' · ');
+      appendLink(credit,'Photo credit and license',photo[1]);
+      image.addEventListener('error',() => {
+        if (photo[2] && image.src !== photo[2]) image.src = photo[2];
+        else image.remove();
+      });
+      figure.append(image,credit);
+      image.src = photo[0];
+    }
+    const info = document.createElement('div');
+    const facts = document.createElement('dl');
+    for (const [label,value] of [['When',when],['Where',where]]) {
+      const term = document.createElement('dt');
+      term.textContent = label;
+      const definition = document.createElement('dd');
+      definition.textContent = value;
+      facts.append(term,definition);
+    }
+    const summary = document.createElement('p');
+    summary.textContent = history;
+    info.append(facts,summary);
+    appendLink(info,'Festival history and references',source);
+    body.append(figure,info);
+    entry.append(body);
+  });
+  calendarStates.set(stateId,state);
+  festivalList.append(entry);
+}
+
+for (let month = 1; month <= 12; month++) {
+  festivalMonth.add(new Option(calendarMonth(month),month));
+}
+festivalMonth.disabled = false;
+festivalMonth.addEventListener('change',filterFestivals);
+festivalState.addEventListener('change',filterFestivals);
+placeCalendarLink.querySelector('a').addEventListener('click',() => {
+  festivalState.value = calendarPlace || '';
+  festivalMonth.value = '';
+  filterFestivals();
 });
+
+getPlaceData('india-festivals.json').then(records => {
+  records.forEach(addFestival);
+  festivalState.append(...[...calendarStates].sort((a,b) => a[1].localeCompare(b[1]))
+    .map(([id,label]) => new Option(label,id)));
+  festivalState.disabled = false;
+  placeCalendarLink.hidden = !calendarStates.has(calendarPlace);
+  filterFestivals();
+}).catch(() => {
+  festivalCount.textContent = 'The national calendar could not load. Bihar festivals are available below.';
+});
+
 const encyclopedia = 'https://en.wikipedia.org';
 const heritageSources = {
   'Durga Puja in Kolkata':'https://ich.unesco.org/en/RL/durga-puja-in-kolkata-00703',
@@ -147,7 +226,8 @@ async function renderProfile(place, curated) {
   const signal = AbortSignal.any([cancellation,AbortSignal.timeout(14000)]);
   profile.hidden = false;
   profileName.textContent = place.name;
-  biharCalendarLink.hidden = place.id !== '34';
+  calendarPlace = place.id;
+  placeCalendarLink.hidden = !calendarStates.has(calendarPlace);
   cards.replaceChildren();
   reading.replaceChildren();
   status.textContent = 'Loading culture details for ' + place.name + '…';

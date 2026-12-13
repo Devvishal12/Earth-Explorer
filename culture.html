@@ -33,6 +33,7 @@
   .festival-details figure,.festival-details dl{margin:0}
   .festival-details dt{font-weight:650}
   .festival-details dd{margin:0 0 10px}
+  .festival-details img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:8px}
   .festival-details figcaption{margin-top:4px;font-size:.78rem}
   .festival-photo{aspect-ratio:3/2;border-radius:8px;background:url(assets/bihar-festivals.webp) top / 100% 300%}
   .festival-photo-sama{background-position:center}
@@ -41,7 +42,7 @@
 </style></head>
 <body data-topic="culture">
 <header><div class="shell"><div class="bar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a><div class="atlas-header-actions"><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a class="topic-globe" href="globe.html">3D Globe</a></div></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>
-<main class="shell"><div class="page-head"><a class="back" href="./">← Earth Explorer</a><h1>Culture</h1><p>Explore living traditions across communities.</p><a href="#festival-calendar">Bihar Festival Calendar</a></div>
+<main class="shell"><div class="page-head"><a class="back" href="./">← Earth Explorer</a><h1>Culture</h1><p>Explore living traditions across communities.</p><a href="#festival-calendar">India Festival Calendar</a></div>
 <section id="culture-atlas" class="culture-atlas" aria-labelledby="culture-atlas-title">
   <h2 id="culture-atlas-title">World culture map</h2>
   <div class="culture-map-controls">
@@ -53,20 +54,23 @@
   <p id="culture-status" role="status">Loading the culture map…</p>
   <section id="culture-profile" aria-labelledby="culture-profile-name" hidden>
     <h3 id="culture-profile-name"></h3>
-    <p id="culture-bihar-calendar" hidden><a href="#festival-calendar">Explore Bihar’s festival dates</a></p>
+    <p id="culture-place-calendar" hidden><a href="#festival-calendar">Explore this state’s festival dates</a></p>
     <div class="culture-cards" id="culture-cards"></div>
     <div id="culture-reading"></div>
   </section>
 </section>
 <section id="festival-calendar" class="festival-calendar" aria-labelledby="festival-calendar-title">
-  <h2 id="festival-calendar-title">Bihar Festival Calendar</h2>
+  <h2 id="festival-calendar-title">India Festival Calendar</h2>
   <p>Filter by the usual months. Exact dates shift each year with the Hindu lunar calendar.</p>
+  <div class="culture-map-controls">
+  <label class="festival-filter">State <select id="festival-state" disabled><option value="">All states</option></select></label>
   <label class="festival-filter">Month <select id="festival-month" disabled>
     <option value="">All months</option>
   </select></label>
+  </div>
   <p id="festival-count" role="status">3 festivals</p>
   <div class="festival-list">
-    <details data-months="10 11">
+    <details data-state="34" data-months="10 11">
       <summary>Chhath Puja <small>October–November</small></summary>
       <div class="festival-details">
         <figure>
@@ -83,7 +87,7 @@
         </div>
       </div>
     </details>
-    <details data-months="10 11">
+    <details data-state="34" data-months="10 11">
       <summary>Sama Chakeva <small>October–November</small></summary>
       <div class="festival-details">
         <figure>
@@ -100,7 +104,7 @@
         </div>
       </div>
     </details>
-    <details data-months="10 11 12">
+    <details data-state="34" data-months="10 11 12">
       <summary>Sonepur Mela <small>October–December</small></summary>
       <div class="festival-details">
         <figure>

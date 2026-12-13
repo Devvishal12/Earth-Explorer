@@ -1,0 +1,484 @@
+[
+  {
+    "state": "Andhra Pradesh",
+    "stateId": "02",
+    "name": "Ugadi",
+    "months": [
+      3,
+      4
+    ],
+    "when": "First day of Chaitra’s waxing fortnight, usually March or April.",
+    "where": "Celebrated across Andhra Pradesh.",
+    "history": "Telugu families mark the lunisolar New Year with almanac readings and ugadi pachadi, a chutney that combines different tastes.",
+    "source": "https://en.wikipedia.org/wiki/Ugadi",
+    "photo": [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/A_Happy_Ugadi_puja_tray_Telugu_Hindu_New_Year_Vaisakhi.jpg/960px-A_Happy_Ugadi_puja_tray_Telugu_Hindu_New_Year_Vaisakhi.jpg",
+      "https://commons.wikimedia.org/wiki/File:A_Happy_Ugadi_puja_tray_Telugu_Hindu_New_Year_Vaisakhi.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/6/6b/A_Happy_Ugadi_puja_tray_Telugu_Hindu_New_Year_Vaisakhi.jpg"
+    ]
+  },
+  {
+    "state": "Arunachal Pradesh",
+    "stateId": "30",
+    "name": "Dree Festival",
+    "months": [
+      7
+    ],
+    "when": "5 July is the main celebration.",
+    "where": "Ziro Valley, Lower Subansiri district.",
+    "history": "The Apatani agricultural festival honours deities associated with protecting crops. Public celebrations bring together ritual offerings, songs and dance.",
+    "source": "https://en.wikipedia.org/wiki/Dree_festival",
+    "photo": [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Apatani_Tribe.jpg/960px-Apatani_Tribe.jpg",
+      "https://commons.wikimedia.org/wiki/File:Apatani_Tribe.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/8/80/Apatani_Tribe.jpg"
+    ],
+    "photoCaption": "Apatani community of the Ziro Valley"
+  },
+  {
+    "state": "Assam",
+    "stateId": "03",
+    "name": "Bohag Bihu",
+    "months": [
+      4
+    ],
+    "when": "Mid-April, around the start of the Assamese month Bohag.",
+    "where": "Across Assam.",
+    "history": "Also called Rongali Bihu, this spring celebration marks the Assamese New Year. Songs and dances accompany gatherings and the opening of the agricultural season.",
+    "source": "https://en.wikipedia.org/wiki/Bohag_Bihu",
+    "photo": [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Bihu_dance_%E0%A6%B9%E0%A7%81%E0%A6%81%E0%A6%9A%E0%A7%B0%E0%A6%BF.jpg/960px-Bihu_dance_%E0%A6%B9%E0%A7%81%E0%A6%81%E0%A6%9A%E0%A7%B0%E0%A6%BF.jpg",
+      "https://commons.wikimedia.org/wiki/File:Bihu_dance_%E0%A6%B9%E0%A7%81%E0%A6%81%E0%A6%9A%E0%A7%B0%E0%A6%BF.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/c/c7/Bihu_dance_%E0%A6%B9%E0%A7%81%E0%A6%81%E0%A6%9A%E0%A7%B0%E0%A6%BF.jpg"
+    ]
+  },
+  {
+    "state": "Chhattisgarh",
+    "stateId": "37",
+    "name": "Bastar Dussehra",
+    "months": [
+      8,
+      9,
+      10
+    ],
+    "when": "Rituals span several weeks, with major processions around Dussehra in September or October.",
+    "where": "Jagdalpur and nearby areas in Bastar.",
+    "history": "The festival grew around the worship of Danteshwari. Communities bring local deities to Jagdalpur, and a large ceremonial chariot is drawn through town.",
+    "source": "https://en.wikipedia.org/wiki/Bastar_Dussehra",
+    "photo": [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Bastar_Dusshera_Unexplored_Bastar.jpg/960px-Bastar_Dusshera_Unexplored_Bastar.jpg",
+      "https://commons.wikimedia.org/wiki/File:Bastar_Dusshera_Unexplored_Bastar.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/c/c2/Bastar_Dusshera_Unexplored_Bastar.jpg"
+    ]
+  },
+  {
+    "state": "Goa",
+    "stateId": "33",
+    "name": "Goa Carnival",
+    "months": [
+      2,
+      3
+    ],
+    "when": "The days leading up to Ash Wednesday, usually February or March.",
+    "where": "Panaji and other Goan towns.",
+    "history": "Goa’s pre-Lenten carnival developed during Portuguese rule. Modern celebrations include street parades, floats, music and dancing.",
+    "source": "https://en.wikipedia.org/wiki/Carnival_in_Goa",
+    "photo": [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/People_dancing_during_Goa_Carnaval.jpg/250px-People_dancing_during_Goa_Carnaval.jpg",
+      "https://commons.wikimedia.org/wiki/File:People_dancing_during_Goa_Carnaval.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/1/12/People_dancing_during_Goa_Carnaval.jpg"
+    ]
+  },
+  {
+    "state": "Gujarat",
+    "stateId": "09",
+    "name": "Navaratri Garba",
+    "months": [
+      9,
+      10
+    ],
+    "when": "Nine nights beginning on the first day of Ashwin’s waxing fortnight.",
+    "where": "Ahmedabad, Vadodara and communities across Gujarat.",
+    "history": "Garba circles traditionally gather around a lamp or image of the goddess. The dance is a devotional practice and a major part of community celebrations.",
+    "source": "https://ich.unesco.org/en/RL/garba-of-gujarat-01962",
+    "photo": [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Garba_%28dance%29.jpg/960px-Garba_%28dance%29.jpg",
+      "https://commons.wikimedia.org/wiki/File:Garba_%28dance%29.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/3/39/Garba_%28dance%29.jpg"
+    ]
+  },
+  {
+    "state": "Haryana",
+    "stateId": "10",
+    "name": "Surajkund Crafts Mela",
+    "months": [
+      2
+    ],
+    "when": "Usually in February. Dates are set for each edition.",
+    "where": "Surajkund, Faridabad district.",
+    "history": "Started in 1987, the fair brings craftspeople and performers together to exhibit weaving, pottery, folk art and other skills.",
+    "source": "https://en.wikipedia.org/wiki/Surajkund#Surajkund_International_Crafts_Mela",
+    "photo": [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Surajkund_mela.jpg/960px-Surajkund_mela.jpg",
+      "https://commons.wikimedia.org/wiki/File:Surajkund_mela.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/d/d2/Surajkund_mela.jpg"
+    ],
+    "photoCaption": "Surajkund Crafts Mela in Haryana"
+  },
+  {
+    "state": "Himachal Pradesh",
+    "stateId": "11",
+    "name": "Kullu Dussehra",
+    "months": [
+      9,
+      10
+    ],
+    "when": "Begins on Vijayadashami and traditionally lasts about a week.",
+    "where": "Dhalpur Maidan, Kullu.",
+    "history": "Processions bring village deities to Kullu, where the image of Raghunath is carried in a chariot. This local observance starts on the day many other Dussehra celebrations end.",
+    "source": "https://en.wikipedia.org/wiki/Kullu_Dussehra",
+    "photo": [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Raghunath_Ji_and_Mata_Sita.jpg/960px-Raghunath_Ji_and_Mata_Sita.jpg",
+      "https://commons.wikimedia.org/wiki/File:Raghunath_Ji_and_Mata_Sita.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/7/7a/Raghunath_Ji_and_Mata_Sita.jpg"
+    ]
+  },
+  {
+    "state": "Jharkhand",
+    "stateId": "38",
+    "name": "Sarhul",
+    "months": [
+      3,
+      4
+    ],
+    "when": "Spring, around Chaitra, usually March or April.",
+    "where": "Ranchi and Adivasi communities across Jharkhand.",
+    "history": "Oraon, Munda and other communities celebrate the flowering of the sal tree. Sacred-grove rituals and communal dances mark the arrival of spring.",
+    "source": "https://en.wikipedia.org/wiki/Sarhul",
+    "photo": [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Holy_Prayer.jpg/960px-Holy_Prayer.jpg",
+      "https://commons.wikimedia.org/wiki/File:Holy_Prayer.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/e/e1/Holy_Prayer.jpg"
+    ]
+  },
+  {
+    "state": "Karnataka",
+    "stateId": "19",
+    "name": "Mysuru Dasara",
+    "months": [
+      9,
+      10
+    ],
+    "when": "Ten days ending on Vijayadashami.",
+    "where": "Mysuru.",
+    "history": "The Wadiyar court developed Mysuru’s royal Dasara celebrations. The procession and palace illuminations are prominent parts of the public festival today.",
+    "source": "https://en.wikipedia.org/wiki/Mysore_Dasara",
+    "photo": [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Mysore_Palace_Dussera_%2829633564994%29.jpg/960px-Mysore_Palace_Dussera_%2829633564994%29.jpg",
+      "https://commons.wikimedia.org/wiki/File:Mysore_Palace_Dussera_%2829633564994%29.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/3/30/Mysore_Palace_Dussera_%2829633564994%29.jpg"
+    ]
+  },
+  {
+    "state": "Kerala",
+    "stateId": "13",
+    "name": "Onam",
+    "months": [
+      8,
+      9
+    ],
+    "when": "Main day: Thiruvonam in the Malayalam month of Chingam.",
+    "where": "Across Kerala.",
+    "history": "Onam celebrates the harvest and is associated with the story of Mahabali’s return. Flower carpets, the Onasadya meal and public events mark the season.",
+    "source": "https://en.wikipedia.org/wiki/Onam",
+    "photo": [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Onapookkalam.jpg/960px-Onapookkalam.jpg",
+      "https://commons.wikimedia.org/wiki/File:Onapookkalam.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/8/87/Onapookkalam.jpg"
+    ]
+  },
+  {
+    "state": "Madhya Pradesh",
+    "stateId": "35",
+    "name": "Khajuraho Dance Festival",
+    "months": [
+      2
+    ],
+    "when": "Usually in February, on dates announced for each edition.",
+    "where": "Khajuraho, Chhatarpur district.",
+    "history": "The festival began in the 1970s as a showcase for Indian classical dance against the backdrop of the Chandela-era temples.",
+    "source": "https://en.wikipedia.org/wiki/Khajuraho_Dance_Festival",
+    "photo": [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Shinjini_kathak_dance_indian_classical_khajuraho_festival.jpg/960px-Shinjini_kathak_dance_indian_classical_khajuraho_festival.jpg",
+      "https://commons.wikimedia.org/wiki/File:Shinjini_kathak_dance_indian_classical_khajuraho_festival.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/7/74/Shinjini_kathak_dance_indian_classical_khajuraho_festival.jpg"
+    ]
+  },
+  {
+    "state": "Maharashtra",
+    "stateId": "16",
+    "name": "Ganesh Chaturthi",
+    "months": [
+      8,
+      9
+    ],
+    "when": "Fourth day of Bhadrapada’s waxing fortnight, usually August or September.",
+    "where": "Mumbai, Pune and communities across Maharashtra.",
+    "history": "In addition to household observances, large public gatherings expanded in the late nineteenth century. Festival images are carried in processions for immersion.",
+    "source": "https://en.wikipedia.org/wiki/Ganesh_Chaturthi",
+    "photo": [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Ganesh_pundal.jpg/960px-Ganesh_pundal.jpg",
+      "https://commons.wikimedia.org/wiki/File:Ganesh_pundal.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/2/28/Ganesh_pundal.jpg"
+    ]
+  },
+  {
+    "state": "Manipur",
+    "stateId": "17",
+    "name": "Yaoshang",
+    "months": [
+      2,
+      3
+    ],
+    "when": "Begins on the full moon of Lamta, around February or March.",
+    "where": "Imphal Valley and other Meitei communities.",
+    "history": "This five-day spring festival includes games, neighbourhood gatherings and thabal chongba, a communal dance often held at night.",
+    "source": "https://en.wikipedia.org/wiki/Yaosang",
+    "photo": [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Kids_in_Traditional_Attire.jpg/960px-Kids_in_Traditional_Attire.jpg",
+      "https://commons.wikimedia.org/wiki/File:Kids_in_Traditional_Attire.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/3/34/Kids_in_Traditional_Attire.jpg"
+    ]
+  },
+  {
+    "state": "Meghalaya",
+    "stateId": "18",
+    "name": "Wangala",
+    "months": [
+      11
+    ],
+    "when": "The public Hundred Drums celebration usually takes place in November.",
+    "where": "Garo Hills.",
+    "history": "The Garo harvest celebration gives thanks for the crop. Drummers and dancers perform together, including at the public gathering known as the Hundred Drums Festival.",
+    "source": "https://en.wikipedia.org/wiki/Wangala",
+    "photo": [
+      "https://upload.wikimedia.org/wikipedia/commons/c/c1/Wangala_drummer_of_garo_tribe.jpg",
+      "https://commons.wikimedia.org/wiki/File:Wangala_drummer_of_garo_tribe.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/c/c1/Wangala_drummer_of_garo_tribe.jpg"
+    ]
+  },
+  {
+    "state": "Mizoram",
+    "stateId": "31",
+    "name": "Chapchar Kut",
+    "months": [
+      3
+    ],
+    "when": "Usually in March. The public programme is announced annually.",
+    "where": "Aizawl and communities across Mizoram.",
+    "history": "The festival marks a pause in the agricultural cycle while cleared vegetation dries. Public celebrations feature singing and dances including cheraw.",
+    "source": "https://en.wikipedia.org/wiki/Chapchar_Kut",
+    "photo": [
+      "https://upload.wikimedia.org/wikipedia/commons/2/29/Chapchar_Kut_2023.jpg",
+      "https://commons.wikimedia.org/wiki/File:Chapchar_Kut_2023.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/2/29/Chapchar_Kut_2023.jpg"
+    ]
+  },
+  {
+    "state": "Nagaland",
+    "stateId": "20",
+    "name": "Hornbill Festival",
+    "months": [
+      12
+    ],
+    "when": "Typically 1–10 December.",
+    "where": "Kisama Naga Heritage Village, near Kohima.",
+    "history": "Launched in 2000, the festival showcases performances, crafts, foods and games from participating Naga communities.",
+    "source": "https://en.wikipedia.org/wiki/Hornbill_Festival",
+    "photo": [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Hornbill_Festival%2CNagaland_2.jpg/250px-Hornbill_Festival%2CNagaland_2.jpg",
+      "https://commons.wikimedia.org/wiki/File:Hornbill_Festival%2CNagaland_2.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/0/0e/Hornbill_Festival%2CNagaland_2.jpg"
+    ]
+  },
+  {
+    "state": "Odisha",
+    "stateId": "21",
+    "name": "Puri Ratha Yatra",
+    "months": [
+      6,
+      7
+    ],
+    "when": "Second day of Ashadha’s waxing fortnight.",
+    "where": "Puri.",
+    "history": "Large wooden chariots carry Jagannath, Balabhadra and Subhadra from the Jagannath Temple to the Gundicha Temple. Pilgrims help pull the chariots.",
+    "source": "https://en.wikipedia.org/wiki/Ratha_Yatra_%28Puri%29",
+    "photo": [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Rath_Yatra_Puri_07-11027.jpg/960px-Rath_Yatra_Puri_07-11027.jpg",
+      "https://commons.wikimedia.org/wiki/File:Rath_Yatra_Puri_07-11027.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/2/20/Rath_Yatra_Puri_07-11027.jpg"
+    ]
+  },
+  {
+    "state": "Punjab",
+    "stateId": "23",
+    "name": "Vaisakhi",
+    "months": [
+      4
+    ],
+    "when": "Usually 13 or 14 April.",
+    "where": "Anandpur Sahib and communities across Punjab.",
+    "history": "The spring harvest festival is also significant in Sikh history. Guru Gobind Singh founded the Khalsa at Anandpur Sahib on Vaisakhi in 1699.",
+    "source": "https://en.wikipedia.org/wiki/Vaisakhi",
+    "photo": [
+      "https://upload.wikimedia.org/wikipedia/commons/1/1d/Volunteers_cooking_at_Anandpur_Sahib_Gurdwara_Vaisakhi_langar%2C_Sikhism_in_India.jpg",
+      "https://commons.wikimedia.org/wiki/File:Volunteers_cooking_at_Anandpur_Sahib_Gurdwara_Vaisakhi_langar%2C_Sikhism_in_India.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/1/1d/Volunteers_cooking_at_Anandpur_Sahib_Gurdwara_Vaisakhi_langar%2C_Sikhism_in_India.jpg"
+    ],
+    "photoCaption": "Volunteers preparing langar for Vaisakhi at Anandpur Sahib"
+  },
+  {
+    "state": "Rajasthan",
+    "stateId": "24",
+    "name": "Gangaur",
+    "months": [
+      3,
+      4
+    ],
+    "when": "The main observance falls on the third day of Chaitra’s waxing fortnight.",
+    "where": "Jaipur, Udaipur and communities across Rajasthan.",
+    "history": "Gangaur honours Gauri. Songs, clay or wooden images and processions mark celebrations whose local customs vary.",
+    "source": "https://en.wikipedia.org/wiki/Gangaur",
+    "photo": [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Gangaur_procession_in_Kishangarh%2C_Rajasthan.jpg/960px-Gangaur_procession_in_Kishangarh%2C_Rajasthan.jpg",
+      "https://commons.wikimedia.org/wiki/File:Gangaur_procession_in_Kishangarh%2C_Rajasthan.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/7/70/Gangaur_procession_in_Kishangarh%2C_Rajasthan.jpg"
+    ],
+    "photoCaption": "Gangaur procession in Kishangarh, Rajasthan"
+  },
+  {
+    "state": "Sikkim",
+    "stateId": "29",
+    "name": "Pang Lhabsol",
+    "months": [
+      8,
+      9
+    ],
+    "when": "Fifteenth day of the seventh Tibetan lunar month, often August or September.",
+    "where": "Gangtok and other communities in Sikkim.",
+    "history": "The festival honours Khangchendzonga as a guardian of Sikkim. Masked performances are associated with the mountain and traditions of shared protection.",
+    "source": "https://www.sikkim.gov.in/departments/ecclesiastical-department/pang-lhabsol",
+    "photo": [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Kangchenjunga_PangPema.JPG/960px-Kangchenjunga_PangPema.JPG",
+      "https://commons.wikimedia.org/wiki/File:Kangchenjunga_PangPema.JPG",
+      "https://upload.wikimedia.org/wikipedia/commons/a/ac/Kangchenjunga_PangPema.JPG"
+    ],
+    "photoCaption": "Khangchendzonga, the mountain honoured at Pang Lhabsol"
+  },
+  {
+    "state": "Tamil Nadu",
+    "stateId": "25",
+    "name": "Pongal",
+    "months": [
+      1
+    ],
+    "when": "Four days around mid-January. Thai Pongal marks the start of the Tamil month Thai.",
+    "where": "Across Tamil Nadu.",
+    "history": "The harvest festival centres on a newly cooked rice dish. The days include thanksgiving to the Sun and observances that honour cattle.",
+    "source": "https://en.wikipedia.org/wiki/Pongal_%28festival%29",
+    "photo": [
+      "https://upload.wikimedia.org/wikipedia/commons/0/0b/Pongal_fest.jpg",
+      "https://commons.wikimedia.org/wiki/File:Pongal_fest.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/0/0b/Pongal_fest.jpg"
+    ]
+  },
+  {
+    "state": "Telangana",
+    "stateId": "40",
+    "name": "Bathukamma",
+    "months": [
+      9,
+      10
+    ],
+    "when": "A nine-day festival in the Ashwin season, ending before Vijayadashami.",
+    "where": "Hyderabad, Warangal and communities across Telangana.",
+    "history": "Women stack seasonal flowers in tiered arrangements and gather to sing and dance around them. The arrangements are taken to water at the close.",
+    "source": "https://en.wikipedia.org/wiki/Bathukamma",
+    "photo": [
+      "https://upload.wikimedia.org/wikipedia/commons/f/fb/%E0%B0%AC%E0%B0%A4%E0%B1%81%E0%B0%95%E0%B0%AE%E0%B1%8D%E0%B0%AE.jpg",
+      "https://commons.wikimedia.org/wiki/File:%E0%B0%AC%E0%B0%A4%E0%B1%81%E0%B0%95%E0%B0%AE%E0%B1%8D%E0%B0%AE.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/f/fb/%E0%B0%AC%E0%B0%A4%E0%B1%81%E0%B0%95%E0%B0%AE%E0%B1%8D%E0%B0%AE.jpg"
+    ]
+  },
+  {
+    "state": "Tripura",
+    "stateId": "26",
+    "name": "Kharchi Puja",
+    "months": [
+      7
+    ],
+    "when": "Traditionally begins on the eighth day of Ashadha’s waxing fortnight, usually in July.",
+    "where": "Chaturdasha Devata Temple, Old Agartala.",
+    "history": "This week-long festival honours fourteen deities historically associated with Tripura’s royal house. Ritual bathing and a public fair accompany the worship.",
+    "source": "https://en.wikipedia.org/wiki/Kharchi_Puja",
+    "photo": [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Kharchi_puja.jpg/960px-Kharchi_puja.jpg",
+      "https://commons.wikimedia.org/wiki/File:Kharchi_puja.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/f/f1/Kharchi_puja.jpg"
+    ],
+    "photoCaption": "Kharchi Puja in Tripura"
+  },
+  {
+    "state": "Uttar Pradesh",
+    "stateId": "36",
+    "name": "Dev Deepawali",
+    "months": [
+      10,
+      11
+    ],
+    "when": "Kartik Purnima, the full moon of Kartik.",
+    "where": "Ganga ghats, Varanasi.",
+    "history": "Rows of lamps illuminate the ghats on the full moon. Ritual bathing and evening worship are part of the observance.",
+    "source": "https://en.wikipedia.org/wiki/Dev_Deepavali_%28Varanasi%29",
+    "photo": [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/%27Dev_Deepavali%27_celebrations_in_Varanasi_on_Karthik_Purnima..jpg/960px-%27Dev_Deepavali%27_celebrations_in_Varanasi_on_Karthik_Purnima..jpg",
+      "https://commons.wikimedia.org/wiki/File:%27Dev_Deepavali%27_celebrations_in_Varanasi_on_Karthik_Purnima..jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/1/1e/%27Dev_Deepavali%27_celebrations_in_Varanasi_on_Karthik_Purnima..jpg"
+    ]
+  },
+  {
+    "state": "Uttarakhand",
+    "stateId": "39",
+    "name": "Harela",
+    "months": [
+      7
+    ],
+    "when": "The monsoon observance usually falls in mid-July.",
+    "where": "Kumaon.",
+    "history": "Families sow grains in advance and use their shoots for blessings. The monsoon celebration is associated with agriculture and the seasonal renewal of plants.",
+    "source": "https://en.wikipedia.org/wiki/Harela",
+    "photo": [
+      "https://upload.wikimedia.org/wikipedia/commons/2/25/Harela_festival.jpg",
+      "https://commons.wikimedia.org/wiki/File:Harela_festival.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/2/25/Harela_festival.jpg"
+    ]
+  },
+  {
+    "state": "West Bengal",
+    "stateId": "28",
+    "name": "Durga Puja",
+    "months": [
+      9,
+      10
+    ],
+    "when": "The main public celebrations run from Shashthi to Vijayadashami in Ashwin.",
+    "where": "Kolkata and communities across West Bengal.",
+    "history": "Neighbourhood groups commission temporary pavilions and images of Durga. Artisans, performers and residents help shape the public celebration.",
+    "source": "https://ich.unesco.org/en/RL/durga-puja-in-kolkata-00703",
+    "photo": [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/%E0%A6%AC%E0%A6%BE%E0%A6%97%E0%A6%AC%E0%A6%BE%E0%A6%9C%E0%A6%BE%E0%A6%B0_%E0%A6%B8%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%AC%E0%A6%9C%E0%A6%A8%E0%A7%80%E0%A6%A8_%E0%A6%A6%E0%A7%81%E0%A6%B0%E0%A7%8D%E0%A6%97%E0%A7%8B%E0%A7%8E%E0%A6%B8%E0%A6%AC_%E0%A7%A8%E0%A7%A6%E0%A7%A7%E0%A7%AE.jpg/960px-%E0%A6%AC%E0%A6%BE%E0%A6%97%E0%A6%AC%E0%A6%BE%E0%A6%9C%E0%A6%BE%E0%A6%B0_%E0%A6%B8%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%AC%E0%A6%9C%E0%A6%A8%E0%A7%80%E0%A6%A8_%E0%A6%A6%E0%A7%81%E0%A6%B0%E0%A7%8D%E0%A6%97%E0%A7%8B%E0%A7%8E%E0%A6%B8%E0%A6%AC_%E0%A7%A8%E0%A7%A6%E0%A7%A7%E0%A7%AE.jpg",
+      "https://commons.wikimedia.org/wiki/File:%E0%A6%AC%E0%A6%BE%E0%A6%97%E0%A6%AC%E0%A6%BE%E0%A6%9C%E0%A6%BE%E0%A6%B0_%E0%A6%B8%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%AC%E0%A6%9C%E0%A6%A8%E0%A7%80%E0%A6%A8_%E0%A6%A6%E0%A7%81%E0%A6%B0%E0%A7%8D%E0%A6%97%E0%A7%8B%E0%A7%8E%E0%A6%B8%E0%A6%AC_%E0%A7%A8%E0%A7%A6%E0%A7%A7%E0%A7%AE.jpg",
+      "https://upload.wikimedia.org/wikipedia/commons/e/e7/%E0%A6%AC%E0%A6%BE%E0%A6%97%E0%A6%AC%E0%A6%BE%E0%A6%9C%E0%A6%BE%E0%A6%B0_%E0%A6%B8%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%AC%E0%A6%9C%E0%A6%A8%E0%A7%80%E0%A6%A8_%E0%A6%A6%E0%A7%81%E0%A6%B0%E0%A7%8D%E0%A6%97%E0%A7%8B%E0%A7%8E%E0%A6%B8%E0%A6%AC_%E0%A7%A8%E0%A7%A6%E0%A7%A7%E0%A7%AE.jpg"
+    ]
+  }
+]
