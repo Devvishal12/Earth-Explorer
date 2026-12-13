@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Culture | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="earth.js"></script><link rel="stylesheet" href="vendor/leaflet.css"><script defer src="vendor/leaflet.js"></script><script type="module" src="culture-atlas.js"></script>
+<title>Culture | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="earth.js"></script><link rel="stylesheet" href="vendor/leaflet.css"><script defer src="vendor/leaflet.js"></script><script type="module" src="culture-atlas.js"></script><script type="module" src="food-map.js"></script>
 <style>
   .culture-atlas{margin-block:24px 36px}
   .culture-atlas h2,.culture-atlas h3{margin:0 0 10px}
@@ -56,10 +56,15 @@
   .festival-photo-sama{background-position:center}
   .festival-photo-sonepur{background-position:bottom}
   @media(max-width:650px){.festival-details{grid-template-columns:1fr}}
+  #food-map-canvas{height:clamp(290px,50vw,490px);background:#112232;border-radius:12px;z-index:0}
+  #food-map-canvas path:focus-visible{stroke:#ffe39f;stroke-width:3}
+  #food-region-status:empty{display:none}
+  #food-status,#food-region-status{font-size:.9rem;color:var(--muted)}
+  .culture-jumps{display:flex;flex-wrap:wrap;gap:8px 16px}
 </style></head>
 <body data-topic="culture">
 <header><div class="shell"><div class="bar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a><div class="atlas-header-actions"><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a class="topic-globe" href="globe.html">3D Globe</a></div></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>
-<main class="shell"><div class="page-head"><a class="back" href="./">← Earth Explorer</a><h1>Culture</h1><p>Explore living traditions across communities.</p><a href="#festival-calendar">2027 Festival Calendar</a></div>
+<main class="shell"><div class="page-head"><a class="back" href="./">← Earth Explorer</a><h1>Culture</h1><p>Explore living traditions across communities.</p><nav class="culture-jumps" aria-label="Culture sections"><a href="#food-map">Food Map</a><a href="#festival-calendar">2027 Festival Calendar</a></nav></div>
 <section id="culture-atlas" class="culture-atlas" aria-labelledby="culture-atlas-title">
   <h2 id="culture-atlas-title">World culture map</h2>
   <div class="culture-map-controls">
@@ -74,6 +79,22 @@
     <p id="culture-place-calendar" hidden><a href="#festival-calendar">Explore festival dates</a></p>
     <div class="culture-cards" id="culture-cards"></div>
     <div id="culture-reading"></div>
+  </section>
+</section>
+<section id="food-map" class="culture-atlas" aria-labelledby="food-map-title">
+  <h2 id="food-map-title">World Food Map</h2>
+  <p>Select a country, then a state, province or region to explore local dishes and cuisine.</p>
+  <div class="culture-map-controls">
+    <label>Country or territory <select id="food-country" disabled><option value="">Choose a country or territory</option></select></label>
+    <label>State or region <select id="food-region" disabled><option value="">Choose a state or region</option></select></label>
+    <button id="food-reset" type="button">World food view</button>
+  </div>
+  <div id="food-map-canvas" aria-label="Interactive map of cuisines by country and region"></div>
+  <p id="food-region-status" role="status"></p>
+  <p id="food-status" role="status">Loading the Food Map…</p>
+  <section id="food-profile" aria-labelledby="food-title" hidden>
+    <h3 id="food-title"></h3>
+    <div class="culture-cards" id="food-cards"></div>
   </section>
 </section>
 <section id="festival-calendar" class="festival-calendar" aria-labelledby="festival-calendar-title">
