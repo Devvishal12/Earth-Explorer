@@ -48,6 +48,8 @@ async function nearbyBuoy(lat, lon) {
     const fields = {wind:Number(row[9]), wave:Number(row[11]), temperature:Number(row[18])};
     const values = Object.fromEntries(Object.entries(fields).filter(([, value]) => Number.isFinite(value) && value !== 99 && value !== 999));
     if (!Object.keys(values).length) continue;
+    const direction = Number(row[8]);
+    if (Number.isFinite(direction) && direction >= 0 && direction <= 360) values.direction = direction;
     best = {id, distance, time, values};
   }
   return best;
