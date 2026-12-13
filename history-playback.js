@@ -1,5 +1,5 @@
 import {formatYear} from './history-boundaries.js';
-import {mauryaReigns,mauryaSuccessionSource,mughalReigns} from './history-rulers.js';
+import {curatedRulers} from './history-rulers.js';
 
 const api = 'https://atlaspi.it/v1';
 const mauryaYears = [-322,-300,-250,-200,-185];
@@ -18,7 +18,13 @@ function sampleYears(start,end,empire,reigns) {
     }
   }
   years.delete(0);
-  return [...years].sort((a,b) => a-b);
+  const accessions = new Map();
+  for (const [index,ruler] of reigns.entries()) {
+    if (!years.has(ruler.reign_start)) continue;
+    if (!accessions.has(ruler.reign_start)) accessions.set(ruler.reign_start,[]);
+    accessions.get(ruler.reign_start).push({year:ruler.reign_start,rulerIndex:index});
+  }
+  return [...years].sort((a,b) => a-b).flatMap(year => accessions.get(year) || [{year}]);
 }
 
 async function json(url,signal) {
@@ -59,6 +65,7 @@ export function mountBoundaryPlayback(L,map,atlasData,setFocus) {
   let outline;
   let history = [];
   let reigns = [];
+  let rulerIndexReady;
 
   function applyDefaultYears(item) {
     for (const field of ['start','end']) {
@@ -108,13 +115,13 @@ export function mountBoundaryPlayback(L,map,atlasData,setFocus) {
     rulerSource.hidden = false;
   }
 
-  function showHistory(year) {
+  function showHistory(year,rulerIndex) {
     const change = history.find(item => item.year <= year);
     get('history').textContent = year < empire.start || year > empire.end
       ? 'Outside this empire’s recorded period.'
       : change ? formatYear(change.year) + ' · ' + change.description
       : 'No dated history entry is available at or before this frame.';
-    const active = reigns.findLastIndex(ruler => ruler.reign_start <= year && ruler.reign_end >= year &&
+    const active = rulerIndex ?? reigns.findLastIndex(ruler => ruler.reign_start <= year && ruler.reign_end >= year &&
       Number.isInteger(ruler.reign_start) && Number.isInteger(ruler.reign_end));
     get('ruler-title').textContent = 'Ruler at this point';
     rulers.value = active < 0 ? '' : String(active);
@@ -127,48 +134,42 @@ export function mountBoundaryPlayback(L,map,atlasData,setFocus) {
       const record = await json(api + '/entities/' + empire.id,signal);
       if (request.signal.aborted) return;
       history = (record.territory_changes || []).filter(item => item.description).sort((a,b) => b.year-a.year);
-      showHistory(timeline[current] ?? year);
+      showHistory(timeline[current]?.year ?? year,timeline[current]?.rulerIndex);
     } catch {
       if (!request.signal.aborted) get('history').textContent = 'Empire history could not be loaded.';
     }
   }
 
   async function loadRulers(request) {
-    let roster;
-    let failed = false;
-    if (empire.id !== 37 && empire.id !== 12) {
+    let roster = curatedRulers(empire.id);
+    if (!roster) {
+      const id = empire.id;
+      rulerIndexReady ??= json('./assets/history-atlas-rulers.json',AbortSignal.timeout(8000))
+        .catch(error => {
+          rulerIndexReady = undefined;
+          throw error;
+        });
       try {
-        roster = await json(api + '/rulers/by-entity/' + empire.id,
-          AbortSignal.any([request.signal,AbortSignal.timeout(9000)]));
+        const index = await rulerIndexReady;
+        const indexed = (index[id] || []).sort((a,b) => (a.reign_start ?? Infinity) - (b.reign_start ?? Infinity));
+        roster = {
+          reigns:indexed,
+          coverage:indexed.length ? indexed.length + ' AtlasPI ruler records. Coverage may be incomplete.'
+            : 'AtlasPI has no ruler records for this empire.',
+        };
       } catch {
-        failed = true;
+        roster = {reigns:[],coverage:'Ruler records could not be loaded.'};
       }
     }
     if (request.signal.aborted) return;
-    const indexed = (roster?.rulers || []).filter(ruler => ruler.status !== 'deprecated').map(ruler => ({
-      ...ruler,
-      name:ruler.name_variants?.find(name => name.lang === 'en' && !name.context?.startsWith('pre-'))?.name ||
-        ruler.name_regnal || ruler.name_original,
-      approximate:ruler.status !== 'confirmed',
-    }));
-    reigns = empire.id === 37
-      ? mauryaReigns.map(ruler => ({
-        ...ruler,approximate:true,source:mauryaSuccessionSource,
-      }))
-      : empire.id === 12 ? mughalReigns
-      : indexed.sort((a,b) => (a.reign_start ?? Infinity) - (b.reign_start ?? Infinity));
+    reigns = roster.reigns;
     rulers.replaceChildren(new Option('Choose a ruler',''),...reigns.map((ruler,index) => new Option(ruler.name,String(index))));
     rulers.disabled = !reigns.length;
-    coverage.textContent = empire.id === 37
-      ? 'Traditional succession. Sources differ on later rulers and reign dates.'
-      : empire.id === 12 ? 'Mughal succession with reigns shown by year; some claims overlap.'
-      : failed ? 'Ruler records could not be loaded.'
-      : reigns.length ? reigns.length + ' AtlasPI ruler records. Coverage may be incomplete.'
-      : 'AtlasPI has no ruler records for this empire.';
+    coverage.textContent = roster.coverage;
   }
 
   function frame(index) {
-    const year = timeline[index];
+    const {year} = timeline[index];
     if (year < empire.start || year > empire.end) return Promise.resolve(null);
     if (!frames.has(year)) {
       const request = session;
@@ -207,16 +208,16 @@ export function mountBoundaryPlayback(L,map,atlasData,setFocus) {
     const version = ++ticket;
     const next = frame(index);
     if (index + 1 < timeline.length) frame(index + 1);
-    status.textContent = 'Loading ' + formatYear(timeline[index]) + '…';
+    status.textContent = 'Loading ' + formatYear(timeline[index].year) + '…';
     const feature = await next;
     if (version !== ticket) return;
     current = index;
-    const year = timeline[index];
+    const {year,rulerIndex} = timeline[index];
     slider.value = String(index);
     get('year').textContent = formatYear(year);
-    slider.setAttribute('aria-valuetext',formatYear(year));
+    slider.setAttribute('aria-valuetext',formatYear(year) + (rulerIndex === undefined ? '' : ' · ' + reigns[rulerIndex].name));
     draw(feature);
-    showHistory(year);
+    showHistory(year,rulerIndex);
     status.textContent = empire.name + ' · ' + formatYear(year) + ' · ' +
       (feature ? 'Frame ' + (index + 1) + ' of ' + timeline.length :
         feature === null ? 'No outline for this year' : 'Boundary data unavailable for this frame');
@@ -226,8 +227,7 @@ export function mountBoundaryPlayback(L,map,atlasData,setFocus) {
     await showFrame(index);
     if (!playing || run !== playRun) return;
     if (index >= timeline.length - 1) return pause();
-    const year = timeline[index];
-    const succession = reigns.some(ruler => ruler.reign_start === year);
+    const succession = timeline[index].rulerIndex !== undefined;
     timer = setTimeout(() => advance(index + 1,run),succession ? 1550 : 720);
   }
 
@@ -319,6 +319,7 @@ export function mountBoundaryPlayback(L,map,atlasData,setFocus) {
 
   empirePicker.addEventListener('change',() => loadFullPeriod(true));
   get('form').addEventListener('submit',event => { event.preventDefault(); load(); });
+  get('full-period').addEventListener('click',() => loadFullPeriod(true));
   get('maurya').addEventListener('click',() => {
     empirePicker.value = '37';
     loadFullPeriod(true);

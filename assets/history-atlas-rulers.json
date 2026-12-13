@@ -1,0 +1,500 @@
+{
+  "169": [
+    {
+      "id": 60,
+      "reign_start": -2334,
+      "reign_end": -2279,
+      "name": "Sargon of Akkad"
+    }
+  ],
+  "1039": [
+    {
+      "id": 61,
+      "reign_start": -1792,
+      "reign_end": -1750,
+      "name": "Hammurabi"
+    }
+  ],
+  "27": [
+    {
+      "id": 62,
+      "reign_start": -559,
+      "reign_end": -530,
+      "name": "Cyrus the Great"
+    },
+    {
+      "id": 63,
+      "reign_start": -522,
+      "reign_end": -486,
+      "name": "Darius I"
+    }
+  ],
+  "37": [
+    {
+      "id": 77,
+      "reign_start": -322,
+      "reign_end": -297,
+      "name": "Chandragupta Maurya"
+    },
+    {
+      "id": 78,
+      "reign_start": -268,
+      "reign_end": -232,
+      "name": "Ashoka the Great"
+    },
+    {
+      "id": 10,
+      "reign_start": -268,
+      "reign_end": -232,
+      "name": "Ashoka"
+    }
+  ],
+  "103": [
+    {
+      "id": 1,
+      "reign_start": -221,
+      "reign_end": -210,
+      "name": "Qin Shi Huangdi"
+    },
+    {
+      "id": 19,
+      "reign_start": -221,
+      "reign_end": -210,
+      "name": "Qin Shi Huang"
+    }
+  ],
+  "104": [
+    {
+      "id": 33,
+      "reign_start": -202,
+      "reign_end": -195,
+      "name": "Han Gaozu"
+    },
+    {
+      "id": 20,
+      "reign_start": -141,
+      "reign_end": -87,
+      "name": "Han Wudi"
+    }
+  ],
+  "1": [
+    {
+      "id": 5,
+      "reign_start": -27,
+      "reign_end": 14,
+      "name": "Augustus"
+    },
+    {
+      "id": 6,
+      "reign_start": 306,
+      "reign_end": 337,
+      "name": "Constantine the Great"
+    },
+    {
+      "id": 37,
+      "reign_start": 306,
+      "reign_end": 337,
+      "name": "Constantine the Great"
+    }
+  ],
+  "109": [
+    {
+      "id": 79,
+      "reign_start": 375,
+      "reign_end": 415,
+      "name": "Chandragupta II"
+    }
+  ],
+  "11": [
+    {
+      "id": 45,
+      "reign_start": 527,
+      "reign_end": 565,
+      "name": "Justinian I"
+    },
+    {
+      "id": 46,
+      "reign_start": 685,
+      "reign_end": 711,
+      "name": "Justinian II"
+    }
+  ],
+  "105": [
+    {
+      "id": 21,
+      "reign_start": 626,
+      "reign_end": 649,
+      "name": "Tang Taizong"
+    }
+  ],
+  "89": [
+    {
+      "id": 38,
+      "reign_start": 768,
+      "reign_end": 814,
+      "name": "Imperator Augustus"
+    }
+  ],
+  "31": [
+    {
+      "id": 67,
+      "reign_start": 786,
+      "reign_end": 809,
+      "name": "Harun al-Rashid"
+    }
+  ],
+  "106": [
+    {
+      "id": 22,
+      "reign_start": 960,
+      "reign_end": 976,
+      "name": "Song Taizu"
+    }
+  ],
+  "19": [
+    {
+      "id": 85,
+      "reign_start": 1113,
+      "reign_end": 1150,
+      "name": "Suryavarman II"
+    },
+    {
+      "id": 86,
+      "reign_start": 1181,
+      "reign_end": 1218,
+      "name": "Jayavarman VII"
+    }
+  ],
+  "175": [
+    {
+      "id": 14,
+      "reign_start": 1171,
+      "reign_end": 1193,
+      "name": "Saladin"
+    },
+    {
+      "id": 68,
+      "reign_start": 1174,
+      "reign_end": 1193,
+      "name": "Saladin"
+    }
+  ],
+  "9": [
+    {
+      "id": 8,
+      "reign_start": 1206,
+      "reign_end": 1227,
+      "name": "Genghis Khan"
+    },
+    {
+      "id": 35,
+      "reign_start": 1206,
+      "reign_end": 1227,
+      "name": "Genghis Khan"
+    }
+  ],
+  "30": [
+    {
+      "id": 39,
+      "reign_start": 1220,
+      "reign_end": 1250,
+      "name": "Frederick II Hohenstaufen"
+    }
+  ],
+  "18": [
+    {
+      "id": 76,
+      "reign_start": 1235,
+      "reign_end": 1255,
+      "name": "Mansa Mari Jata"
+    },
+    {
+      "id": 13,
+      "reign_start": 1312,
+      "reign_end": 1337,
+      "name": "Mansa Musa"
+    },
+    {
+      "id": 73,
+      "reign_start": 1312,
+      "reign_end": 1337,
+      "name": "Mansa Musa"
+    }
+  ],
+  "107": [
+    {
+      "id": 3,
+      "reign_start": 1260,
+      "reign_end": 1294,
+      "name": "Kublai Khan"
+    },
+    {
+      "id": 23,
+      "reign_start": 1260,
+      "reign_end": 1294,
+      "name": "Kublai Khan"
+    }
+  ],
+  "41": [
+    {
+      "id": 88,
+      "reign_start": 1293,
+      "reign_end": 1309,
+      "name": "Kertarajasa Jayawardhana"
+    },
+    {
+      "id": 87,
+      "reign_start": 1350,
+      "reign_end": 1389,
+      "name": "Rajasanagara"
+    }
+  ],
+  "108": [
+    {
+      "id": 24,
+      "reign_start": 1368,
+      "reign_end": 1398,
+      "name": "Ming Taizu"
+    },
+    {
+      "id": 25,
+      "reign_start": 1402,
+      "reign_end": 1424,
+      "name": "Yongle Emperor"
+    }
+  ],
+  "119": [
+    {
+      "id": 36,
+      "reign_start": 1370,
+      "reign_end": 1405,
+      "name": "Timur"
+    },
+    {
+      "id": 9,
+      "reign_start": 1370,
+      "reign_end": 1405,
+      "name": "Tamerlane"
+    },
+    {
+      "id": 90,
+      "reign_start": 1736,
+      "reign_end": 1747,
+      "name": "Nader Shah"
+    }
+  ],
+  "4": [
+    {
+      "id": 16,
+      "reign_start": 1438,
+      "reign_end": 1471,
+      "name": "Pachacuti"
+    },
+    {
+      "id": 93,
+      "reign_start": 1438,
+      "reign_end": 1471,
+      "name": "Sapa Inka"
+    },
+    {
+      "id": 91,
+      "reign_start": 1532,
+      "reign_end": 1533,
+      "name": "Sapa Inka"
+    },
+    {
+      "id": 94,
+      "reign_start": 1780,
+      "reign_end": 1781,
+      "name": "Tupac Amaru II"
+    }
+  ],
+  "22": [
+    {
+      "id": 99,
+      "reign_start": 1493,
+      "reign_end": 1528,
+      "name": "Askia Muhammad the Great"
+    }
+  ],
+  "17": [
+    {
+      "id": 17,
+      "reign_start": 1502,
+      "reign_end": 1520,
+      "name": "Moctezuma II"
+    },
+    {
+      "id": 92,
+      "reign_start": 1502,
+      "reign_end": 1520,
+      "name": "Montezuma II"
+    },
+    {
+      "id": 105,
+      "reign_start": 1520,
+      "reign_end": 1521,
+      "name": "Huey Tlahtoāni"
+    }
+  ],
+  "2": [
+    {
+      "id": 15,
+      "reign_start": 1520,
+      "reign_end": 1566,
+      "name": "Suleiman the Magnificent"
+    },
+    {
+      "id": 69,
+      "reign_start": 1520,
+      "reign_end": 1566,
+      "name": "Suleiman the Magnificent"
+    }
+  ],
+  "12": [
+    {
+      "id": 82,
+      "reign_start": 1526,
+      "reign_end": 1530,
+      "name": "Babur"
+    },
+    {
+      "id": 80,
+      "reign_start": 1556,
+      "reign_end": 1605,
+      "name": "Akbar the Great"
+    },
+    {
+      "id": 11,
+      "reign_start": 1556,
+      "reign_end": 1605,
+      "name": "Akbar the Great"
+    },
+    {
+      "id": 12,
+      "reign_start": 1658,
+      "reign_end": 1707,
+      "name": "Aurangzeb"
+    },
+    {
+      "id": 81,
+      "reign_start": 1658,
+      "reign_end": 1707,
+      "name": "Aurangzeb"
+    }
+  ],
+  "14": [
+    {
+      "id": 30,
+      "reign_start": 1603,
+      "reign_end": 1605,
+      "name": "Tokugawa Ieyasu"
+    }
+  ],
+  "15": [
+    {
+      "id": 26,
+      "reign_start": 1661,
+      "reign_end": 1722,
+      "name": "Kangxi Emperor"
+    },
+    {
+      "id": 27,
+      "reign_start": 1735,
+      "reign_end": 1796,
+      "name": "Qianlong Emperor"
+    }
+  ],
+  "111": [
+    {
+      "id": 83,
+      "reign_start": 1674,
+      "reign_end": 1680,
+      "name": "Shivaji Bhonsle"
+    }
+  ],
+  "16": [
+    {
+      "id": 48,
+      "reign_start": 1682,
+      "reign_end": 1725,
+      "name": "Peter the Great"
+    },
+    {
+      "id": 43,
+      "reign_start": 1762,
+      "reign_end": 1796,
+      "name": "Catherine the Great"
+    }
+  ],
+  "68": [
+    {
+      "id": 59,
+      "reign_start": 1740,
+      "reign_end": 1780,
+      "name": "Maria Theresa"
+    }
+  ],
+  "534": [
+    {
+      "id": 95,
+      "reign_start": 1801,
+      "reign_end": 1802,
+      "name": "Toussaint Louverture"
+    }
+  ],
+  "400": [
+    {
+      "id": 84,
+      "reign_start": 1801,
+      "reign_end": 1839,
+      "name": "Maharaja Ranjit Singh"
+    }
+  ],
+  "150": [
+    {
+      "id": 101,
+      "reign_start": 1804,
+      "reign_end": 1817,
+      "name": "Usman dan Fodio"
+    }
+  ],
+  "28": [
+    {
+      "id": 96,
+      "reign_start": 1819,
+      "reign_end": 1830,
+      "name": "Simón Bolívar"
+    }
+  ],
+  "29": [
+    {
+      "id": 44,
+      "reign_start": 1837,
+      "reign_end": 1901,
+      "name": "Alexandrina Victoria"
+    }
+  ],
+  "32": [
+    {
+      "id": 28,
+      "reign_start": 1867,
+      "reign_end": 1912,
+      "name": "Emperor Meiji"
+    }
+  ],
+  "24": [
+    {
+      "id": 75,
+      "reign_start": 1889,
+      "reign_end": 1913,
+      "name": "Menelik II"
+    },
+    {
+      "id": 74,
+      "reign_start": 1930,
+      "reign_end": 1974,
+      "name": "Haile Selassie I"
+    }
+  ]
+}
