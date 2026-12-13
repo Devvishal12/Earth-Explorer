@@ -1,5 +1,6 @@
 import {getPlaceData} from './place-data.js';
 import {findPlaces} from './landmark-map.js';
+import {query} from './city-data.js';
 
 // Coordinates are in longitude, latitude order.
 const featured = {
@@ -21,6 +22,56 @@ const featured = {
   ARE:[['Burj Khalifa',55.27429,25.19720]],
 };
 const capitals = getPlaceData('country-cities.json').catch(() => ({}));
+
+export async function countryCapitalDestinations(country,isInside,signal) {
+  const data = await capitals;
+  if (signal.aborted) return [];
+  const iso = {KOS:'XKX',SDS:'SSD',PSX:'PSE'}[country.id] || country.id;
+  let seats = (data[country.id] || data[iso] || []).filter(([,lon,lat,capital]) => capital && isInside(lon,lat));
+  if (!seats.length && country.capital.length) {
+    try {
+      const places = await findPlaces({titles:country.capital},AbortSignal.any([signal,AbortSignal.timeout(5500)]));
+      seats = places.flatMap(({title,coordinates:[{lon,lat}]}) => isInside(lon,lat) ? [[title,lon,lat]] : []);
+    } catch { return []; }
+  }
+  return seats.map(([name,longitude,latitude]) => ({
+    name,point:[longitude,latitude],capitalOf:country.name,
+    findLandmarks: request => findCapitalLandmarks(country.id,latitude,longitude,isInside,request),
+  }));
+}
+
+async function findCapitalLandmarks(country,latitude,longitude,isInside,signal) {
+  const request = AbortSignal.any([signal,AbortSignal.timeout(6500)]);
+  const nearby = place => {
+    const {lat,lon} = place.coordinates[0];
+    const lonDelta = ((lon - longitude + 540) % 360) - 180;
+    return isInside(lon,lat) && Math.hypot(lat - latitude,lonDelta * Math.cos(latitude * Math.PI / 180)) < .14;
+  };
+  const known = (featured[country] || []).filter(([,lon,lat]) => nearby({coordinates:[{lon,lat}]}))
+    .map(([name]) => name);
+  const results = await Promise.all([
+    known.length ? findPlaces({titles:known},request).catch(() => []) : [],
+    findPlaces({latitude,longitude},request).catch(() => []),
+  ]);
+  const candidates = new Map(results.flat().filter(nearby).map(place => [place.pageid,place]));
+  const ids = [...candidates.keys()].slice(0,12);
+  if (ids.length && !request.aborted) {
+    const details = await query('https://en.wikipedia.org',{
+      action:'query', prop:'extracts', pageids:ids.join('|'),
+      exintro:'1', explaintext:'1', exsentences:'2', exlimit:String(ids.length),
+    },request).catch(() => ({}));
+    for (const {pageid,extract} of details.query?.pages || []) candidates.get(pageid).extract = extract;
+  }
+  return [...candidates.values()].filter(place => place.thumbnail?.source && place.pageimage && place.extract?.trim())
+    .slice(0,8).map(place => ({
+      name:place.title,
+      point:[place.coordinates[0].lat,place.coordinates[0].lon],
+      article:encodeURIComponent(place.title.replaceAll(' ','_')),
+      photoURL:place.thumbnail.source,
+      file:encodeURIComponent(place.pageimage),
+      info:place.extract.trim().replace(/\s+/g,' '),
+    }));
+}
 
 export async function discoverCountryLandmarks(country,isInside,signal) {
   const area = {name:country.name,point:country.center,landmark:false};

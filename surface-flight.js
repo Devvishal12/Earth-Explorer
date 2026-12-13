@@ -31,7 +31,7 @@ let leafletLoading;
 function showCapitalLandmarks(landmarks) {
   const L = window.L;
   cityLandmarks = L.layerGroup().addTo(map);
-  for (const {name,point,article,file,path,info} of landmarks) {
+  for (const {name,point,article,file,path,info,photoURL} of landmarks) {
     const pin = L.marker(point,{title:name,alt:name}).addTo(cityLandmarks);
     pin.bindTooltip(name);
     pin.on('click', () => {
@@ -42,8 +42,8 @@ function showCapitalLandmarks(landmarks) {
       const source = document.createElement('a');
       const credit = document.createElement('a');
       heading.textContent = name;
-      photo.src = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/' + path + '/' + file + '/500px-' + file;
-      photo.addEventListener('error', () => {
+      photo.src = photoURL || 'https://thumb.wikimedia.org/wikipedia/commons/thumb/' + path + '/' + file + '/500px-' + file;
+      if (path) photo.addEventListener('error', () => {
         photo.src = 'https://upload.wikimedia.org/wikipedia/commons/' + path + '/' + file;
       },{once:true});
       photo.alt = name;
@@ -121,16 +121,20 @@ export async function flyToSurface(country, globe, destination, signal) {
   const target = await destination;
   if (!request.aborted && switchingLandmarks) await globe?.overview();
   if (request.aborted || version !== flightVersion) return;
+  const nearby = target.findLandmarks?.(request).catch(() => []);
   const reached = globe ? await globe.fly(target.point,1.105,1250,request) : true;
   if (!reached || request.aborted || version !== flightVersion) return;
   if (!await leafletReady || request.aborted || version !== flightVersion) return;
+  const landmarks = nearby ? await nearby : capitalLandmarks[target.placeId] || [];
+  if (request.aborted || version !== flightVersion) return;
   if (!map) createMap();
   const [lon,lat] = target.point;
   const [countryLon,countryLat] = country.center;
   const landing = [Math.max(-85,Math.min(85,lat)),lon];
   const finalZoom = target.landmark ? 18 : target.name === country.name ? 7 : 13;
   const viewLabel = target.capitalOf ? 'Capital of ' + target.capitalOf : target.landmark ? 'Landmark' : 'Area view';
-  caption.textContent = target.name + ' · ' + viewLabel;
+  caption.textContent = target.name + ' · ' + viewLabel +
+    (nearby && !landmarks.length ? ' · Landmarks unavailable' : '');
   profileLink.hidden = !target.profileURL;
   if (target.profileURL) profileLink.href = target.profileURL;
   stage.hidden = false;
@@ -142,7 +146,6 @@ export async function flyToSurface(country, globe, destination, signal) {
     const icon = window.L.divIcon({className:'surface-pin',html:'',iconSize:[18,18],iconAnchor:[9,9]});
     marker = window.L.marker(landing,{icon,title:target.name}).addTo(map);
   }
-  const landmarks = capitalLandmarks[target.placeId] || [];
   let mapCenter = landing;
   let mapZoom = finalZoom;
   if (landmarks.length) {

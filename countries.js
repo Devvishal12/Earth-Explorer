@@ -1,7 +1,7 @@
 import {mountCapitalClock} from './capital-clock.js';
 import {mountGlobeClouds} from './globe-clouds.js';
 import {mountGlobeClock} from './globe-clock.js';
-import {discoverCountryLandmarks} from './country-landmarks.js';
+import {countryCapitalDestinations,discoverCountryLandmarks} from './country-landmarks.js';
 import {createOrbitalGlobe} from './orbital-globe.js';
 import {flyToSurface, returnToOrbit} from './surface-flight.js';
 import {findPlaceCountry,getCountryRegions,getPlaceData} from './place-data.js';
@@ -26,6 +26,8 @@ document.addEventListener('fullscreenchange', () => {
 
 const orbitLabel = document.querySelector('#orbit-label');
 const flyButton = document.querySelector('#country-fly');
+const capitalFlights = document.createElement('div');
+flyButton.after(capitalFlights);
 const landmarkList = document.querySelector('#country-landmark-list');
 const landmarkStatus = document.querySelector('#country-landmarks-status');
 let discovery;
@@ -194,8 +196,20 @@ function flyToCountryLandmark(target) {
 }
 
 function loadLandmarkList(country,signal) {
+  capitalFlights.replaceChildren();
   landmarkList.replaceChildren();
   landmarkStatus.textContent = 'Finding landmarks…';
+  countryCapitalDestinations(country,(x,y) => contains(country,x,y),signal).then(capitals => {
+    if (signal.aborted) return;
+    for (const capital of capitals) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'country-fly';
+      button.textContent = 'Explore ' + capital.name;
+      button.addEventListener('click',() => flyToCountryLandmark(capital));
+      capitalFlights.append(button);
+    }
+  });
   discovery = discoverCountryLandmarks(country,(x,y) => contains(country,x,y),signal);
   discovery.then(({landmarks}) => {
     if (signal.aborted) return;
