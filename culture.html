@@ -89,6 +89,11 @@
   .local-art-grid details{border-top:1px solid var(--field-line);padding-block:10px}
   .local-art-grid summary{cursor:pointer;font-weight:650}
   .local-art-grid details li+li{margin-top:5px}
+  .local-art-grid[hidden],#local-art-filters[hidden]{display:none}
+  #local-art-results img{height:auto}
+  #local-art-results img[hidden]{display:none}
+  #local-art-bihar:not([hidden])+#local-art-results:not(:empty){margin-top:12px}
+  #local-art-status{color:var(--muted)}
   @media(max-width:760px){.local-art-grid{grid-template-columns:1fr}}
 </style></head>
 <body data-topic="culture">
@@ -112,8 +117,14 @@
 </section>
 <section id="local-art" class="culture-atlas" aria-labelledby="local-art-title">
   <h2 id="local-art-title">Local Art &amp; Artists</h2>
-  <p>Explore two living traditions from Bihar, from Mithila’s painted stories to the embroidered quilts of Muzaffarpur.</p>
-  <div class="local-art-grid">
+  <p>Explore regional art, the people who make it and the techniques behind each tradition.</p>
+  <div id="local-art-filters" class="culture-map-controls" hidden>
+    <label>Country <select id="local-art-country"></select></label>
+    <label>State, province or region <select id="local-art-region"></select></label>
+  </div>
+  <p id="local-art-status" role="status"></p>
+  <script type="module" src="local-art.js"></script>
+  <div id="local-art-bihar" class="local-art-grid">
     <article aria-labelledby="mithila-art-title">
       <h3 id="mithila-art-title">Madhubani painting</h3>
       <p class="local-art-region">Mithila region • Painting</p>
@@ -185,6 +196,7 @@
       <p><a href="https://en.wikipedia.org/wiki/Sujini_embroidery">Read more about Sujani embroidery and its revival</a></p>
     </article>
   </div>
+  <div id="local-art-results" class="culture-cards"></div>
 </section>
 <section id="food-map" class="culture-atlas" aria-labelledby="food-map-title">
   <h2 id="food-map-title">World Food Map</h2>
