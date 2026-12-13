@@ -13,11 +13,14 @@ const profileName = document.getElementById('culture-profile-name');
 const cards = document.getElementById('culture-cards');
 const reading = document.getElementById('culture-reading');
 const placeCalendarLink = document.getElementById('culture-place-calendar');
+const festivalCountry = document.getElementById('festival-country');
+const festivalStateControl = document.getElementById('festival-state-control');
 const festivalState = document.getElementById('festival-state');
 const festivalMonth = document.getElementById('festival-month');
 const festivalCount = document.getElementById('festival-count');
 const festivalList = document.querySelector('.festival-list');
 const monthName = new Intl.DateTimeFormat('en',{month:'long',timeZone:'UTC'});
+const calendarCountries = new Map([['IND','India']]);
 const calendarStates = new Map([['34','Bihar']]);
 let calendarPlace;
 
@@ -27,10 +30,11 @@ function calendarMonth(month) {
 
 function filterFestivals() {
   const {value:month} = festivalMonth;
+  const {value:country} = festivalCountry;
   const {value:state} = festivalState;
   let visible = 0;
   for (const event of festivalList.children) {
-    event.hidden = Boolean(state && state !== event.dataset.state ||
+    event.hidden = Boolean(country && country !== event.dataset.country || state && state !== event.dataset.state ||
       month && !event.dataset.months.split(' ').includes(month));
     if (event.hidden) event.open = false;
     else visible++;
@@ -42,11 +46,12 @@ function filterFestivals() {
 function addFestival(record) {
   const {stateId,state,name,months,when,where,history,source,photo} = record;
   const entry = document.createElement('details');
-  entry.dataset.state = stateId;
+  entry.dataset.country = record.countryId || 'IND';
+  if (stateId) entry.dataset.state = stateId;
   entry.dataset.months = months.join(' ');
   const title = document.createElement('summary');
   const subtitle = document.createElement('small');
-  subtitle.textContent = state + ' · ' + months.map(calendarMonth).join('–');
+  subtitle.textContent = (state || record.country) + ' · ' + months.map(calendarMonth).join('–');
   title.append(name,subtitle);
   entry.append(title);
   entry.addEventListener('toggle',() => {
@@ -84,7 +89,8 @@ function addFestival(record) {
     body.append(figure,info);
     entry.append(body);
   });
-  calendarStates.set(stateId,state);
+  if (stateId) calendarStates.set(stateId,state);
+  if (record.countryId) calendarCountries.set(record.countryId,record.country);
   festivalList.append(entry);
 }
 
@@ -93,22 +99,41 @@ for (let month = 1; month <= 12; month++) {
 }
 festivalMonth.disabled = false;
 festivalMonth.addEventListener('change',filterFestivals);
-festivalState.addEventListener('change',filterFestivals);
-placeCalendarLink.querySelector('a').addEventListener('click',() => {
-  festivalState.value = calendarPlace || '';
-  festivalMonth.value = '';
+function updateCalendarFilters() {
+  const international = festivalCountry.value && festivalCountry.value !== 'IND';
+  festivalStateControl.hidden = Boolean(international);
+  if (international) festivalState.value = '';
   filterFestivals();
+}
+
+festivalCountry.addEventListener('change',updateCalendarFilters);
+festivalState.addEventListener('change',() => {
+  if (festivalState.value) festivalCountry.value = 'IND';
+  updateCalendarFilters();
+});
+placeCalendarLink.querySelector('a').addEventListener('click',() => {
+  const state = calendarStates.has(calendarPlace);
+  festivalCountry.value = state ? 'IND' : calendarPlace || '';
+  festivalState.value = state ? calendarPlace : '';
+  festivalMonth.value = '';
+  updateCalendarFilters();
 });
 
-getPlaceData('india-festivals.json').then(records => {
-  records.forEach(addFestival);
-  festivalState.append(...[...calendarStates].sort((a,b) => a[1].localeCompare(b[1]))
-    .map(([id,label]) => new Option(label,id)));
-  festivalState.disabled = false;
-  placeCalendarLink.hidden = !calendarStates.has(calendarPlace);
-  filterFestivals();
-}).catch(() => {
-  festivalCount.textContent = 'The national calendar could not load. Bihar festivals are available below.';
+const calendarData = ['india-festivals.json','world-festivals.json'];
+Promise.allSettled(calendarData.map(file => getPlaceData(file))).then(results => {
+  results.forEach(result => {
+    if (result.status === 'fulfilled') result.value.forEach(addFestival);
+  });
+  for (const [control,options] of [[festivalCountry,calendarCountries],[festivalState,calendarStates]]) {
+    control.append(...[...options].sort((a,b) => a[1].localeCompare(b[1]))
+      .map(([id,label]) => new Option(label,id)));
+    control.disabled = false;
+  }
+  placeCalendarLink.hidden = !calendarStates.has(calendarPlace) && !calendarCountries.has(calendarPlace);
+  updateCalendarFilters();
+  if (results.some(result => result.status === 'rejected')) {
+    festivalCount.textContent += ' Some festival records could not load.';
+  }
 });
 
 const encyclopedia = 'https://en.wikipedia.org';
@@ -227,7 +252,7 @@ async function renderProfile(place, curated) {
   profile.hidden = false;
   profileName.textContent = place.name;
   calendarPlace = place.id;
-  placeCalendarLink.hidden = !calendarStates.has(calendarPlace);
+  placeCalendarLink.hidden = !calendarStates.has(calendarPlace) && !calendarCountries.has(calendarPlace);
   cards.replaceChildren();
   reading.replaceChildren();
   status.textContent = 'Loading culture details for ' + place.name + '…';
