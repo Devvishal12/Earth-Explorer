@@ -77,10 +77,23 @@
   #dish-profile-details h3,#dish-profile-details p{margin:0 0 6px}
   #dish-profile-details ol{padding-inline-start:20px;margin:0}
   #dish-profile-sources{display:flex;flex-wrap:wrap;gap:6px 14px}
+  .local-art-grid,.local-art-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .local-art-grid>article{padding:clamp(14px,3vw,24px);border:1px solid var(--field-line);border-radius:14px;background:var(--surface-alt)}
+  .local-art-grid figcaption,.local-art-region{color:var(--muted)}
+  .local-art-photo{aspect-ratio:4/3;border-radius:8px;background:url(assets/local-art-mithila.webp) 0 0 / 200% 200%}
+  .local-art-detail{background-position:100% 0}
+  .local-art-dulari{background-position:0 100%}
+  .local-art-mahasundari{background-position:100% 100%}
+  .local-art-stamp,.local-art-stamp-detail{background-image:url(assets/local-art-sujani.webp);background-size:200% 100%}
+  .local-art-stamp-detail{background-position:100% 0}
+  .local-art-grid details{border-top:1px solid var(--field-line);padding-block:10px}
+  .local-art-grid summary{cursor:pointer;font-weight:650}
+  .local-art-grid details li+li{margin-top:5px}
+  @media(max-width:760px){.local-art-grid{grid-template-columns:1fr}}
 </style></head>
 <body data-topic="culture">
 <header><div class="shell"><div class="bar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a><div class="atlas-header-actions"><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a class="topic-globe" href="globe.html">3D Globe</a></div></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>
-<main class="shell"><div class="page-head"><a class="back" href="./">← Earth Explorer</a><h1>Culture</h1><p>Explore living traditions across communities.</p><nav class="culture-jumps" aria-label="Culture sections"><a href="#food-map">Food Map</a><a href="#festival-calendar">2027 Festival Calendar</a></nav></div>
+<main class="shell"><div class="page-head"><a class="back" href="./">← Earth Explorer</a><h1>Culture</h1><p>Explore living traditions across communities.</p><nav class="culture-jumps" aria-label="Culture sections"><a href="#food-map">Food Map</a><a href="#festival-calendar">2027 Festival Calendar</a><a href="#local-art">Local Art &amp; Artists</a></nav></div>
 <section id="culture-atlas" class="culture-atlas" aria-labelledby="culture-atlas-title">
   <h2 id="culture-atlas-title">World culture map</h2>
   <div class="culture-map-controls">
@@ -96,6 +109,82 @@
     <div class="culture-cards" id="culture-cards"></div>
     <div id="culture-reading"></div>
   </section>
+</section>
+<section id="local-art" class="culture-atlas" aria-labelledby="local-art-title">
+  <h2 id="local-art-title">Local Art &amp; Artists</h2>
+  <p>Explore two living traditions from Bihar, from Mithila’s painted stories to the embroidered quilts of Muzaffarpur.</p>
+  <div class="local-art-grid">
+    <article aria-labelledby="mithila-art-title">
+      <h3 id="mithila-art-title">Madhubani painting</h3>
+      <p class="local-art-region">Mithila region • Painting</p>
+      <div class="local-art-gallery">
+        <figure>
+          <div class="local-art-photo" role="img" aria-label="Full view of a Madhubani painting by Bhuvana Meenakshi"></div>
+          <figcaption><a href="https://commons.wikimedia.org/wiki/File:Madhubani_painting_by_Bhuvana_Meenakshi.jpg">Painting by Bhuvana Meenakshi</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></figcaption>
+        </figure>
+        <figure>
+          <div class="local-art-photo local-art-detail" role="img" aria-label="Close-up of the painting’s patterns and dense linework"></div>
+          <figcaption>Cropped detail of the same painting · CC BY-SA 3.0</figcaption>
+        </figure>
+      </div>
+      <p>Artists in Mithila traditionally painted walls and floors for weddings and household rituals. During the twentieth century, artists also began working on paper, bringing these distinct styles and stories to a wider audience.</p>
+      <details>
+        <summary>How it’s made</summary>
+        <ol>
+          <li>Prepare the wall, floor or paper and choose a subject, such as a wedding scene, a deity or an everyday story.</li>
+          <li>Draw the outlines with a brush or pen.</li>
+          <li>Fill the forms with color, hatching or repeated patterns, depending on the artist’s style.</li>
+        </ol>
+      </details>
+      <details>
+        <summary>Meet the artists</summary>
+        <div class="local-art-gallery">
+          <figure>
+            <div class="local-art-photo local-art-dulari" role="img" aria-label="Portrait of Dulari Devi"></div>
+            <figcaption>Cropped portrait · <a href="https://commons.wikimedia.org/wiki/File:Dulari_Devi.jpg">Rashtrapati Bhavan, GODL-India</a></figcaption>
+          </figure>
+          <figure>
+            <div class="local-art-photo local-art-mahasundari" role="img" aria-label="Portrait of Mahasundari Devi"></div>
+            <figcaption>Portrait · <a href="https://commons.wikimedia.org/wiki/File:Devi6.JPG">devi, CC BY 3.0</a></figcaption>
+          </figure>
+        </div>
+        <ul>
+          <li><a href="https://en.wikipedia.org/wiki/Dulari_Devi_(artist)">Dulari Devi</a> paints everyday village life and illustrated the autobiographical book <cite>Following My Paint Brush</cite>.</li>
+          <li><a href="https://en.wikipedia.org/wiki/Mahasundari_Devi">Mahasundari Devi</a> helped bring Mithila painting onto portable surfaces and supported other artists through a cooperative.</li>
+          <li><a href="https://en.wikipedia.org/wiki/Ganga_Devi_(painter)">Ganga Devi</a> is known for fine linework and narrative series that include stories from the <cite>Ramayana</cite>.</li>
+        </ul>
+      </details>
+      <p><a href="https://imp-art.org/articles/madhubani-painting/">Read more about the tradition at Impart</a></p>
+    </article>
+    <article aria-labelledby="sujani-art-title">
+      <h3 id="sujani-art-title">Sujani embroidery</h3>
+      <p class="local-art-region">Muzaffarpur, Bihar • Embroidery</p>
+      <div class="local-art-gallery">
+        <figure>
+          <div class="local-art-photo local-art-stamp" role="img" aria-label="2019 India Post stamp depicting Sujani embroidery"></div>
+          <figcaption><a href="https://commons.wikimedia.org/wiki/File:Stamp_of_India_-_2019_-_Colnect_924655_-_Sujani_Embroidery.jpeg">2019 India Post stamp</a> · GODL-India</figcaption>
+        </figure>
+        <figure>
+          <div class="local-art-photo local-art-stamp-detail" role="img" aria-label="Enlarged crop of embroidered figures depicted on the stamp"></div>
+          <figcaption>Cropped detail of the stamp</figcaption>
+        </figure>
+      </div>
+      <p>Families traditionally stitched layers of reused cloth into soft wraps for newborns. Contemporary makers also use Sujani to tell stories about community life and women’s experiences.</p>
+      <details>
+        <summary>How it’s made</summary>
+        <ol>
+          <li>Layer worn cloth, traditionally from saris or dhotis, and secure the layers.</li>
+          <li>Sketch the motifs or lay out the scene to be stitched.</li>
+          <li>Outline the motifs with chain stitch and work rows of fine running stitch through the background.</li>
+        </ol>
+      </details>
+      <details>
+        <summary>Meet the makers</summary>
+        <p><strong>Nirmal Devi</strong> and the women of the <strong>Mahila Vikas Sahyog Samiti</strong> helped revive Sujani in Bhusra, Muzaffarpur, beginning in 1988. Their work helped extend the technique from household quilts to textiles that depict contemporary life.</p>
+      </details>
+      <p><a href="https://en.wikipedia.org/wiki/Sujini_embroidery">Read more about Sujani embroidery and its revival</a></p>
+    </article>
+  </div>
 </section>
 <section id="food-map" class="culture-atlas" aria-labelledby="food-map-title">
   <h2 id="food-map-title">World Food Map</h2>
