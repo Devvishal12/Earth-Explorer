@@ -107,6 +107,20 @@
       ["Silbannacus (claimant)", null, null]
     ]
   },
+  "4": {
+    "source": "https://en.wikipedia.org/wiki/Sapa_Inca",
+    "coverage": "The imperial Inca chronology is approximate. Túpac Huallpa was installed in 1533 after Atahualpa’s execution. Later successors are outside this atlas period.",
+    "approximate": true,
+    "reigns": [
+      ["Pachacuti", 1438, 1471],
+      ["Topa Inca Yupanqui", 1471, 1493],
+      ["Huayna Capac", 1493, 1527],
+      ["Huáscar", 1527, 1532],
+      ["Atahualpa", 1532, 1533],
+      ["Túpac Huallpa", 1533, 1533],
+      ["Manco Inca Yupanqui (installed)", 1533, 1544]
+    ]
+  },
   "11": {
     "source": "https://en.wikipedia.org/wiki/List_of_Byzantine_emperors",
     "coverage": "Byzantine emperors at year resolution. The list follows the Nicaean continuation during the Latin occupation. Co-emperors and disputed claims may overlap.",
@@ -229,6 +243,26 @@
       ["Shah Alam II (restored)", 1788, 1806],
       ["Akbar Shah II", 1806, 1837],
       ["Bahadur Shah II", 1837, 1857]
+    ]
+  },
+  "17": {
+    "source": "https://en.wikipedia.org/wiki/List_of_tlatoque_of_Tenochtitlan",
+    "coverage": "This Triple Alliance roster separates the Tenochtitlan and Texcoco lines. Atotoztli’s status as ruler is disputed and her endpoints remain Unknown. Some early year-level dates are approximate.",
+    "approximate": true,
+    "references": [{"label": "Texcoco succession", "url": "https://en.wikipedia.org/wiki/List_of_rulers_of_Texcoco"}],
+    "reigns": [
+      ["Itzcoatl (Tenochtitlan)", 1427, 1440],
+      ["Nezahualcoyotl (Texcoco)", 1431, 1472, {"url": "https://en.wikipedia.org/wiki/List_of_rulers_of_Texcoco", "label": "List of rulers of Texcoco"}],
+      ["Moctezuma I (Tenochtitlan)", 1440, null],
+      ["Nezahualpilli (Texcoco)", 1472, null, {"url": "https://en.wikipedia.org/wiki/List_of_rulers_of_Texcoco", "label": "List of rulers of Texcoco"}],
+      ["Axayacatl (Tenochtitlan)", null, 1481],
+      ["Tizoc (Tenochtitlan)", 1481, 1486],
+      ["Ahuitzotl (Tenochtitlan)", 1486, 1502],
+      ["Moctezuma II (Tenochtitlan)", 1502, 1520],
+      ["Cuitláhuac (Tenochtitlan)", 1520, 1520],
+      ["Cuauhtémoc (Tenochtitlan)", 1520, 1525],
+      ["Cacamatzin (Texcoco)", null, 1520, {"url": "https://en.wikipedia.org/wiki/List_of_rulers_of_Texcoco", "label": "List of rulers of Texcoco"}],
+      ["Atotoztli (disputed ruler)", null, null]
     ]
   },
   "18": {
@@ -936,8 +970,9 @@
     ]
   },
   "114": {
-    "source": "https://en.wikipedia.org/wiki/Kushan_Empire",
-    "coverage": "Selected Kushan emperors. Absolute dates vary by chronology.",
+    "source": "https://en.wikipedia.org/wiki/Kushan_Empire#Rulers",
+    "coverage": "Early and later Kushan rulers. The ordered chronology is approximate. Published revisions disagree about Kipunada’s endpoints, which remain Unknown.",
+    "sourceTitle": "Kushan Empire · ruler chronology",
     "approximate": true,
     "reigns": [
       ["Kujula Kadphises", 30, 80],
@@ -945,7 +980,21 @@
       ["Vima Kadphises", 95, 127],
       ["Kanishka I", 127, 150],
       ["Huvishka", 150, 190],
-      ["Vasudeva I", 190, 230]
+      ["Vasudeva I", 190, 230],
+      ["Kanishka II", 230, 247],
+      ["Kanishka II", 230, 247],
+      ["Vashishka", 247, 267],
+      ["Vashishka", 247, 267],
+      ["Kanishka III", 267, 270],
+      ["Kanishka III", 267, 270],
+      ["Vasudeva II", 270, 300],
+      ["Vasudeva II", 270, 300],
+      ["Mahi", 300, 305],
+      ["Mahi", 300, 305],
+      ["Shaka", 305, 335],
+      ["Shaka", 305, 335],
+      ["Kipunada", null, null],
+      ["Kipunada", null, null]
     ]
   },
   "119": {
@@ -1058,17 +1107,28 @@
   },
   "122": {
     "source": "https://en.wikipedia.org/wiki/List_of_sultans_of_the_Seljuk_Empire",
-    "coverage": "Great Seljuk sultans. Includes rival claimants and periods of division.",
+    "coverage": "Great Seljuk sultans and the separately identified Iraqi succession. The Iraqi line overlapped with Ahmad Sanjar’s reign.",
+    "sourceTitle": "List of sultans of the Seljuk Empire",
     "reigns": [
-      ["Tughril I", 1037, 1063],
+      ["Toghrul I", 1037, 1063],
       ["Alp Arslan", 1063, 1072],
-      ["Malik Shah I", 1072, 1092],
+      ["Malik-Shah I", 1072, 1092],
       ["Mahmud I", 1092, 1094],
       ["Barkiyaruq", 1094, 1105],
-      ["Malik Shah II", 1105, 1105],
-      ["Muhammad I Tapar", 1105, 1118],
+      ["Malik-Shah II", 1104, 1105],
+      ["Muhammad I", 1105, 1118],
       ["Ahmad Sanjar", 1118, 1157],
-      ["Tughril III (Iraqi Seljuk)", 1176, 1194]
+      ["Mahmud II (Iraqi line)", 1118, 1131],
+      ["Dawud (Iraqi line)", 1131, 1132],
+      ["Tughril II (Iraqi line)", 1132, 1134],
+      ["Masud (Iraqi line)", 1134, 1152],
+      ["Malik-Shah III (Iraqi line)", 1152, 1153],
+      ["Muhammad II (Iraqi line)", 1153, 1159],
+      ["Suleiman-Shah (Iraqi line)", 1159, 1160],
+      ["Arslan-Shah (Iraqi line)", 1160, 1176],
+      ["Toghrul III (first reign) (Iraqi line)", 1176, 1191],
+      ["Qizil Arslan (Iraqi line)", 1191, 1191],
+      ["Toghrul III (restored) (Iraqi line)", 1192, 1194]
     ]
   },
   "123": {
@@ -1499,9 +1559,11 @@
   },
   "152": {
     "source": "https://en.wikipedia.org/wiki/Luba_Empire",
-    "coverage": "The founder is known through oral traditions. Dependable reign dates were not found in the consulted history.",
+    "coverage": "Traditional founders and selected historically attested Luba rulers. Exact reign endpoints are not inferred from oral traditions. Ilunga Sungu is placed around 1780–1810 in the consulted chronology.",
     "references": [{"label": "Britannica · Luba-Lunda states", "url": "https://www.britannica.com/place/Luba-Lunda-states"}],
     "reigns": [
+      ["Ilunga Sungu", 1780, 1810, {"url": "https://en.wikipedia.org/wiki/Luba_Empire", "label": "Luba Empire chronology", "approximate": true}],
+      ["Nkongolo (traditional ruler)", null, null],
       ["Kalala Ilunga", null, null]
     ]
   },
@@ -2004,13 +2066,18 @@
     "reigns": []
   },
   "203": {
-    "source": "https://en.wikipedia.org/wiki/Tarascan_state",
-    "coverage": "Purépecha historical traditions identify Tariácuri and later rulers. Tangaxuan II was executed in 1530. His accession remains uncertain across chronologies.",
+    "source": "https://en.wikipedia.org/wiki/Purépecha_Empire#Rulers",
+    "coverage": "Purépecha succession from historical traditions. Early endpoints and disputed accessions remain Unknown.",
+    "approximate": true,
     "references": [{"label": "Britannica · Tarasco", "url": "https://www.britannica.com/topic/Tarasco"}],
     "reigns": [
-      ["Tangaxuan II", null, 1530],
+      ["Tangáxuan I", 1435, 1454],
+      ["Tzitzipandáquare", 1454, 1479],
+      ["Zuanga", 1479, 1520],
+      ["Tangáxuan II", null, 1530],
       ["Tariácuri", null, null],
-      ["Zuanga", null, null]
+      ["Hiquingaje", null, null],
+      ["Hiripan", null, null]
     ]
   },
   "216": {
@@ -2046,30 +2113,91 @@
     ]
   },
   "289": {
-    "source": "https://en.wikipedia.org/wiki/Xiongnu",
-    "coverage": "Selected chanyus of the early Xiongnu. Later Southern and Northern branches ruled separately.",
+    "source": "https://en.wikipedia.org/wiki/Chanyu",
+    "coverage": "Imperial and Northern and Southern chanyus within this atlas period. Some titles and regnal endpoints are uncertain. Alternative years remain Unknown.",
     "reigns": [
-      ["Modu Chanyu", -209, -174],
-      ["Laoshang Chanyu", -174, -161],
-      ["Junchen Chanyu", -161, -126],
-      ["Yizhixie Chanyu", -126, -114],
-      ["Huhanye Chanyu", -58, -31]
+      ["Touman", -220, -209, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Imperial chanyus"}],
+      ["Modu Chanyu", -209, -174, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Imperial chanyus"}],
+      ["Laoshang Chanyu", -174, -161, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Imperial chanyus"}],
+      ["Junchen Chanyu", -161, -126, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Imperial chanyus"}],
+      ["Yizhixie Chanyu", -126, -114, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Imperial chanyus"}],
+      ["Wuwei Chanyu", -114, -105, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Imperial chanyus"}],
+      ["Er Chanyu", -105, null, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Imperial chanyus"}],
+      ["Qiedihou", null, -96, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Imperial chanyus"}],
+      ["Hulugu Chanyu", -96, -85, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Imperial chanyus"}],
+      ["Huyandi Chanyu", -85, -68, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Imperial chanyus"}],
+      ["Xulüquanqu Chanyu", -68, -60, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Imperial chanyus"}],
+      ["Woyanqudi Chanyu", -60, -58, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Imperial chanyus"}],
+      ["Huhanye Chanyu", -58, -31, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Imperial chanyus"}],
+      ["Fuzhulei Ruodi Chanyu", -31, -20, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Imperial chanyus"}],
+      ["Souxie Chanyu", -20, -12, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Imperial chanyus"}],
+      ["Juya Chanyu", -12, -8, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Imperial chanyus"}],
+      ["Wuzhuliu Chanyu", -8, 13, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Imperial chanyus"}],
+      ["Wulei Chanyu", 13, 18, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Imperial chanyus"}],
+      ["Huduershidaogao Chanyu", 18, 46, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Imperial chanyus"}],
+      ["Wudadihou", 46, 46, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Imperial chanyus"}],
+      ["Punu Chanyu (North)", 46, null, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Northern Xiongnu"}],
+      ["Sutuhu/Bi (South)", 48, null, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Southern Xiongnu"}],
+      ["Yifa Yulüti/Han (South)", null, 59, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Southern Xiongnu"}],
+      ["Xitong Shizhu Houti/Shi (South)", 59, 63, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Southern Xiongnu"}],
+      ["Qiuchu Julinti/Su (South)", 63, 63, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Southern Xiongnu"}],
+      ["Huxie Shizhu Houti/Chang (South)", 63, 85, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Southern Xiongnu"}],
+      ["Yitu Yulüti/Xuan (South)", 85, 88, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Southern Xiongnu"}],
+      ["Youliu (North)", null, 87, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Northern Xiongnu"}],
+      ["Northern Chanyu (North)", 88, null, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Northern Xiongnu"}],
+      ["Tuntuhe Shulan (South)", 88, 93, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Southern Xiongnu"}],
+      ["Yuchujian (North)", 91, 93, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Northern Xiongnu"}],
+      ["Anguo (South)", 93, 94, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Southern Xiongnu"}],
+      ["Xulihu Chanyu", null, null, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Imperial chanyus"}],
+      ["Qiufu Youti/Mo (South)", null, null, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Southern Xiongnu"}],
+      ["Xiuli (South)", null, null, {"url": "https://en.wikipedia.org/wiki/Chanyu", "label": "Chanyu succession table · Southern Xiongnu"}]
     ]
   },
   "322": {
-    "source": "https://en.wikipedia.org/wiki/List_of_Göktürk_khagans",
-    "coverage": "Selected rulers of the First and Second Turkic Khaganates. Divided branches do not form one continuous succession.",
-    "approximate": true,
+    "source": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans",
+    "coverage": "First and Second Turkic khaganates, including separately identified Eastern and Western lines. Conflicting reign endpoints are Unknown. Tang-appointed Western governors are outside this roster.",
+    "references": [{"label": "Second Turkic Khaganate · alternate chronology", "url": "https://en.wikipedia.org/wiki/Second_Turkic_Khaganate#Rulers"}],
     "reigns": [
-      ["Bumin Qaghan", 552, 552],
-      ["Issik Qaghan", 552, 553],
-      ["Muqan Qaghan", 553, 572],
-      ["Taspar Qaghan", 572, 581],
-      ["Ishbara Qaghan", 581, 587],
-      ["Ilterish Qaghan", 682, 691],
-      ["Qapaghan Qaghan", 691, 716],
-      ["Bilge Qaghan", 716, 734],
-      ["Tengri Qaghan", 734, 741]
+      ["Bumin Qaghan", 552, 552, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · First Khaganate"}],
+      ["Issik Qaghan", 552, 553, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · First Khaganate"}],
+      ["Yabghu Qaghan (Western division)", 552, 575, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Western division"}],
+      ["Muqan Qaghan", 553, 572, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · First Khaganate"}],
+      ["Taspar Qaghan (Tuobo)", 572, 581, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · First Khaganate"}],
+      ["Tardu (Datou) (Western division)", 575, 602, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Western division"}],
+      ["Ishbara Qaghan (Shabolue)", 581, 587, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · First Khaganate"}],
+      ["Apa Qaghan (Abo) (Western claimants)", 581, 587, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Western claimants"}],
+      ["Bagha Qaghan", 587, 588, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · First Khaganate"}],
+      ["Niri Qaghan (Nili) (Western claimants)", 587, 601, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Western claimants"}],
+      ["Tulan Qaghan Dulan Kehan", 588, 599, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · First Khaganate"}],
+      ["Yami Qaghan (Qimin) (Eastern Khaganate)", 599, 609, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Eastern Khaganate"}],
+      ["Heshana Khagan (Western Khaganate)", 604, 611, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Western Khaganate"}],
+      ["Shibi Qaghan (Eastern Khaganate)", 609, 619, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Eastern Khaganate"}],
+      ["Shikui Khagan (Western Khaganate)", 610, 617, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Western Khaganate"}],
+      ["Tong Yabghu Qaghan (Tongyehu) (Western Khaganate)", 617, 630, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Western Khaganate"}],
+      ["Chuluo Khan (Eastern Khaganate)", 619, 620, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Eastern Khaganate"}],
+      ["Illig Qaghan (Xieli) (Eastern Khaganate)", 620, 630, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Eastern Khaganate"}],
+      ["Baghatur Qaghan (Western Khaganate)", 630, 630, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Western Khaganate"}],
+      ["Si Yabghu Qaghan (Western Khaganate)", 630, 632, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Western Khaganate"}],
+      ["Tughluq Qaghan (Western Khaganate)", 632, 634, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Western Khaganate"}],
+      ["Ishbara Tolis (Western Khaganate)", 634, 639, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Western Khaganate"}],
+      ["Illig Beg Tughluq Qaghan (Western Khaganate)", 638, 642, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Western Khaganate"}],
+      ["Qilibi Khan (Eastern successors)", 639, 644, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Eastern successors"}],
+      ["Illig Beg Ishbara Yabghu Qaghan (rival) (Western Khaganate)", 639, 641, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Western Khaganate"}],
+      ["Illig Beg Shekuei Qaghan (Western Khaganate)", 642, 653, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Western Khaganate"}],
+      ["Chebi Khan (Eastern successors)", 646, 649, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Eastern successors"}],
+      ["Ishbara Qaghan (Western Khaganate)", 650, 658, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Western Khaganate"}],
+      ["Ashina Nishufu (Eastern successors)", 679, 680, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Eastern successors"}],
+      ["Ilterish Qaghan", 682, null, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Second Khaganate"}],
+      ["Qapaghan Qaghan", null, 716, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Second Khaganate"}],
+      ["Inel Qaghan", 716, 717, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Second Khaganate"}],
+      ["Bilge Qaghan", null, 734, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Second Khaganate"}],
+      ["Yollıg Khagan", 734, 739, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Second Khaganate"}],
+      ["Tengri Qaghan", 739, 741, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Second Khaganate"}],
+      ["Kutluk Yabgu Qhagan", 741, 742, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Second Khaganate"}],
+      ["Ashina Shi", 742, 744, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Second Khaganate"}],
+      ["Özmiş Khagan", 742, 744, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Second Khaganate"}],
+      ["White Eyebrow Qaghan", 744, 745, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Second Khaganate"}],
+      ["Illig Qutlugh Illig Beg Qaghan  rival? (Western Khaganate)", null, null, {"url": "https://en.wikipedia.org/wiki/List_of_Turkic_khagans", "label": "List of Turkic khagans · Western Khaganate"}]
     ]
   },
   "323": {
@@ -2287,6 +2415,21 @@
       ["Acyl (Also known as Asil)", 1909, 1912]
     ]
   },
+  "437": {
+    "source": "https://en.wikipedia.org/wiki/Latin_Empire#Latin_emperors",
+    "coverage": "Latin emperors and regents. Peter was crowned but never reached Constantinople. Giovanni Colonna served until Robert arrived in 1221, but his appointment year is not fixed in the consulted account.",
+    "reigns": [
+      ["Baldwin I", 1204, 1205],
+      ["Henry of Flanders", 1205, 1216],
+      ["Peter of Courtenay", 1216, 1217],
+      ["Yolanda of Flanders (regent)", 1217, 1219],
+      ["Conon de Béthune (regent)", 1219, 1219],
+      ["Giovanni Colonna (regent)", null, 1221],
+      ["Robert of Courtenay", 1221, 1228],
+      ["Baldwin II", 1228, 1261],
+      ["John of Brienne (co-emperor)", 1231, 1237]
+    ]
+  },
   "438": {
     "source": "https://en.wikipedia.org/wiki/List_of_Trapezuntine_emperors",
     "coverage": "Trebizond succession at year resolution. Rival claims and restorations may overlap.",
@@ -2324,24 +2467,26 @@
     ]
   },
   "449": {
-    "source": "https://en.wikipedia.org/wiki/Northern_Wei",
-    "coverage": "Northern Wei emperors. The last reign overlaps with the dynasty's division.",
-    "approximate": true,
+    "source": "https://en.wikipedia.org/wiki/Northern_Wei#Sovereigns_of_the_Northern_Wei_dynasty",
+    "coverage": "Northern Wei emperors and brief child claimants. Conflicting accession years are Unknown. Xiaowu lived and ruled into 535 after the division of Northern Wei in the atlas’s 534 snapshot.",
+    "references": [{"label": "Northern Wei imperial chronology", "url": "https://en.wikipedia.org/wiki/Northern_Wei"}],
     "reigns": [
       ["Emperor Daowu", 386, 409],
       ["Emperor Mingyuan", 409, 423],
-      ["Emperor Taiwu", 423, 452],
+      ["Emperor Taiwu", null, 452],
       ["Tuoba Yu", 452, 452],
       ["Emperor Wencheng", 452, 465],
-      ["Emperor Xianwen", 465, 471],
+      ["Emperor Xianwen", null, 471],
       ["Emperor Xiaowen", 471, 499],
       ["Emperor Xuanwu", 499, 515],
-      ["Emperor Xiaoming", 515, 528],
+      ["Emperor Xiaoming", null, 528],
       ["Emperor Xiaozhuang", 528, 530],
+      ["Unnamed daughter of Xiaoming (briefly proclaimed)", 528, 528, {"url": "https://en.wikipedia.org/wiki/Daughter_of_Emperor_Xiaoming_of_Northern_Wei", "label": "Northern Wei succession · Xiaoming’s daughter"}],
+      ["Yuan Zhao (briefly proclaimed)", 528, 528, {"url": "https://en.wikipedia.org/wiki/Yuan_Zhao", "label": "Northern Wei succession · Yuan Zhao"}],
       ["Yuan Ye", 530, 531],
       ["Emperor Jiemin", 531, 532],
       ["Yuan Lang", 531, 532],
-      ["Emperor Xiaowu", 532, 534]
+      ["Emperor Xiaowu", 532, 535]
     ]
   },
   "469": {
@@ -2549,14 +2694,14 @@
     ]
   },
   "1038": {
-    "source": "https://en.wikipedia.org/wiki/Afsharid_dynasty",
-    "coverage": "Later reigns were mainly in Khorasan; Shahrokh's rule was interrupted.",
-    "approximate": true,
+    "source": "https://en.wikipedia.org/wiki/Afsharid_dynasty#List_of_monarchs",
+    "coverage": "Afsharid shahs and concurrent claims. Shahrokh’s interruption is recorded separately. Later rule was principally in Khorasan.",
     "reigns": [
       ["Nader Shah", 1736, 1747],
       ["Adel Shah", 1747, 1748],
-      ["Ebrahim Shah", 1748, 1748],
-      ["Shahrokh Shah", 1748, 1796]
+      ["Shahrokh Shah (first reign)", 1748, 1750],
+      ["Ebrahim Afshar (rival)", 1748, 1749],
+      ["Shahrokh Shah (restored)", 1750, 1796]
     ]
   },
   "1058": {
