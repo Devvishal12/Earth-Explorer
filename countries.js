@@ -134,7 +134,10 @@ function flyToSubdivision(region, point) {
   });
   const destination = regionCatalog.then(rows => {
     const cities = rows.find(([code]) => code === region.code)?.[2] || [];
-    const seat = cities.find(city => city[7] === 'PPLA' || city[7] === 'PPLC');
+    const sharedCapital = region.country === 'IN' && ['10','23'].includes(region.code)
+      ? [1274746,'Chandigarh',30.73629,76.7884]
+      : undefined;
+    const seat = sharedCapital || cities.find(city => city[7] === 'PPLA' || city[7] === 'PPLC');
     return seat
       ? {name:seat[1],point:[seat[3],seat[2]],placeId:seat[0],capitalOf:region.name,profileURL}
       : {name:region.name,point,profileURL};

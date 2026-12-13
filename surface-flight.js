@@ -1,4 +1,5 @@
 import {getBuildingFootprint} from './building-footprint.js';
+import {capitalLandmarks} from './capital-landmarks.js';
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const stage = document.querySelector('#surface-stage');
 const mapNode = document.querySelector('#surface-map');
@@ -27,23 +28,10 @@ let destinationRequest;
 
 let leafletLoading;
 
-const patnaLandmarks = [
-  {
-    name:'Golghar', point:[25.6203374,85.1394483], article:'Golghar',
-    file:'Golghar_%E0%A5%AA.jpg', path:'9/91',
-    info:'A domed granary built in 1786. Its external stairways spiral up to the top.',
-  },
-  {
-    name:'Bihar Museum', point:[25.6081,85.121], article:'Bihar_Museum',
-    file:'Bihar_Museum_Bailey_Road_02.jpg', path:'0/08',
-    info:'A museum on Bailey Road with galleries on Bihar’s history, archaeology and art.',
-  },
-];
-
-function showPatnaLandmarks() {
+function showCapitalLandmarks(landmarks) {
   const L = window.L;
   cityLandmarks = L.layerGroup().addTo(map);
-  for (const {name,point,article,file,path,info} of patnaLandmarks) {
+  for (const {name,point,article,file,path,info} of landmarks) {
     const pin = L.marker(point,{title:name,alt:name}).addTo(cityLandmarks);
     pin.bindTooltip(name);
     pin.on('click', () => {
@@ -55,6 +43,9 @@ function showPatnaLandmarks() {
       const credit = document.createElement('a');
       heading.textContent = name;
       photo.src = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/' + path + '/' + file + '/500px-' + file;
+      photo.addEventListener('error', () => {
+        photo.src = 'https://upload.wikimedia.org/wikipedia/commons/' + path + '/' + file;
+      },{once:true});
       photo.alt = name;
       photo.width = 220;
       description.textContent = info;
@@ -151,10 +142,18 @@ export async function flyToSurface(country, globe, destination, signal) {
     const icon = window.L.divIcon({className:'surface-pin',html:'',iconSize:[18,18],iconAnchor:[9,9]});
     marker = window.L.marker(landing,{icon,title:target.name}).addTo(map);
   }
-  if (target.placeId === 1260086) showPatnaLandmarks();
+  const landmarks = capitalLandmarks[target.placeId] || [];
+  let mapCenter = landing;
+  let mapZoom = finalZoom;
+  if (landmarks.length) {
+    showCapitalLandmarks(landmarks);
+    const bounds = window.L.latLngBounds([landing,...landmarks.map(landmark => landmark.point)]);
+    mapCenter = bounds.getCenter();
+    mapZoom = Math.min(finalZoom,map.getBoundsZoom(bounds,false,[72,110]));
+  }
   map.setView([Math.max(-85,Math.min(85,countryLat)),countryLon],5,{animate:false});
-  if (reducedMotion.matches) map.setView(landing,finalZoom,{animate:false});
-  else map.flyTo(landing,finalZoom,{duration:3.1});
+  if (reducedMotion.matches) map.setView(mapCenter,mapZoom,{animate:false});
+  else map.flyTo(mapCenter,mapZoom,{duration:3.1});
 }
 
 export function returnToOrbit() {
