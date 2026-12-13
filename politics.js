@@ -204,6 +204,7 @@ function renderElectionDates(record, path, [last,next], scale, compared) {
   }
   last.append(list);
   appendSource(last,'Government and opposition sources',alignment?.source);
+  for (const [label,url] of alignment?.additionalSources || []) appendSource(last,label,url);
   renderSeatChart(last,previous,scale,compared);
   const expected = previous === ipu && ipu?.next ? ipu : archived;
   next.textContent = hasFutureDate(expected?.next)
