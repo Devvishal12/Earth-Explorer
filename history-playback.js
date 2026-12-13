@@ -13,17 +13,19 @@ function sampleYears(start,end,empire,reigns) {
     if (year >= start && year <= end) years.add(year);
   }
   for (const ruler of reigns) {
-    for (const year of [ruler.reign_start,ruler.reign_end]) {
+    for (const year of [ruler.reign_start,ruler.reign_end,ruler.attestedYear]) {
       if (Number.isInteger(year) && year >= start && year <= end) years.add(year);
     }
   }
   years.delete(0);
   const reignMilestones = new Map();
   for (const [index,ruler] of reigns.entries()) {
-    const year = ruler.reign_start ?? ruler.reign_end;
-    if (!years.has(year)) continue;
-    if (!reignMilestones.has(year)) reignMilestones.set(year,[]);
-    reignMilestones.get(year).push({year,rulerIndex:index});
+    const milestones = new Set([ruler.reign_start ?? ruler.reign_end,ruler.attestedYear]);
+    for (const year of milestones) {
+      if (!years.has(year)) continue;
+      if (!reignMilestones.has(year)) reignMilestones.set(year,[]);
+      reignMilestones.get(year).push({year,rulerIndex:index});
+    }
   }
   return [...years].sort((a,b) => a-b).flatMap(year => reignMilestones.get(year) || [{year}]);
 }
@@ -48,6 +50,7 @@ export function mountBoundaryPlayback(L,map,atlasData,setFocus) {
   const rosterSource = get('roster-source');
   const references = get('roster-references');
   const rulerSource = get('ruler-source');
+  const attestation = get('ruler-attestation');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const catalog = new Map([[37,maurya]]);
   const layer = L.layerGroup().addTo(map);
@@ -108,16 +111,28 @@ export function mountBoundaryPlayback(L,map,atlasData,setFocus) {
       rulerName.textContent = 'Ruler uncertain';
       reign.textContent = 'No ruler is identified for this year in the available records.';
       rulerSource.hidden = true;
+      attestation.hidden = true;
       return;
     }
     rulerName.textContent = ruler.name;
     const year = value => Number.isInteger(value) ? formatYear(value) : 'Unknown';
-    reign.textContent = !Number.isInteger(ruler.reign_start) && !Number.isInteger(ruler.reign_end)
-      ? 'Reign dates are unknown.'
+    const hasDates = Number.isInteger(ruler.reign_start) || Number.isInteger(ruler.reign_end);
+    reign.textContent = !hasDates
+      ? 'Reign dates · Unknown'
       : (ruler.approximate ? 'Approx. reign · ' : 'Reign · ') +
         year(ruler.reign_start) + '–' + year(ruler.reign_end);
-    rulerSource.href = ruler.source || api + '/rulers/' + ruler.id;
-    rulerSource.hidden = false;
+    attestation.hidden = !ruler.attestation;
+    if (ruler.attestation) attestation.textContent = ruler.attestation;
+    const source = ruler.source || (ruler.id ? api + '/rulers/' + ruler.id : undefined);
+    rulerSource.hidden = !source;
+    if (source) {
+      const publisher = ruler.sourceTitle || (source.startsWith(api) ? 'AtlasPI ruler record'
+        : source.startsWith('https://en.wikipedia.org/') ? 'Wikipedia succession table'
+        : new URL(source).hostname.replace(/^www\./,''));
+      rulerSource.href = source;
+      const label = hasDates ? 'Reign dates source: ' : ruler.attestedYear ? 'Attestation source: ' : 'Ruler source: ';
+      rulerSource.textContent = label + publisher;
+    }
   }
 
   function showHistory(year,rulerIndex) {
@@ -165,8 +180,13 @@ export function mountBoundaryPlayback(L,map,atlasData,setFocus) {
           coverage:researched.coverage,
           source:researched.source,
           references:researched.references,
-          reigns:researched.reigns.map(([name,reign_start,reign_end]) => ({
-            name,reign_start,reign_end,source:researched.source,approximate:researched.approximate,
+          reigns:researched.reigns.map(([name,reign_start,reign_end,evidence]) => ({
+            name,reign_start,reign_end,
+            source:evidence?.url || researched.source,
+            sourceTitle:evidence?.label || researched.sourceTitle,
+            attestedYear:evidence?.attestedYear,
+            attestation:evidence?.attestation,
+            approximate:evidence?.approximate ?? researched.approximate,
           })),
         };
       }
@@ -287,6 +307,7 @@ export function mountBoundaryPlayback(L,map,atlasData,setFocus) {
     rulerName.textContent = 'Loading rulers…';
     reign.textContent = '';
     rulerSource.hidden = true;
+    attestation.hidden = true;
     get('cards').hidden = false;
     get('source').href = api + '/entities/' + empire.id;
     get('history').textContent = 'Loading ' + empire.name + ' history…';
