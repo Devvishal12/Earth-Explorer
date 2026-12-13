@@ -62,7 +62,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = .77;
+  renderer.toneMappingExposure = .91;
   const poster = host.querySelector('#globe-poster');
   host.append(renderer.domElement);
 
@@ -120,14 +120,14 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   const cloudGeometry = new THREE.SphereGeometry(1.008,128,88);
   cloudGeometry.rotateY(-Math.PI/2);
   const cloudMaterial = new THREE.MeshLambertMaterial({
-    color:'#edf4ff',emissive:'#39435d',emissiveIntensity:.2,transparent:true,depthWrite:false,opacity:.86,
+    color:'#ffffff',emissive:'#40516b',emissiveIntensity:.12,transparent:true,depthWrite:false,opacity:.94,
   });
   const clouds = new THREE.Mesh(cloudGeometry,cloudMaterial);
   let cloudsEnabled = false;
   clouds.visible = false;
   scene.add(clouds);
   scene.add(new THREE.AmbientLight('#829cc9', .055));
-  const sun = new THREE.DirectionalLight('#fff4df', 2.05);
+  const sun = new THREE.DirectionalLight('#fffaf2', 2.2);
   scene.add(sun);
   material.onBeforeCompile = shader => {
     shader.uniforms.citySunDirection = {value:sun.position};
@@ -136,6 +136,11 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       .replace('#include <begin_vertex>', '#include <begin_vertex>\ncitySurface = mat3(modelMatrix) * position;');
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform vec3 citySunDirection;\nvarying vec3 citySurface;')
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        vec3 ground = diffuseColor.rgb;
+        float water = smoothstep(0.025, 0.16, ground.b - ground.r) *
+          (1.0 - smoothstep(0.12, 0.34, ground.r));
+        diffuseColor.rgb = mix(ground, ground * vec3(0.48, 0.49, 0.77), water);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         float solarAltitude = dot(normalize(citySurface), normalize(citySunDirection));
         totalEmissiveRadiance *= 1.0 - smoothstep(-0.16, 0.0, solarAltitude);
@@ -263,7 +268,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     requestAnimationFrame(frame);
     if (host.hidden || document.hidden || !baseReady) return;
     const utcMs = utcNow();
-    const spinning = (rotationMode === 'real' || rotationMode === 'auto') && !pointers.size;
+    const spinning = rotationMode === 'auto' && !pointers.size;
     if (animation?.signal?.aborted) stop();
     if (animation) {
       rotationAnchor = undefined;
@@ -280,12 +285,6 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       }
     } else if (!spinning) {
       rotationAnchor = undefined;
-    } else if (rotationMode === 'real') {
-      if (time - lastRotationFrame >= 1000) {
-        Object.assign(view,solarViewAt(utcMs));
-        lastRotationFrame = time;
-        dirty = true;
-      }
     } else if (rotationAnchor === undefined) {
       rotationAnchor = time;
       lastRotationFrame = time;
@@ -361,7 +360,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     const dx = event.clientX - old[0];
     const dy = event.clientY - old[1];
     if (!dx && !dy) return;
-    if (rotationMode !== 'manual') {
+    if (rotationMode !== 'manual' && rotationMode !== 'real') {
       manualTravel += Math.hypot(dx,dy);
       if (manualTravel <= 6) return;
       onManualView();
@@ -389,7 +388,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     const move = moves[event.key];
     if (move) {
       event.preventDefault();
-      if (rotationMode !== 'manual') onManualView();
+      if (rotationMode !== 'manual' && rotationMode !== 'real') onManualView();
       fly([view.lon+move[0],view.lat+move[1]],view.radius,180);
     } else if (event.key === '+' || event.key === '-' || event.key === '=') {
       event.preventDefault();
@@ -442,7 +441,6 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       }
       if (mode === 'real') {
         stop();
-        Object.assign(view,solarViewAt(utcNow()));
         dirty = true;
       }
     },

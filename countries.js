@@ -49,6 +49,7 @@ const rotationButtons = new Map([
   ['auto', document.querySelector('#auto-spin')],
 ]);
 const rotationStatus = document.querySelector('#globe-rotation-status');
+rotationButtons.get('real').title = 'Show current daylight at the current globe angle';
 const controlsToggle = document.querySelector('#globe-controls-toggle');
 const controlsContent = document.querySelector('#globe-controls-content');
 controlsToggle.addEventListener('click', () => {
@@ -87,8 +88,8 @@ function updateRotation() {
     button.setAttribute('aria-pressed', String(running === mode));
     button.disabled = !globe || Boolean(active);
   }
-  rotationStatus.textContent = !globe ? '3D globe unavailable' : active ? 'Paused while viewing country' :
-    running === 'real' ? 'Aligned to mean solar time · 24 h per turn' :
+  rotationStatus.textContent = !globe ? '3D globe unavailable' : active ? 'Live daylight · Country view' :
+    running === 'real' ? 'Live day and night · Fixed camera' :
     running === 'auto' ? 'Day–night preview · 72 s per turn' :
     running === 'manual' ? 'Manual day–night preview' : 'Rotation paused';
   globe?.setRotation(running);
