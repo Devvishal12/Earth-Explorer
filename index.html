@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Explore Earth through satellite imagery, country profiles and seven topic guides.">
+<meta name="description" content="A planetary atlas with satellite imagery, country profiles and seven topic guides.">
 <title>Earth Explorer — A planetary atlas</title>
 <script src="theme.js"></script><link rel="stylesheet" href="earth.css"><link rel="stylesheet" href="dashboard.css">
 <script type="module" src="earth.js"></script>
@@ -22,7 +22,7 @@
   <section class="photo-hero" aria-labelledby="home-title">
     <div class="shell photo-hero-inner">
       <div class="hero-editorial">
-        <h1 id="home-title">Explore <span>Earth.</span></h1>
+        <h1 id="home-title">Planet <span>Earth.</span></h1>
         <p class="hero-summary">From orbit to street level. Discover countries, cities and the stories that shape our planet.</p>
         <div class="dashboard-actions"><a class="dashboard-primary" href="globe.html">Open 3D Globe <span aria-hidden="true">↗</span></a><a class="dashboard-secondary" href="#atlas">Browse topics <span aria-hidden="true">↓</span></a></div>
         <form class="country-search" id="country-search" role="search">
@@ -36,14 +36,13 @@
         <div id="dashboard-earth" aria-hidden="true"></div>
         <figcaption class="dashboard-caption">
           <a href="https://visibleearth.nasa.gov/collection/1484/blue-marble">Earth imagery · NASA</a>
-          <button id="dashboard-motion" type="button" hidden>Pause rotation</button>
         </figcaption>
       </figure>
     </div>
   </section>
   <section class="shell directory" id="atlas" aria-labelledby="atlas-title">
     <div class="section-head">
-      <div><h2 id="atlas-title">Explore by topic</h2></div>
+      <div><h2 id="atlas-title">Atlas topics</h2></div>
       <div><label class="search">Search atlas articles<input type="search" id="earth-search" placeholder="Try coral reefs or tectonics"></label><div id="search-results" hidden></div></div>
     </div>
     <div class="grid" id="earth-cards"></div>

@@ -1,5 +1,4 @@
 const earth = document.getElementById('dashboard-earth');
-const motionButton = document.getElementById('dashboard-motion');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 async function startEarth() {
@@ -62,7 +61,6 @@ async function startEarth() {
   scene.add(atmosphere);
 
   let visible = false;
-  let paused = false;
   let contextLost = false;
   let frame = 0;
   let lastTime = 0;
@@ -87,15 +85,13 @@ async function startEarth() {
   }
 
   function updateMotion() {
-    const running = visible && !document.hidden && !paused && !reducedMotion.matches && !contextLost;
+    const running = visible && !document.hidden && !reducedMotion.matches && !contextLost;
     if (running && !frame) frame = requestAnimationFrame(tick);
     if (!running && frame) {
       cancelAnimationFrame(frame);
       frame = 0;
       lastTime = 0;
     }
-    motionButton.hidden = reducedMotion.matches || contextLost;
-    motionButton.textContent = paused ? 'Resume rotation' : 'Pause rotation';
   }
 
   earth.append(renderer.domElement);
@@ -109,10 +105,6 @@ async function startEarth() {
   });
   viewObserver.observe(earth);
 
-  motionButton.addEventListener('click', () => {
-    paused = !paused;
-    updateMotion();
-  });
   document.addEventListener('visibilitychange', updateMotion);
   reducedMotion.addEventListener('change', updateMotion);
   renderer.domElement.addEventListener('webglcontextlost', () => {
