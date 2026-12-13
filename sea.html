@@ -18,6 +18,17 @@
   #ocean-profile ul{padding-inline-start:20px}
   #ocean-status{color:var(--muted);font-size:.9rem}
   #ocean-reef img{display:block;max-width:100%;height:auto;border-radius:8px}
+  #ocean-depth{margin:24px 0;padding:clamp(14px,3vw,24px);border:1px solid var(--field-line);border-radius:12px;background:var(--surface-alt)}
+  #ocean-depth label{display:block;font-weight:650}
+  #ocean-depth-slider{width:100%;margin:8px 0;accent-color:var(--accent)}
+  .ocean-depth-scale,.ocean-depth-jumps{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .ocean-depth-scale{color:var(--muted);font-size:.85rem}
+  .ocean-depth-jumps{justify-content:flex-start;margin:12px 0}
+  .ocean-depth-jumps button,#ocean-dive{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--field-line);border-radius:8px;padding:6px 10px;cursor:pointer}
+  #ocean-depth-reading{padding:14px;border-radius:10px;color:#fff;background:linear-gradient(135deg,var(--water-color,#135779),#061522)}
+  #ocean-depth-reading h3{margin:0}
+  #ocean-depth-reading dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-bottom:0}
+  #ocean-depth-reading dt{font-weight:650} #ocean-depth-reading dd{margin:4px 0 0}
 </style></head>
 <body data-topic="sea">
 <header><div class="shell"><div class="bar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a><div class="atlas-header-actions"><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a class="topic-globe" href="globe.html">3D Globe</a></div></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>
@@ -34,9 +45,34 @@
   <section id="ocean-profile" aria-labelledby="ocean-profile-title" hidden>
     <h3 id="ocean-profile-title"></h3>
     <dl id="ocean-facts"></dl>
+    <button type="button" id="ocean-dive" hidden>Explore Challenger Deep</button>
     <figure id="ocean-reef" hidden><img src="assets/sea.webp" width="1280" height="852" alt="Great Barrier Reef photographed from orbit" loading="lazy"><figcaption>Great Barrier Reef · <a href="https://commons.wikimedia.org/wiki/File:ISS-45_StoryOfWater%2C_Great_Barrier_Reef%2C_Australia.jpg">Photo credits and license</a></figcaption></figure>
     <h4>Sources</h4>
     <ul id="ocean-sources"></ul>
+  </section>
+  <section id="ocean-depth" aria-labelledby="ocean-depth-title">
+    <h2 id="ocean-depth-title">Depth Explorer</h2>
+    <p>Dive from the surface to Challenger Deep. The zones describe a typical open ocean water column. The deepest zones occur only in trenches.</p>
+    <label for="ocean-depth-slider">Depth · <output id="ocean-depth-value" for="ocean-depth-slider">0 m</output></label>
+    <input id="ocean-depth-slider" type="range" min="0" max="10924" step="1" value="0">
+    <div class="ocean-depth-scale"><span>Surface</span><span>Challenger Deep · 10,924 m</span></div>
+    <div class="ocean-depth-jumps" aria-label="Jump to a depth">
+      <button type="button" data-depth="0">Surface</button>
+      <button type="button" data-depth="200">200 m</button>
+      <button type="button" data-depth="1000">1,000 m</button>
+      <button type="button" data-depth="4000">4,000 m</button>
+      <button type="button" data-depth="6000">6,000 m</button>
+      <button type="button" data-depth="10924">Challenger Deep</button>
+    </div>
+    <div id="ocean-depth-reading">
+      <h3 id="ocean-depth-zone">Sunlight zone</h3>
+      <dl>
+        <div><dt>Light</dt><dd id="ocean-depth-light">Sunlight supports photosynthesis.</dd></div>
+        <div><dt>Illustrative temperature</dt><dd id="ocean-depth-temperature">About 25 °C</dd></div>
+        <div><dt>Examples of marine life</dt><dd id="ocean-depth-life">Phytoplankton, tuna and jellyfish.</dd></div>
+      </dl>
+    </div>
+    <p>Temperatures are estimates for a warm open-ocean profile. Actual readings vary by location and season. <a href="https://oceanexplorer.noaa.gov/ocean-fact/light/">NOAA ocean light zones</a> · <a href="https://oceanexplorer.noaa.gov/ocean-fact/temperature/">NOAA ocean temperatures</a></p>
   </section>
 </section>
 <section id="entries" aria-label="Seas &amp; Oceans articles"></section></main>

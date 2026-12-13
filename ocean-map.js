@@ -10,6 +10,15 @@ const animate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 const map = L?.map(byId('map'), {minZoom:1, maxZoom:10, scrollWheelZoom:false});
 const markers = new Map();
 const layer = map && L.layerGroup().addTo(map);
+const depthSlider = byId('depth-slider');
+const numberFormat = new Intl.NumberFormat('en');
+const zones = [
+  {from:0, temperature:25, name:'Sunlight zone', color:'#135779', light:'Sunlight supports photosynthesis.', life:'Phytoplankton, tuna and jellyfish.'},
+  {from:200, temperature:12, name:'Twilight zone', color:'#17446b', light:'Faint sunlight remains, generally too weak for photosynthesis.', life:'Lanternfish, bristlemouths and some squid.'},
+  {from:1000, temperature:4, name:'Midnight zone', color:'#243359', light:'No sunlight reaches this zone. Some animals produce their own light.', life:'Deep-sea anglerfish, gulper eels and other deep-water animals.'},
+  {from:4000, temperature:2, name:'Abyssal zone', color:'#242744', light:'No sunlight reaches these waters.', life:'Sea cucumbers, brittle stars and other animals feed on or near the seafloor.'},
+  {from:6000, temperature:2, name:'Hadal zone', color:'#211b35', light:'Complete darkness apart from light produced by organisms.', life:'Amphipods and microbes live in deep trenches. Some snailfish inhabit shallower parts of this zone.'},
+];
 let selected;
 let tileFailed = false;
 
@@ -44,6 +53,26 @@ function element(tag, text) {
   return node;
 }
 
+function updateDepth(depth = depthSlider.valueAsNumber) {
+  depthSlider.value = depth;
+  const nextIndex = zones.findIndex(zone => zone.from > depth);
+  const zone = zones[nextIndex === -1 ? zones.length - 1 : nextIndex - 1];
+  const next = zones[nextIndex];
+  const temperature = next
+    ? zone.temperature + (next.temperature - zone.temperature) * (depth - zone.from) / (next.from - zone.from)
+    : zone.temperature;
+  const value = `${numberFormat.format(depth)} m`;
+  byId('depth-value').textContent = value;
+  depthSlider.setAttribute('aria-valuetext', `${value}, ${zone.name}`);
+  byId('depth-zone').textContent = zone.name;
+  byId('depth-light').textContent = zone.light;
+  byId('depth-temperature').textContent = `About ${Math.round(temperature)} °C`;
+  byId('depth-life').textContent = depth >= 9000
+    ? 'Amphipods and microbes are examples of life found at these trench depths.'
+    : zone.life;
+  byId('depth-reading').style.setProperty('--water-color', zone.color);
+}
+
 function selectPlace(place) {
   markers.get(selected)?.getElement()?.classList.remove('is-selected');
   selected = place;
@@ -57,6 +86,7 @@ function selectPlace(place) {
     ['Approximate area', place.area],
     ['Deepest surveyed point', place.deep],
     ['Currents', place.current],
+    ['How it formed', place.geology],
     ['Featured coast', place.site],
     ['Marine life and habitat', place.life],
   ];
@@ -73,6 +103,7 @@ function selectPlace(place) {
     return item;
   }));
   byId('reef').hidden = place.name !== 'Pacific Ocean';
+  byId('dive').hidden = !place.dive;
   status.textContent = `${place.name} profile opened below the map.`;
   map?.flyTo(place.point, place.zoom, {animate, duration:.8});
 }
@@ -115,5 +146,15 @@ function showView(india) {
 picker.addEventListener('change', () => selectPlace(places.find(place => place.name === picker.value)));
 byId('world').addEventListener('click', () => showView(false));
 byId('india').addEventListener('click', () => showView(true));
+depthSlider.addEventListener('input', () => updateDepth());
+for (const button of byId('depth').querySelectorAll('[data-depth]')) {
+  button.addEventListener('click', () => updateDepth(Number(button.dataset.depth)));
+}
+byId('dive').addEventListener('click', () => {
+  updateDepth(selected.dive);
+  depthSlider.focus({preventScroll:true});
+  byId('depth').scrollIntoView({behavior:animate ? 'smooth' : 'auto'});
+});
+updateDepth();
 if (map) map.setView([17,0], 1);
 showView(false);
