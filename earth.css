@@ -399,21 +399,21 @@ body[data-topic] .bar{justify-content:space-between}
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #0d1422;
-  --ink: #edf3ff;
-  --muted: #b2bfd3;
-  --line: #2b3a50;
-  --accent: #a0bbff;
-  --surface: #151f30;
-  --surface-alt: #1a293e;
-  --masthead: #101a2b;
-  --field-line: #3a4c66;
-  --active-surface: #263d66;
-  --active-line: #4a689c;
-  --image-placeholder: #1a283d;
-  --map-water: #17283e;
-  --contrast-button: #a3bdff;
-  --contrast-text: #111c34;
+  --paper: #000;
+  --ink: #f5f5f5;
+  --muted: #b5b5b5;
+  --line: #303030;
+  --accent: #c2d4f5;
+  --surface: #0d0d0d;
+  --surface-alt: #171717;
+  --masthead: #080808;
+  --field-line: #5b5b5b;
+  --active-surface: #232323;
+  --active-line: #818181;
+  --image-placeholder: #171717;
+  --map-water: #161b20;
+  --contrast-button: #ededed;
+  --contrast-text: #101010;
 }
 .atlas-header-actions{display:flex;align-items:center;gap:8px}
 .theme-toggle{
@@ -665,10 +665,19 @@ body {
   --atlas-tint:color-mix(in srgb,var(--atlas-accent) 12%,var(--surface));
 }
 [data-theme=dark] body {
-  --atlas-stroke:#a8bcb0;
-  --atlas-action:#713d5d;
-  --atlas-depth:#030807;
+  --atlas-stroke:#444;
+  --atlas-action:#242424;
+  --atlas-depth:#161616;
+  --atlas-tint:var(--surface-alt);
+  --atlas-accent-ink:color-mix(in srgb,var(--atlas-accent) 34%,var(--ink));
 }
+[data-theme=dark] :is(.globe-home,.globe-stage) {background:var(--paper)}
+[data-theme=dark] .globe-home .map-controls {
+  --atlas-stroke:var(--field-line);
+  background:#0d0d0df2;
+  box-shadow:none;
+}
+[data-theme=dark] .globe-clock {background:var(--surface-alt);border-color:var(--field-line)}
 body:not(.atlas-home,.globe-home) {
   background:var(--paper);
 }
@@ -794,6 +803,10 @@ body.atlas-mobile-ready header .atlas-mobile-menu {
 }
 #atlas-mobile-drawer .atlas-drawer-heading button:active,
 body.atlas-mobile-ready header .atlas-mobile-menu:active {translate:2px 2px;box-shadow:1px 1px 0 var(--atlas-depth)}
+[data-theme=dark] #atlas-mobile-drawer :is(nav a[href="globe.html"],.atlas-drawer-heading button),
+[data-theme=dark] body.atlas-mobile-ready header .atlas-mobile-menu {
+  background:var(--active-surface);color:var(--ink);
+}
 @media(max-width:800px) {
   .atlas-mobile-ready .atlas-mobile-menu {display:inline-flex;align-items:center}
   body.atlas-mobile-ready .atlas-bar>nav>a,

@@ -68,7 +68,12 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   host.append(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#030712');
+  scene.background = new THREE.Color();
+  function updateSpaceBackground() {
+    scene.background.set(document.documentElement.dataset.theme === 'dark' ? '#000000' : '#030712');
+  }
+  updateSpaceBackground();
+  window.addEventListener('earth-theme-change', updateSpaceBackground);
   scene.add(starField());
   const camera = new THREE.PerspectiveCamera(43, 1, .008, 100);
   const ray = new THREE.Raycaster();
