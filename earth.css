@@ -184,6 +184,11 @@ body[data-topic] .bar{justify-content:space-between}
 }
 .featured-story figcaption {margin-top:8px;color:var(--muted);font-size:.8rem}
 .featured-story img.featured-map {object-fit:contain;background:var(--surface-alt)}
+.featured-photo-crop {
+  aspect-ratio:var(--story-ratio);border-radius:12px;
+  background:var(--surface-alt) var(--story-image) var(--story-position) / var(--story-size) no-repeat;
+}
+.featured-story-copy > a + .featured-story-source {margin-inline-start:14px}
 .featured-story-copy h2 {
   margin:0;font:680 clamp(1.8rem,3.5vw,3.25rem)/1.06 Geist,system-ui,sans-serif;
   letter-spacing:-.04em;
