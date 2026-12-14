@@ -26,16 +26,30 @@
         <p class="hero-summary">From orbit to street level. Discover countries, cities and the stories that shape our planet.</p>
         <div class="dashboard-actions"><a class="dashboard-primary" href="globe.html">Open 3D Globe <span aria-hidden="true">↗</span></a><a class="dashboard-secondary" href="#atlas">Browse topics <span aria-hidden="true">↓</span></a></div>
         <form class="country-search" id="country-search" role="search">
-          <label for="country-query">Find a country</label>
+          <label for="country-query">Find a country <kbd class="search-shortcut" title="Press slash to focus search">/</kbd></label>
           <div class="country-search-field"><span class="search-symbol" aria-hidden="true"></span><input id="country-query" name="country" type="search" placeholder="India, Japan, Brazil…" autocomplete="off" aria-controls="country-results"><button type="submit" aria-label="Search countries">Search</button></div>
           <div class="country-results" id="country-results" hidden><p id="country-search-status" role="status"></p><ul id="country-matches"></ul></div>
         </form>
+        <div class="destination-chips" aria-label="Quick destinations">
+          <button type="button" data-destination="IND">India</button><button type="button" data-destination="JPN">Japan</button><button type="button" data-destination="ISL">Iceland</button><button type="button" data-destination="BRA">Brazil</button><button type="button" data-destination="CHE">Switzerland</button>
+        </div>
+        <button type="button" class="destination-random" id="random-destination">Random destination <span aria-hidden="true">↗</span></button>
+        <p class="sr-only" id="destination-status" role="status"></p>
       </div>
       <figure class="hero-visual">
         <img class="dashboard-poster" src="assets/globe-poster.webp" alt="Earth seen from orbit" width="520" height="520" fetchpriority="high">
-        <div id="dashboard-earth" aria-hidden="true"></div>
+        <div id="dashboard-earth" aria-label="Interactive Earth. Drag or use arrow keys to rotate, and use plus or minus to zoom."></div>
+        <span class="dashboard-tooltip" id="dashboard-country-tooltip" hidden aria-hidden="true"></span>
+        <aside class="destination-preview" aria-labelledby="destination-title" id="destination-preview" hidden>
+          <div><h2 id="destination-title" tabindex="-1"></h2><p id="destination-detail"></p><a id="destination-profile" href="globe.html">Open country profile ↗</a></div>
+          <button id="destination-close" type="button">Close</button>
+        </aside>
         <figcaption class="dashboard-caption">
-          <a href="https://visibleearth.nasa.gov/collection/1484/blue-marble">Earth imagery · NASA</a>
+          <div class="dashboard-caption-data"><a href="https://visibleearth.nasa.gov/collection/1484/blue-marble">Earth imagery · NASA</a><span id="dashboard-coordinates" aria-label="Globe latitude and longitude" hidden></span></div>
+          <div class="dashboard-globe-controls" aria-label="Globe controls" role="group" hidden>
+            <button id="dashboard-auto" type="button" aria-label="Auto-rotate" aria-pressed="true">Auto-rotate · On</button>
+            <button id="dashboard-reset" type="button">Reset view</button>
+          </div>
         </figcaption>
       </figure>
     </div>
