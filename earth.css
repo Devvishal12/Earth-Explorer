@@ -541,12 +541,12 @@ body :is(main,header) :where(select) {
   body[data-topic] .page-head nav a {padding:5px 8px;font-size:.8rem}
 }
 
-body[data-topic=geography] {--atlas-motif:repeating-linear-gradient(120deg,transparent 0 16px,#20867416 17px 18px)}
-body[data-topic=history] {--atlas-motif:repeating-linear-gradient(0deg,transparent 0 12px,#b0714220 13px 14px)}
-body[data-topic=politics] {--atlas-motif:linear-gradient(#5865af17 1px,transparent 1px),linear-gradient(90deg,#5865af17 1px,transparent 1px)}
+body[data-topic=geography] {--atlas-illustration-position:0%}
+body[data-topic=history] {--atlas-illustration-position:25%}
+body[data-topic=politics] {--atlas-illustration-position:50%}
 body[data-topic=culture] {--atlas-motif:repeating-conic-gradient(from 45deg,#ae526f16 0% 25%,transparent 0% 50%)}
-body[data-topic=sea] {--atlas-motif:repeating-radial-gradient(ellipse at 95% 0%,transparent 0 14px,#1182a21a 15px 16px)}
-body[data-topic=land] {--atlas-motif:repeating-linear-gradient(169deg,transparent 0 14px,#b162331d 15px 17px)}
+body[data-topic=sea] {--atlas-illustration-position:75%}
+body[data-topic=land] {--atlas-illustration-position:100%}
 body[data-topic=mysteries] {--atlas-motif:radial-gradient(circle,#8861ad6b 1px,transparent 1.5px)}
 body[data-topic] .page-head::before {
   content:"";
@@ -630,6 +630,21 @@ body[data-topic] .page-head::after {
   box-shadow:6px 6px 0 var(--atlas-depth);
 }
 body[data-topic] .page-head::before {height:clamp(108px,17vw,220px)}
+body:is([data-topic=geography],[data-topic=history],[data-topic=politics],[data-topic=sea],[data-topic=land]) .page-head::before {
+  inset:8px 0 auto 39%;
+  height:clamp(92px,15vw,184px);
+  background:url(assets/topic-header-motifs.webp) center var(--atlas-illustration-position) / 100% 500% no-repeat;
+  mask-image:linear-gradient(100deg,transparent 5%,#000 60%,#000 92%,transparent);
+}
+[data-theme=dark] body:is([data-topic=geography],[data-topic=history],[data-topic=politics],[data-topic=sea],[data-topic=land]) .page-head::before {
+  filter:brightness(1.7) saturate(.8);
+}
+@media(max-width:660px) {
+  body:is([data-topic=geography],[data-topic=history],[data-topic=politics],[data-topic=sea],[data-topic=land]) .page-head::before {
+    inset-inline-start:30%;
+    opacity:.64;
+  }
+}
 .place-directory .page-head,
 .city-profile-content .page-head {
   border-bottom:2px solid var(--atlas-stroke);
