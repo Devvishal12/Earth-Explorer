@@ -444,3 +444,123 @@ body[data-topic] .bar{justify-content:space-between}
 .globe-controls-body{min-height:0;max-height:calc(100dvh - 114px);overflow:auto}
 .controls-collapsed #globe-controls-content{grid-template-rows:0fr;opacity:0;visibility:hidden;transform:translateX(-7px);transition-delay:0s,0s,0s,.22s}
 @media(prefers-reduced-motion:reduce){#globe-controls,#globe-controls-content,.controls-collapsed #globe-controls-content{transition:none}}
+
+/* Spatial atlas surfaces shared by the map, directory, and topic pages. */
+body {
+  --atlas-accent:#446fb8;
+  --atlas-accent-ink:color-mix(in srgb,var(--atlas-accent) 62%,var(--ink));
+  --atlas-edge:color-mix(in srgb,var(--atlas-accent) 32%,var(--line));
+  --atlas-tint:color-mix(in srgb,var(--atlas-accent) 9%,var(--surface));
+  --atlas-depth:color-mix(in srgb,var(--ink) 22%,var(--field-line));
+}
+body[data-topic=geography] {--atlas-accent:#21836e;--atlas-hero-focus:50% 44%;--atlas-hero-height:49vw}
+body[data-topic=history] {--atlas-accent:#b07142;--atlas-hero-focus:50% 40%;--atlas-hero-height:39vw}
+body[data-topic=politics] {--atlas-accent:#5865af;--atlas-hero-focus:50% 45%;--atlas-hero-height:42vw}
+body[data-topic=culture] {--atlas-accent:#ae526f;--atlas-hero-focus:50% 44%;--atlas-hero-height:48vw}
+body[data-topic=sea] {--atlas-accent:#1182a2;--atlas-hero-focus:55% 50%;--atlas-hero-height:43vw}
+body[data-topic=land] {--atlas-accent:#b16233;--atlas-hero-focus:50% 54%;--atlas-hero-height:44vw}
+body[data-topic=mysteries] {--atlas-accent:#8861ad;--atlas-hero-focus:50% 55%;--atlas-hero-height:41vw}
+
+body:not(.atlas-home,.globe-home) {
+  background:
+    radial-gradient(ellipse at 92% 0,color-mix(in srgb,var(--atlas-accent) 15%,transparent),transparent 540px),
+    var(--paper);
+}
+body:not(.atlas-home,.globe-home)>header {
+  background:color-mix(in srgb,var(--masthead) 94%,var(--atlas-accent));
+  box-shadow:0 8px 24px color-mix(in srgb,var(--ink) 6%,transparent);
+}
+body[data-topic] .page-head {
+  position:relative;
+  padding-top:clamp(28px,5vw,62px);
+}
+body[data-topic] .page-head h1 {
+  color:var(--atlas-accent-ink);
+  font-size:clamp(2.85rem,7.6vw,6.6rem);
+}
+body[data-topic] .page-head p {max-width:58ch}
+body[data-topic] .page-head::after {
+  height:clamp(245px,var(--atlas-hero-height,45vw),525px);
+  border:1px solid var(--atlas-edge);
+  border-radius:clamp(13px,2vw,25px);
+  background-position:var(--atlas-hero-focus,center);
+  box-shadow:0 7px 0 color-mix(in srgb,var(--atlas-accent) 27%,var(--line)),
+             0 18px 38px color-mix(in srgb,var(--ink) 15%,transparent);
+}
+body[data-topic] .topic-photo figcaption {padding-top:14px}
+body[data-topic] #earth-nav {
+  gap:8px;
+  padding-block:4px 15px;
+}
+body[data-topic] #earth-nav a,
+body[data-topic] .page-head nav a {
+  padding:6px 10px;
+  border:1px solid var(--atlas-edge);
+  border-radius:9px;
+  background:var(--atlas-tint);
+  text-decoration:none;
+}
+body[data-topic] #earth-nav a:hover,
+body[data-topic] .page-head nav a:hover {color:var(--atlas-accent-ink);border-color:var(--atlas-accent)}
+body[data-topic] #earth-nav [aria-current=page] {
+  background:var(--atlas-accent-ink);
+  border-color:var(--atlas-accent-ink);
+  color:var(--surface);
+}
+body[data-topic] main .entry h2 {color:var(--atlas-accent-ink)}
+
+body :is(main,header,.map-controls) :where(button:not(.leaflet-control-zoom-in,.leaflet-control-zoom-out,.leaflet-popup-close-button),.topic-globe),
+body[data-topic] #earth-nav a,
+body[data-topic] .page-head nav a {
+  --atlas-control-shadow:0 3px 0 var(--atlas-depth),0 6px 11px color-mix(in srgb,var(--ink) 11%,transparent);
+  box-shadow:var(--atlas-control-shadow);
+  transition:translate .15s ease,box-shadow .15s ease,border-color .15s ease,background-color .15s ease;
+}
+body :is(main,header,.map-controls) :where(button:not(:disabled),.topic-globe):active,
+body[data-topic] #earth-nav a:active,
+body[data-topic] .page-head nav a:active {
+  translate:0 2px;
+  box-shadow:0 1px 0 var(--atlas-depth);
+}
+body :is(main,header) :where(button:disabled) {box-shadow:none}
+body :is(main,header) :where(select) {
+  border-radius:9px;
+}
+.globe-home .map-controls {
+  border-radius:16px;
+  box-shadow:0 7px 0 #031322,0 15px 36px #0007;
+}
+.globe-home .map-header a,
+.globe-home .map-header button {
+  box-shadow:0 3px 0 #06101c,0 5px 12px #0007;
+}
+@media(max-width:660px) {
+  body[data-topic] .page-head::after {height:clamp(220px,62vw,345px)}
+  body[data-topic] #earth-nav {gap:7px}
+  body[data-topic] #earth-nav a,
+  body[data-topic] .page-head nav a {padding:5px 8px;font-size:.8rem}
+}
+
+body[data-topic=geography] {--atlas-motif:repeating-linear-gradient(120deg,transparent 0 16px,#20867416 17px 18px)}
+body[data-topic=history] {--atlas-motif:repeating-linear-gradient(0deg,transparent 0 12px,#b0714220 13px 14px)}
+body[data-topic=politics] {--atlas-motif:linear-gradient(#5865af17 1px,transparent 1px),linear-gradient(90deg,#5865af17 1px,transparent 1px)}
+body[data-topic=culture] {--atlas-motif:repeating-conic-gradient(from 45deg,#ae526f16 0% 25%,transparent 0% 50%)}
+body[data-topic=sea] {--atlas-motif:repeating-radial-gradient(ellipse at 95% 0%,transparent 0 14px,#1182a21a 15px 16px)}
+body[data-topic=land] {--atlas-motif:repeating-linear-gradient(169deg,transparent 0 14px,#b162331d 15px 17px)}
+body[data-topic=mysteries] {--atlas-motif:radial-gradient(circle,#8861ad6b 1px,transparent 1.5px)}
+body[data-topic] .page-head::before {
+  content:"";
+  position:absolute;
+  inset:0 0 auto 49%;
+  height:clamp(96px,15vw,205px);
+  z-index:-1;
+  pointer-events:none;
+  background-image:var(--atlas-motif);
+  background-size:32px 32px;
+  mask-image:linear-gradient(105deg,transparent,#000);
+}
+body[data-topic] .page-head {isolation:isolate}
+body[data-topic=history] .page-head::after {border-radius:8px 26px 8px 26px}
+body[data-topic=culture] .page-head::after {border-radius:clamp(20px,4vw,42px) clamp(20px,4vw,42px) 12px 12px}
+body[data-topic=sea] .page-head::after {border-radius:12px 12px clamp(18px,4vw,40px) clamp(18px,4vw,40px)}
+body[data-topic=mysteries] .page-head::after {border-radius:clamp(13px,3vw,35px)}
