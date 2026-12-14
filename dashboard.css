@@ -41,8 +41,10 @@
   z-index:2;
 }
 .atlas-home .hero-editorial h1 {
+  font-family:"Playfair Display",Georgia,serif;
   font-size:clamp(3.3rem,8.4vw,8rem);
-  letter-spacing:-.082em;
+  line-height:1.03;
+  letter-spacing:-.045em;
 }
 .atlas-home .hero-editorial h1 span {color:#a1e8d0}
 .atlas-home .hero-summary {
@@ -148,7 +150,11 @@
   transition:background .25s,color .25s;
 }
 #earth-cards .tile-copy {padding:18px}
-#earth-cards .tile h3 {font-size:clamp(1.25rem,2vw,1.65rem)}
+#earth-cards .tile h3 {
+  font-family:"Playfair Display",Georgia,serif;
+  font-size:clamp(1.25rem,2vw,1.65rem);
+  line-height:1.2;
+}
 #earth-cards .tile p {color:#e0edf0;font-size:.9rem;line-height:1.45}
 #earth-cards .tile:is(:hover,:focus-visible) {border-color:#69ae9a;box-shadow:0 12px 24px #071e3533}
 #earth-cards .tile:is(:hover,:focus-visible) img {transform:scale(1.065)}
