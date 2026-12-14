@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin · Earth Explorer</title>
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/earth.css">
+<style>
+  main {padding-block:32px}
+  .admin-panel {max-width:950px;margin:20px 0;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+  .admin-row {display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:12px 0}
+  label {display:grid;gap:5px}
+  input,select,textarea,button {font:inherit;color:var(--ink);background:var(--surface-alt);border:1px solid var(--field-line);border-radius:5px;padding:8px;max-width:100%}
+  textarea {width:100%;min-height:25rem;font: .88rem/1.55 monospace}
+  #status {overflow-wrap:anywhere}
+  .muted {color:var(--muted)}
+</style>
+<main class="shell">
+  <a href="/">← Earth Explorer</a>
+  <h1>Site administration</h1>
+  <form id="login" class="admin-panel">
+    <h2>Connect GitHub</h2>
+    <p>Use a fine-grained token for Earth-Explorer with Contents read and write access. The token stays in memory for this tab.</p>
+    <div class="admin-row"><label>GitHub token<input type="password" id="token" required autocomplete="off"></label><button>Connect</button></div>
+    <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Create a GitHub token ↗</a>
+  </form>
+  <p id="status" role="status" aria-live="polite"></p>
+  <section id="workspace" class="admin-panel" hidden aria-label="Site editor">
+    <div class="admin-row">
+      <button id="disconnect">Disconnect</button>
+      <button data-file="topics.js">Topic articles</button>
+      <button data-file="index.html">Featured Stories</button>
+      <button data-file="theme.js">Theme default</button>
+      <button data-file="earth.css">Theme design</button>
+      <button data-file="countries.js">Globe settings</button>
+      <button data-file="globe-clouds.js">Globe cloud settings</button>
+    </div>
+    <form id="open" class="admin-row"><label>Map data, media or site file<input id="path" list="files" required placeholder="Search repository files"></label><datalist id="files"></datalist><button>Open file</button></form>
+    <section id="editor" hidden aria-label="File editor">
+      <h2 id="filename"></h2>
+      <p class="muted">Drafts stay on this browser. Publishing commits to GitHub main and uses the site’s configured deployment.</p>
+      <div id="settings" class="admin-row" hidden></div>
+      <section id="entries" hidden aria-label="Content editor"></section>
+      <label id="source-label">Source<textarea id="source" spellcheck="false"></textarea></label>
+      <label>Replace with a file<input type="file" id="upload"></label>
+      <div class="admin-row">
+        <button id="draft">Save local draft</button>
+        <button id="restore">Load local draft</button>
+        <button id="publish">Publish to main</button>
+        <button id="remove">Delete file</button>
+      </div>
+    </section>
+  </section>
+</main>
+<script type="module" src="/admin/editor.js"></script>
