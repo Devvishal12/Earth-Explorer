@@ -222,3 +222,84 @@
   box-shadow:0 5px 0 color-mix(in srgb,var(--tile-accent) 46%,#112431),0 12px 24px #071e3533;
 }
 #earth-cards .tile:is(:hover,:focus-visible)::after {background:var(--tile-accent)}
+
+.atlas-home {
+  --dashboard-hero:#fff7e9;
+  --dashboard-ink:#182019;
+  --dashboard-muted:#47544c;
+  --dashboard-pink:#ffd3e8;
+  --dashboard-dark:#14282e;
+}
+[data-theme=dark] .atlas-home {
+  --dashboard-hero:#152622;
+  --dashboard-ink:#edf7ee;
+  --dashboard-muted:#b5c9bc;
+}
+.atlas-home .atlas-masthead {
+  background:var(--surface);
+  border-bottom:2px solid var(--atlas-stroke);
+}
+.atlas-home .atlas-bar .brand,
+.atlas-home .atlas-bar nav a,
+.atlas-home .atlas-bar .theme-toggle {color:var(--ink)}
+.atlas-home .atlas-bar .brand {font-size:clamp(1.25rem,3vw,1.85rem);letter-spacing:-.055em}
+.atlas-home .atlas-bar .theme-toggle {background:var(--surface)}
+.atlas-home .atlas-bar nav a:last-child,
+.dashboard-actions a {
+  border:2px solid var(--atlas-stroke);
+  border-radius:8px;
+  box-shadow:4px 4px 0 var(--atlas-depth);
+}
+.atlas-home .atlas-bar nav a:last-child {background:var(--dashboard-pink);color:#211820}
+.atlas-home .photo-hero {
+  background:var(--dashboard-hero);
+  color:var(--dashboard-ink);
+  border-bottom:2px solid var(--atlas-stroke);
+}
+.atlas-home .photo-hero::before {display:none}
+.atlas-home .hero-editorial h1 span {color:inherit}
+.atlas-home .hero-summary {color:var(--dashboard-muted)}
+.dashboard-actions a.dashboard-primary {
+  background:var(--dashboard-pink);
+  color:#211820;
+  border-color:var(--atlas-stroke);
+  box-shadow:4px 4px 0 var(--atlas-depth);
+}
+.dashboard-actions a.dashboard-secondary {background:var(--surface);color:var(--ink)}
+.dashboard-actions :is(.dashboard-primary,.dashboard-secondary):hover {background:#ffc4df;color:#211820;translate:-1px -1px}
+.atlas-home .atlas-bar nav a:last-child:active,
+.dashboard-actions a:is(.dashboard-primary,.dashboard-secondary):active {
+  translate:3px 3px;
+  box-shadow:1px 1px 0 var(--atlas-depth);
+}
+.atlas-home .hero-visual {
+  overflow:hidden;
+  border:2px solid var(--atlas-stroke);
+  border-radius:18px;
+  background:radial-gradient(circle at 52% 43%,#254653,#101b26 70%);
+  box-shadow:7px 7px 0 var(--atlas-depth);
+}
+.dashboard-caption {padding:10px 14px}
+.atlas-home .country-search-field {border:2px solid var(--atlas-stroke);box-shadow:3px 3px 0 var(--atlas-depth)}
+.atlas-home .country-search-field button {background:var(--dashboard-pink);color:#211820;margin:0 2px 2px 0}
+#earth-cards .tile {
+  align-content:start;
+  grid-template-rows:auto 1fr;
+  color:var(--ink);
+  background:var(--surface);
+  border:2px solid var(--atlas-stroke);
+  border-radius:12px;
+  box-shadow:4px 4px 0 var(--atlas-depth);
+}
+#earth-cards .tile img {position:static;z-index:auto;height:auto;aspect-ratio:1.7;border-bottom:2px solid var(--atlas-stroke)}
+#earth-cards .tile:first-child img {aspect-ratio:3.42}
+#earth-cards .tile::before {display:none}
+#earth-cards .tile::after {background:var(--tile-accent);color:#14201b;border-color:#182019}
+#earth-cards .tile h3 {color:var(--ink)}
+#earth-cards .tile p {color:var(--muted)}
+#earth-cards .tile .tile-copy {background:color-mix(in srgb,var(--tile-accent) 13%,var(--surface));z-index:1}
+#earth-cards .tile:is(:hover,:focus-visible) {border-color:var(--atlas-stroke);box-shadow:6px 6px 0 var(--atlas-depth)}
+@media(max-width:480px) {
+  #earth-cards .tile:first-child img {aspect-ratio:1.7}
+  .atlas-home .hero-visual {width:calc(100% - 7px);margin-inline:0 auto}
+}

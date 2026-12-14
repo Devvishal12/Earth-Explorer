@@ -578,3 +578,64 @@ body.city-profile-page:has(#city-title) {--atlas-accent:#997143}
 .city-profile-content :is(#state-title,#city-title) {color:var(--atlas-accent-ink)}
 .place-directory label select,
 .city-profile-content label select {border-color:var(--atlas-edge)}
+
+/* Hard edges and offset shadows inspired by BookHaven’s elevated controls. */
+body {
+  --atlas-stroke:#182019;
+  --atlas-action:#ffd3e8;
+  --atlas-depth:#182019;
+  --atlas-tint:color-mix(in srgb,var(--atlas-accent) 12%,var(--surface));
+}
+[data-theme=dark] body {
+  --atlas-stroke:#a8bcb0;
+  --atlas-action:#713d5d;
+  --atlas-depth:#030807;
+}
+body:not(.atlas-home,.globe-home) {
+  background:var(--paper);
+}
+body:not(.atlas-home,.globe-home)>header {
+  background:var(--surface);
+  border-bottom:2px solid var(--atlas-stroke);
+  box-shadow:none;
+}
+body :is(main,header,.map-controls) :where(button:not(:disabled),.topic-globe),
+body[data-topic] #earth-nav a,
+body[data-topic] .page-head nav a {
+  border:1px solid var(--atlas-stroke);
+  border-radius:7px;
+  box-shadow:3px 3px 0 var(--atlas-depth);
+}
+body :is(main,header,.map-controls) :where(button:not(:disabled),.topic-globe):is(:hover,:focus-visible),
+body[data-topic] #earth-nav a:hover,
+body[data-topic] .page-head nav a:hover {
+  border-color:var(--atlas-stroke);
+  box-shadow:4px 4px 0 var(--atlas-depth);
+  translate:-1px -1px;
+}
+body :is(main,header,.map-controls) :where(button:not(:disabled),.topic-globe):active,
+body[data-topic] #earth-nav a:active,
+body[data-topic] .page-head nav a:active {
+  translate:2px 2px;
+  box-shadow:1px 1px 0 var(--atlas-depth);
+}
+body[data-topic] #earth-nav [aria-current=page] {
+  background:var(--atlas-tint);
+  color:var(--atlas-accent-ink);
+  border-color:var(--atlas-stroke);
+  font-weight:700;
+}
+body[data-topic] .page-head::after {
+  border:2px solid var(--atlas-stroke);
+  box-shadow:6px 6px 0 var(--atlas-depth);
+}
+body[data-topic] .page-head::before {height:clamp(108px,17vw,220px)}
+.place-directory .page-head,
+.city-profile-content .page-head {
+  border-bottom:2px solid var(--atlas-stroke);
+}
+.globe-home .map-controls {
+  --atlas-stroke:#84aab9;
+  border:1px solid var(--atlas-stroke);
+  box-shadow:5px 5px 0 #020811;
+}
