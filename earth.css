@@ -674,6 +674,13 @@ body.city-profile-page:has(#city-title) {--atlas-accent:#997143}
 }
 .place-directory .page-head h1,
 .city-profile-content :is(#state-title,#city-title) {color:var(--atlas-accent-ink)}
+:is(#country-name,#state-title,#city-title) {
+  font-family:"Playfair Display",Georgia,serif;
+  line-height:1.12;
+  letter-spacing:-.025em;
+  overflow-wrap:anywhere;
+  text-wrap:balance;
+}
 .place-directory label select,
 .city-profile-content label select {border-color:var(--atlas-edge)}
 
