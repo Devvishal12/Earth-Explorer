@@ -680,6 +680,7 @@ body.city-profile-page:has(#city-title) {--atlas-accent:#997143}
 }
 .place-directory .page-head h1,
 .city-profile-content :is(#state-title,#city-title) {color:var(--atlas-accent-ink)}
+.place-directory .page-head h1,
 :is(#country-name,#state-title,#city-title) {
   font-family:"Playfair Display",Georgia,serif;
   line-height:1.12;
