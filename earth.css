@@ -681,6 +681,12 @@ body.city-profile-page:has(#city-title) {--atlas-accent:#997143}
   overflow-wrap:anywhere;
   text-wrap:balance;
 }
+.country-profile :is(h3,h4),
+.city-profile-content .city-section :is(h2,h3,h4) {
+  font-family:"Playfair Display",Georgia,serif;
+  overflow-wrap:anywhere;
+  text-wrap:balance;
+}
 .place-directory label select,
 .city-profile-content label select {border-color:var(--atlas-edge)}
 
