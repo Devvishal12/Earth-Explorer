@@ -161,16 +161,27 @@ body[data-topic] .bar{justify-content:space-between}
 .country-results a:hover,.country-results a:focus-visible{background:var(--active-surface);outline-offset:-3px}
 .country-results a span{font-size:.875rem;text-align:right;color:var(--muted)}
 .atlas-home .directory{padding-block:35px 60px;border-top:1px solid var(--line)}
+.featured-stories {border-top:1px solid var(--line);padding-block:clamp(24px,4vw,44px)}
+.featured-stories-track {
+  display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;
+}
 .featured-story {
+  flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;
   display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);
   align-items:center;gap:clamp(20px,4vw,56px);
-  padding-block:clamp(28px,5vw,60px);border-top:1px solid var(--line);
 }
+.featured-stories-controls {display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:12px}
+.featured-stories-controls button {
+  min-width:44px;min-height:44px;color:var(--ink);background:var(--surface);
+  border:1px solid var(--line);border-radius:6px;
+}
+.featured-stories-controls output {color:var(--muted);font-variant-numeric:tabular-nums}
 .featured-story img {
   display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;
   border-radius:12px;
 }
 .featured-story figcaption {margin-top:8px;color:var(--muted);font-size:.8rem}
+.featured-story img.featured-map {object-fit:contain;background:var(--surface-alt)}
 .featured-story-copy h2 {
   margin:0;font:680 clamp(1.8rem,3.5vw,3.25rem)/1.06 Geist,system-ui,sans-serif;
   letter-spacing:-.04em;

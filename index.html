@@ -54,7 +54,9 @@
       </figure>
     </div>
   </section>
-  <section class="shell featured-story" aria-labelledby="featured-story-title">
+  <section class="shell featured-stories" aria-label="Featured stories">
+    <div class="featured-stories-track" id="featured-stories-track" tabindex="0" aria-label="Featured story slides">
+    <article class="featured-story" aria-labelledby="featured-story-title">
     <figure>
       <img src="assets/ganga-varanasi.webp" alt="Boats on the Ganga beside the ghats of Varanasi" width="1094" height="720" loading="lazy">
       <figcaption>Varanasi, India · <a href="https://commons.wikimedia.org/wiki/File:Varanasiganga.jpg">Babasteve, CC BY 2.0</a></figcaption>
@@ -64,6 +66,37 @@
       <h2 id="featured-story-title">Ganga: Himalayas to the Bay of Bengal</h2>
       <p>Follow the Ganga from its Himalayan headwaters, past the ghats of Varanasi and across the plains of Bihar, to the vast delta it shares with the Brahmaputra and Meghna.</p>
       <a href="geography.html#rivers-and-mountains">Explore the Ganga <span aria-hidden="true">↗</span></a>
+    </div>
+    </article>
+    <article class="featured-story" aria-labelledby="featured-mariana-title">
+      <figure>
+        <img class="featured-map" src="https://upload.wikimedia.org/wikipedia/commons/1/13/Mariana_trench_location.jpg" alt="Map of the Mariana Trench in the western Pacific" width="400" height="400" loading="lazy">
+        <figcaption>Western Pacific · <a href="https://commons.wikimedia.org/wiki/File:Mariana_trench_location.jpg">Map credits</a></figcaption>
+      </figure>
+      <div class="featured-story-copy">
+        <p class="kicker">Featured story · Seas &amp; Oceans</p>
+        <h2 id="featured-mariana-title">Mariana Trench</h2>
+        <p>Descend into the western Pacific to Challenger Deep, nearly 11 kilometres below the surface. The trench formed where the Pacific Plate sinks beneath the Mariana Plate.</p>
+        <a href="sea.html#ocean-depth">Open Depth Explorer <span aria-hidden="true">↗</span></a>
+      </div>
+    </article>
+    <article class="featured-story" aria-labelledby="featured-pangaea-title">
+      <figure>
+        <img class="featured-map" src="https://upload.wikimedia.org/wikipedia/commons/e/ec/Pangaea_200Ma.jpg" alt="Scientific reconstruction of Pangaea about 200 million years ago" width="1519" height="759" loading="lazy">
+        <figcaption>About 200 million years ago · <a href="https://commons.wikimedia.org/wiki/File:Pangaea_200Ma.jpg">Reconstruction credits</a></figcaption>
+      </figure>
+      <div class="featured-story-copy">
+        <p class="kicker">Featured story · Geography</p>
+        <h2 id="featured-pangaea-title">Pangaea</h2>
+        <p>See how most of Earth’s land once fit together in one supercontinent. As Pangaea split apart, the Atlantic began to open and the continents moved toward their present positions.</p>
+        <a href="geography.html#world-atlas">Open the plate and drift map <span aria-hidden="true">↗</span></a>
+      </div>
+    </article>
+    </div>
+    <div class="featured-stories-controls" hidden>
+      <button type="button" data-story-step="-1" aria-label="Previous story" aria-controls="featured-stories-track">←</button>
+      <output aria-live="polite">1 / 3</output>
+      <button type="button" data-story-step="1" aria-label="Next story" aria-controls="featured-stories-track">→</button>
     </div>
   </section>
   <section class="shell directory" id="atlas" aria-labelledby="atlas-title">

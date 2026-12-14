@@ -146,6 +146,27 @@ if (topic) {
   layout.append(outline, content);
   document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }
+const storyTrack = $('#featured-stories-track');
+if (storyTrack) {
+  const controls = $('.featured-stories-controls');
+  const counter = controls.querySelector('output');
+  const count = storyTrack.children.length;
+  const currentStory = () => Math.round(storyTrack.scrollLeft / storyTrack.clientWidth);
+  controls.hidden = false;
+  controls.addEventListener('click', event => {
+    const step = event.target.closest('[data-story-step]');
+    if (!step) return;
+    const next = (currentStory() + Number(step.dataset.storyStep) + count) % count;
+    storyTrack.scrollTo({
+      left:next * storyTrack.clientWidth,
+      behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    });
+  });
+  storyTrack.addEventListener('scroll', () => {
+    const label = `${currentStory() + 1} / ${count}`;
+    if (counter.value !== label) counter.value = label;
+  }, {passive:true});
+}
 const search = $('#earth-search');
 if (search) {
   const cards = $('#earth-cards');
