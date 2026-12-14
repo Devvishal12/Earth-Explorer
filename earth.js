@@ -55,11 +55,27 @@ if (topic) {
     hero.querySelector('img')?.remove();
     $('.page-head')?.after(hero);
   }
-  if (dashboardEntry(document.referrer, back?.href)) {
+  if (back) {
+    back.textContent = '← Back to dashboard';
+    let changedSection = false;
+    window.addEventListener('hashchange', () => { changedSection = true; });
     back.addEventListener('click', event => {
       if (!plainClick(event) || history.length < 2) return;
-      event.preventDefault();
-      history.back();
+      const navigation = window.navigation;
+      if (navigation?.currentEntry) {
+        const entries = navigation.entries();
+        let index = navigation.currentEntry.index - 1;
+        // Skip section anchors in this topic before looking for the dashboard entry.
+        while (index >= 0 && entries[index]?.url && new URL(entries[index].url).pathname === location.pathname) index--;
+        const entry = entries[index];
+        if (dashboardEntry(entry?.url, back.href)) {
+          event.preventDefault();
+          navigation.traverseTo(entry.key).finished.catch(() => location.assign(back.href));
+        }
+      } else if (!changedSection && dashboardEntry(document.referrer, back.href)) {
+        event.preventDefault();
+        history.back();
+      }
     });
   }
   if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
@@ -143,6 +159,11 @@ if (search) {
   }
 
   window.addEventListener('onpagereveal' in window ? 'pagereveal' : 'pageshow', restoreAtlas);
+  if ('onpagereveal' in window) {
+    window.addEventListener('pageshow', event => requestAnimationFrame(() => {
+      if (document.activeElement?.pathname !== history.state?.atlasReturn?.path) restoreAtlas(event);
+    }));
+  }
   const allEntries = records.flatMap(([slug,section])=>section.entries.map(([title,group,description],index)=>({
     title,group,description,section:section.title,href:slug+'.html#entry-'+index
   })));

@@ -559,6 +559,23 @@ body[data-topic] .page-head::before {
   mask-image:linear-gradient(100deg,transparent 5%,#000 60%,#000 92%,transparent);
 }
 body[data-topic] .page-head {isolation:isolate}
+body[data-topic] .page-head .back {
+  display:inline-flex;
+  align-items:center;
+  min-height:40px;
+  padding:5px 10px;
+  border:1px solid var(--atlas-edge);
+  border-radius:6px;
+  background:var(--surface);
+  color:var(--atlas-accent-ink);
+  text-decoration:none;
+  font-size:.85rem;
+  font-weight:650;
+}
+body[data-topic] .page-head .back:is(:hover,:focus-visible) {
+  border-color:var(--atlas-accent);
+  background:var(--atlas-tint);
+}
 body[data-topic=history] .page-head::after {border-radius:8px 26px 8px 26px}
 body[data-topic=culture] .page-head::after {border-radius:clamp(20px,4vw,42px) clamp(20px,4vw,42px) 12px 12px}
 body[data-topic=sea] .page-head::after {border-radius:12px 12px clamp(18px,4vw,40px) clamp(18px,4vw,40px)}
