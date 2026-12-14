@@ -51,6 +51,10 @@ async function initializeAtlas() {
   const countryLayer = L.featureGroup().addTo(map);
   const climateLayer = L.layerGroup();
   const waterLayer = L.layerGroup();
+  const riverPicker = byId('river');
+  const rivers = new Map();
+  const riverPane = map.createPane('atlas-rivers');
+  riverPane.style.zIndex = '425';
   const markers = new Map();
   let selected;
   let waterRequest;
@@ -172,26 +176,72 @@ async function initializeAtlas() {
       byId('legend').hidden = !byId('density').checked;
     });
   }
-  byId('water').addEventListener('change', async () => {
+  async function updateWaterLayer() {
     if (!byId('water').checked) {
       waterLayer.remove();
+      riverPicker.disabled = true;
       return;
     }
     try {
-      waterRequest ??= Promise.all(['atlas-rivers.geojson', 'atlas-lakes.geojson'].map(getPlaceData));
-      const features = await waterRequest;
+      waterRequest ??= Promise.all(['atlas-rivers.geojson', 'atlas-lakes.geojson'].map(file => getPlaceData(file)));
+      const [riverData, lakeData] = await waterRequest;
       if (!waterLayer.getLayers().length) {
-        for (const data of features) L.geoJSON(data, {
-          interactive:false,
-          style:{color:'#36b8ff', weight:1.4, fillOpacity:.75},
+        L.geoJSON(lakeData, {
+          interactive:false, style:{color:'#36b8ff', weight:1.4, fillOpacity:.75},
         }).addTo(waterLayer);
+        L.geoJSON(riverData, {
+          pane:'atlas-rivers',
+          style:{color:'#187cb9', weight:2.4, opacity:.9},
+          onEachFeature(feature, layer) {
+            const {name, detail, source} = feature.properties;
+            const popup = document.createElement('div');
+            const heading = document.createElement('strong');
+            heading.textContent = name;
+            const text = document.createElement('p');
+            text.textContent = detail;
+            const link = document.createElement('a');
+            link.href = source;
+            link.textContent = 'Read about this river';
+            popup.append(heading, text, link);
+            layer.bindPopup(popup);
+            layer.on('popupopen', () => {
+              riverPicker.value = name;
+              layer.setStyle({color:'#10a2de', weight:4});
+            });
+            layer.on('popupclose', () => layer.setStyle({color:'#187cb9', weight:2.4}));
+            rivers.set(name, layer);
+          },
+        }).addTo(waterLayer);
+        riverPicker.replaceChildren(new Option('Choose a river', ''),
+          ...[...rivers.keys()].map(name => new Option(name, name)));
       }
-      if (byId('water').checked) waterLayer.addTo(map);
+      if (byId('water').checked) {
+        waterLayer.addTo(map);
+        riverPicker.disabled = false;
+      }
     } catch {
       waterRequest = undefined;
+      waterLayer.clearLayers();
+      rivers.clear();
+      riverPicker.disabled = true;
       byId('water').checked = false;
       status.textContent = 'River and lake data could not load. Toggle the layer to retry.';
     }
+  }
+  const waterToggle = byId('water');
+  waterToggle.addEventListener('change', updateWaterLayer);
+  waterToggle.disabled = false;
+  if (waterToggle.checked) updateWaterLayer();
+  riverPicker.addEventListener('change', () => {
+    const river = rivers.get(riverPicker.value);
+    if (!river) {
+      map.closePopup();
+      return;
+    }
+    map.fitBounds(river.getBounds(), {padding:[30,30], maxZoom:8, animate:false});
+    const lines = river.getLatLngs();
+    const main = lines.reduce((longest, line) => line.length > longest.length ? line : longest, []);
+    river.openPopup(main[Math.floor(main.length / 2)]);
   });
   byId('climate').addEventListener('change', event => {
     if (event.currentTarget.checked) climateLayer.addTo(map);

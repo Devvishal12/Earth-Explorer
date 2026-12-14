@@ -53,7 +53,7 @@
   <fieldset class="geo-layers"><legend>Map layers</legend>
     <label><input type="checkbox" id="geo-terrain" checked> Terrain</label>
     <label><input type="checkbox" id="geo-borders" checked> Borders</label>
-    <label><input type="checkbox" id="geo-water"> Rivers and lakes</label>
+    <label><input type="checkbox" id="geo-water" disabled> Rivers and lakes</label>
     <label><input type="checkbox" id="geo-ganga"> Ganga</label>
     <label><input type="checkbox" id="geo-mountains"> Mountain peaks</label>
     <label><input type="checkbox" id="geo-climate"> Climate examples</label>
@@ -62,6 +62,9 @@
     <label><input type="checkbox" id="geo-earthquakes"> Earthquake Explorer</label>
     <label><input type="checkbox" id="geo-volcanoes"> Volcano Explorer</label>
   </fieldset>
+  <div class="geo-controls">
+    <label>Jump to a river<select id="geo-river" disabled><option value="">Turn on Rivers and lakes</option></select></label>
+  </div>
   <p id="geo-status" role="status">Loading country boundaries…</p>
   <p id="geo-relief-status" class="geo-credit" hidden>Some terrain tiles are unavailable. Country outlines and data layers are still accessible.</p>
   <div id="geo-plate-controls" class="geo-plate-controls" hidden>
@@ -96,7 +99,7 @@
   <p id="geo-plate-credit" class="geo-credit" hidden>Click a boundary to see which plates meet. Red lines are convergent, cyan lines are divergent, and gold lines are transform. White arrows show modeled motion at sample points. Boundaries and classifications adapted from <a href="https://doi.org/10.1029/2001GC000252">Peter Bird (PB2002)</a>, via <a href="https://github.com/fraxen/tectonicplates">Hugo Ahlenius / Nordpil</a> (<a href="https://opendatacommons.org/licenses/by/1-0/">ODC Attribution 1.0</a>). Motion is estimated from <a href="https://doi.org/10.1029/2011GC003751">NNR-MORVEL56</a> via the <a href="https://www.unavco.org/software/geodetic-utilities/plate-motion-calculator/plate-motion-calculator.html">EarthScope Plate Motion Calculator</a>.</p>
   <p id="geo-legend" hidden>People per km² · Pale blue &lt;25 · Blue 25–99 · Violet 100–499 · Deep violet 500+ · Dashed outline: no data</p>
   <div id="geo-profile" class="geo-profile" hidden></div>
-  <p class="geo-credit">Rivers and lakes: <a href="https://www.naturalearthdata.com/">Natural Earth</a>. Climate markers show representative locations.</p>
+  <p class="geo-credit">Turn on Rivers and lakes to select a river or click its route. Map lines are generalized. <a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-rivers-lake-centerlines/">Natural Earth river data</a></p>
   </div>
   <section id="geo-drift" aria-labelledby="geo-drift-title" hidden>
     <div class="geo-heading geo-drift-heading">
