@@ -874,10 +874,11 @@ body.atlas-mobile-ready header .atlas-mobile-menu:active {translate:2px 2px;box-
   .globe-banner a[href="globe.html"],
   #atlas-mobile-drawer nav a[href="globe.html"]
 ) {
-  --atlas-depth:#d9d9d9;
-  background:var(--contrast-button);
-  color:var(--contrast-text);
-  border:1px solid var(--contrast-button);
+  --atlas-depth:#fff;
+  background:#000;
+  color:#fff;
+  border:1px solid #fff;
+  box-shadow:3px 3px 0 var(--atlas-depth);
 }
 [data-theme=dark] body :is(
   .atlas-bar nav a[href="globe.html"],
@@ -885,7 +886,10 @@ body.atlas-mobile-ready header .atlas-mobile-menu:active {translate:2px 2px;box-
   .dashboard-actions .dashboard-primary,
   .globe-banner a[href="globe.html"],
   #atlas-mobile-drawer nav a[href="globe.html"]
-):is(:hover,:focus-visible) {background:#fff;color:var(--contrast-text)}
+):is(:hover,:focus-visible) {background:#000;color:#fff;box-shadow:4px 4px 0 #fff}
+[data-theme=dark] body :is(header,.dashboard-actions,.globe-banner,#atlas-mobile-drawer) a[href="globe.html"]:active {
+  box-shadow:1px 1px 0 #fff;
+}
 
 @media(max-width:800px) {
   [data-theme=dark] body.atlas-mobile-ready :is(
