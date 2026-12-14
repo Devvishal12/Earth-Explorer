@@ -1,7 +1,14 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Geography | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="earth.js"></script><link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="geography.css"><script defer src="vendor/leaflet.js"></script><script type="module" src="geography.js"></script></head>
+<title>Geography | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="earth.js"></script><link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="geography.css"><script defer src="vendor/leaflet.js"></script><script type="module" src="geography.js"></script>
+<style>
+  .world-river-grid .tile {position:relative}
+  .world-river-photo {aspect-ratio:2.8;background:var(--surface-alt) url(assets/world-river-photos.webp) center var(--river-photo-position) / 100% 400% no-repeat}
+  .world-river-grid button:is(:hover,:focus-visible,:active) {translate:none}
+  .world-river-grid button:not(:disabled)::after {content:"";position:absolute;inset:0}
+  .world-river-grid .geo-credit a {position:relative;z-index:1}
+</style></head>
 <body data-topic="geography">
 <header><div class="shell"><div class="bar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a><div class="atlas-header-actions"><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a class="topic-globe" href="globe.html">3D Globe</a></div></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>
 <main class="shell"><div class="page-head"><a class="back" href="./">← Earth Explorer</a><h1>Geography</h1><p>Read the planet through its history, landscapes and climate.</p><nav class="geo-jump" aria-label="On this page"><a href="#earth-history">Earth history</a><a href="#world-atlas">World atlas</a><a href="#rivers-and-mountains">Rivers and mountains</a><a href="#country-geography">Country geography</a></nav></div><section class="geo-stories" id="earth-history" aria-labelledby="earth-history-title">
@@ -156,6 +163,47 @@
         <p>The Himalayas rose as the Indian and Eurasian plates collided. The Andes formed along a subduction zone, while Tanzania’s Kilimanjaro is a volcanic massif.</p>
         <button type="button" data-landform="mountains">Explore mountain peaks on the map</button>
         <p class="geo-credit"><a href="https://pubs.usgs.gov/gip/dynamic/understanding.html">USGS plate boundaries</a> · <a href="https://commons.wikimedia.org/wiki/File:Mt._Everest_from_Gokyo_Ri_November_5%2C_2012.jpg">Photo credit</a></p>
+      </div>
+    </article>
+  </div>
+</section>
+<section class="geo-stories" aria-labelledby="world-river-title" id="world-rivers">
+  <h2 id="world-river-title">Major world rivers</h2>
+  <div class="geo-landform-grid world-river-grid">
+    <article class="tile">
+      <div class="world-river-photo" style="--river-photo-position:0%" role="img" aria-label="The Nile flowing between green riverbanks in Egypt"></div>
+      <div class="tile-copy">
+        <h3>Nile</h3>
+        <p>The White Nile and Blue Nile meet at Khartoum. The main river then flows north through Egypt to the Mediterranean Sea.</p>
+        <button type="button" data-geo-river="Nile" disabled>Trace the Nile on the map</button>
+        <p class="geo-credit"><a href="https://en.wikipedia.org/wiki/Nile">River geography</a> · <a href="https://commons.wikimedia.org/wiki/File:Beautiful_nature_along_Nile_River_01.jpg">Cropped photo: Fiktube, CC BY-SA 4.0</a></p>
+      </div>
+    </article>
+    <article class="tile">
+      <div class="world-river-photo" style="--river-photo-position:33.333%" role="img" aria-label="The Amazon River winding through rainforest"></div>
+      <div class="tile-copy">
+        <h3>Amazon</h3>
+        <p>Fed by rivers rising in the Andes, the Amazon crosses the South American lowlands and empties into the Atlantic Ocean in Brazil.</p>
+        <button type="button" data-geo-river="Amazon" disabled>Trace the Amazon on the map</button>
+        <p class="geo-credit"><a href="https://en.wikipedia.org/wiki/Amazon_River">River geography</a> · <a href="https://commons.wikimedia.org/wiki/File:Amazon_CIAT_%282%29.jpg">Cropped photo: Neil Palmer/CIAT, CC BY-SA 2.0</a></p>
+      </div>
+    </article>
+    <article class="tile">
+      <div class="world-river-photo" style="--river-photo-position:66.667%" role="img" aria-label="The Yangtze River at dusk"></div>
+      <div class="tile-copy">
+        <h3>Yangtze</h3>
+        <p>Asia’s longest river descends from the Tibetan Plateau, passes through the Three Gorges, and reaches the East China Sea near Shanghai.</p>
+        <button type="button" data-geo-river="Yangtze" disabled>Trace the Yangtze on the map</button>
+        <p class="geo-credit"><a href="https://en.wikipedia.org/wiki/Yangtze">River geography</a> · <a href="https://commons.wikimedia.org/wiki/File:Dusk_on_the_Yangtze_River.jpg">Cropped photo: Andrew Hitchcock, CC BY 2.0</a></p>
+      </div>
+    </article>
+    <article class="tile">
+      <div class="world-river-photo" style="--river-photo-position:100%" role="img" aria-label="The Mississippi River seen from Fire Point"></div>
+      <div class="tile-copy">
+        <h3>Mississippi</h3>
+        <p>From Lake Itasca in Minnesota, the Mississippi runs south to the Gulf of Mexico. The Missouri and Ohio are two of its major tributaries.</p>
+        <button type="button" data-geo-river="Mississippi" disabled>Trace the Mississippi on the map</button>
+        <p class="geo-credit"><a href="https://en.wikipedia.org/wiki/Mississippi_River">River geography</a> · <a href="https://commons.wikimedia.org/wiki/File:Efmo_View_from_Fire_Point.jpg">Cropped photo: National Park Service, public domain</a></p>
       </div>
     </article>
   </div>

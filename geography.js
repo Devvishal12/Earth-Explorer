@@ -232,8 +232,8 @@ async function initializeAtlas() {
   waterToggle.addEventListener('change', updateWaterLayer);
   waterToggle.disabled = false;
   if (waterToggle.checked) updateWaterLayer();
-  riverPicker.addEventListener('change', () => {
-    const river = rivers.get(riverPicker.value);
+  function focusRiver(name) {
+    const river = rivers.get(name);
     if (!river) {
       map.closePopup();
       return;
@@ -242,7 +242,18 @@ async function initializeAtlas() {
     const lines = river.getLatLngs();
     const main = lines.reduce((longest, line) => line.length > longest.length ? line : longest, []);
     river.openPopup(main[Math.floor(main.length / 2)]);
-  });
+  }
+  riverPicker.addEventListener('change', () => focusRiver(riverPicker.value));
+  for (const button of document.querySelectorAll('[data-geo-river]')) {
+    button.disabled = false;
+    button.addEventListener('click', async () => {
+      if (!byId('drift').hidden) byId('drift-toggle').click();
+      byId('map').scrollIntoView({behavior:motion ? 'smooth' : 'instant', block:'center'});
+      waterToggle.checked = true;
+      await updateWaterLayer();
+      if (waterToggle.checked) focusRiver(button.dataset.geoRiver);
+    });
+  }
   byId('climate').addEventListener('change', event => {
     if (event.currentTarget.checked) climateLayer.addTo(map);
     else climateLayer.remove();
