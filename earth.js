@@ -166,6 +166,29 @@ if (storyTrack) {
     const label = `${currentStory() + 1} / ${count}`;
     if (counter.value !== label) counter.value = label;
   }, {passive:true});
+
+  const dayLength = 24 * 60 * 60 * 1000;
+  const firstStoryMorning = Date.parse('2026-12-14T06:00:00+05:30');
+  let featuredDay;
+  let nextMorningTimer;
+  function refreshDailyStory() {
+    clearTimeout(nextMorningTimer);
+    const now = Date.now();
+    const day = Math.floor((now - firstStoryMorning) / dayLength);
+    if (day !== featuredDay) {
+      featuredDay = day;
+      const index = ((day % count) + count) % count;
+      storyTrack.scrollTo({left:index * storyTrack.clientWidth, behavior:'instant'});
+      counter.value = `${index + 1} / ${count}`;
+    }
+    const nextMorning = firstStoryMorning + (day + 1) * dayLength;
+    nextMorningTimer = setTimeout(refreshDailyStory, nextMorning - now);
+  }
+  refreshDailyStory();
+  window.addEventListener('pageshow', refreshDailyStory);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refreshDailyStory();
+  });
 }
 const search = $('#earth-search');
 if (search) {
