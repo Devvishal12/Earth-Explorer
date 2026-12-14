@@ -875,7 +875,7 @@ body.atlas-mobile-ready header .atlas-mobile-menu:active {translate:2px 2px;box-
   #atlas-mobile-drawer nav a[href="globe.html"]
 ) {
   --atlas-depth:#fff;
-  background:#000;
+  background:#00;
   color:#fff;
   border:1px solid #fff;
   box-shadow:3px 3px 0 var(--atlas-depth);
