@@ -564,3 +564,17 @@ body[data-topic=history] .page-head::after {border-radius:8px 26px 8px 26px}
 body[data-topic=culture] .page-head::after {border-radius:clamp(20px,4vw,42px) clamp(20px,4vw,42px) 12px 12px}
 body[data-topic=sea] .page-head::after {border-radius:12px 12px clamp(18px,4vw,40px) clamp(18px,4vw,40px)}
 body[data-topic=mysteries] .page-head::after {border-radius:clamp(13px,3vw,35px)}
+
+body:has(.place-directory) {--atlas-accent:#267985}
+body.city-profile-page:has(#state-title) {--atlas-accent:#6371a9}
+body.city-profile-page:has(#city-title) {--atlas-accent:#997143}
+.globe-home {--atlas-accent:#4ba6bd;--atlas-depth:#071c2b}
+.place-directory .page-head,
+.city-profile-content .page-head {
+  border-bottom:1px solid var(--atlas-edge);
+  background:linear-gradient(120deg,transparent,var(--atlas-tint));
+}
+.place-directory .page-head h1,
+.city-profile-content :is(#state-title,#city-title) {color:var(--atlas-accent-ink)}
+.place-directory label select,
+.city-profile-content label select {border-color:var(--atlas-edge)}
