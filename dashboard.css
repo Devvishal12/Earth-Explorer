@@ -308,7 +308,11 @@
 #earth-cards .tile:is(:hover,:focus-visible) {border-color:var(--atlas-stroke);box-shadow:6px 6px 0 var(--atlas-depth)}
 [data-theme=dark] .atlas-home .hero-visual {background:var(--paper)}
 [data-theme=dark] #earth-cards .tile .tile-copy {background:var(--surface)}
-[data-theme=dark] .dashboard-actions :is(.dashboard-primary,.dashboard-secondary):hover {
+[data-theme=dark] .atlas-home :is(.atlas-bar nav a[href="globe.html"],.dashboard-primary) {
+  background:#000;
+  color:#fff;
+}
+[data-theme=dark] .dashboard-actions .dashboard-secondary:hover {
   background:var(--active-surface);color:var(--ink)
 }
 @media(max-width:480px) {
