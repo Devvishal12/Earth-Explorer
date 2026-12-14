@@ -190,8 +190,8 @@ body[data-topic] .bar{justify-content:space-between}
 }
 .featured-story-copy > a + .featured-story-source {margin-inline-start:14px}
 .featured-story-copy h2 {
-  margin:0;font:680 clamp(1.8rem,3.5vw,3.25rem)/1.06 Geist,system-ui,sans-serif;
-  letter-spacing:-.04em;
+  margin:0;font:680 clamp(1.8rem,3.5vw,3.25rem)/1.12 "Playfair Display",Georgia,serif;
+  letter-spacing:-.025em;
 }
 .featured-story-copy p:not(.kicker) {color:var(--muted);max-width:45ch}
 .featured-story-copy > a {
