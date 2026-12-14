@@ -8,6 +8,8 @@ const source = $('#source');
 const upload = $('#upload');
 let credential = '';
 let active;
+let granted = '';
+let scopes = '';
 
 async function github(path, options = {}) {
   const response = await fetch('https://api.github.com' + path, {
@@ -21,6 +23,8 @@ async function github(path, options = {}) {
     cache:'no-store',
     body: options.payload && JSON.stringify(options.payload),
   });
+  granted = response.headers.get('x-accepted-github-permissions') || granted;
+  scopes = response.headers.get('x-oauth-scopes') || scopes;
   if (!response.ok) {
     const purpose = path === '/user' ? 'account verification'
       : path === repository ? 'repository access'
@@ -35,7 +39,8 @@ async function github(path, options = {}) {
       : response.status === 403
         ? 'Check the token’s resource owner, Earth-Explorer repository selection and Contents: read and write.'
         : response.status === 401 ? 'Use a valid, unexpired token.' : '';
-    const error = new Error([`GitHub ${response.status} while ${purpose}.`,reason,hint].filter(Boolean).join(' '));
+    const permissions = granted ? 'GitHub granted permissions: ' + granted + '.' : '';
+    const error = new Error([`GitHub ${response.status} while ${purpose}.`,reason,hint,permissions].filter(Boolean).join(' '));
     error.status = response.status;
     throw error;
   }
@@ -65,6 +70,28 @@ function base64(bytes) {
   return btoa(data);
 }
 
+async function diagnose(error) {
+  const probes = [];
+  const probe = async (label, path) => {
+    try {
+      await github(path);
+      probes.push(label + ' allowed');
+    } catch (probeError) {
+      probes.push(label + ' blocked (' + probeError.status + ')');
+    }
+  };
+  await probe('Contents read', repository + '/contents?ref=' + branch);
+  await probe('Git ref read', repository + '/git/ref/heads/' + branch);
+  await probe('Tree read', repository + '/git/trees/' + branch);
+  const scopeNote = scopes ? ' Token scopes: ' + scopes + '.' : '';
+  return [
+    error.message,
+    'Probes — ' + probes.join(', ') + '.',
+    scopeNote,
+    'For a fine-grained token set resource owner Devvishal12, select only Earth-Explorer, and set Repository permissions → Contents: Read and write.',
+  ].filter(Boolean).join(' ');
+}
+
 $('#login').addEventListener('submit', event => {
   event.preventDefault();
   run(async () => {
@@ -77,7 +104,20 @@ $('#login').addEventListener('submit', event => {
       }
       const project = await github(repository);
       if (project.permissions?.push === false) throw new Error('GitHub reports no write access to Earth-Explorer.');
-      const tree = await github(repository + '/git/trees/main?recursive=1');
+      let tree;
+      let limited = false;
+      try {
+        tree = await github(repository + '/git/trees/' + branch + '?recursive=1');
+      } catch (error) {
+        if (error.status !== 403) throw error;
+        try {
+          tree = await github(repository + '/git/trees/' + branch);
+          limited = true;
+        } catch (fallbackError) {
+          if (fallbackError.status !== 403) throw fallbackError;
+          throw new Error(await diagnose(error));
+        }
+      }
       $('#files').replaceChildren(...tree.tree.filter(item => item.type === 'blob').map(item => {
         const option = document.createElement('option');
         option.value = item.path;
@@ -85,7 +125,8 @@ $('#login').addEventListener('submit', event => {
       }));
       $('#login').hidden = true;
       $('#workspace').hidden = false;
-      status.textContent = 'Connected as ' + account.login + '. Choose what to edit.';
+      status.textContent = 'Connected as ' + account.login + '.'
+        + (limited ? ' Recursive file listing was refused, so only top-level files are listed.' : ' Choose what to edit.');
     } catch (error) {
       credential = '';
       throw error;
