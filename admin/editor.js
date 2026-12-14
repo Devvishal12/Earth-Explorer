@@ -350,6 +350,7 @@ async function openFile(path) {
   active = {path,endpoint,sha,isText,text};
   $('#filename').textContent = path;
   $('#source-label').hidden = !isText;
+  $('#source-details').hidden = !isText;
   source.value = text;
   upload.value = '';
   $('#remove').disabled = !sha;

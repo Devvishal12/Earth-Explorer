@@ -15,6 +15,9 @@
   textarea {width:100%;min-height:25rem;font: .88rem/1.55 monospace}
   #status {overflow-wrap:anywhere}
   .muted {color:var(--muted)}
+  .admin-source {margin:12px 0}
+  .admin-source summary {cursor:pointer;color:var(--muted);padding:6px 0}
+  .admin-source[open] summary {margin-bottom:8px}
 </style>
 <main class="shell">
   <a href="/">← Earth Explorer</a>
@@ -42,7 +45,10 @@
       <p class="muted">Drafts stay on this browser. Publishing commits to GitHub main and uses the site’s configured deployment.</p>
       <div id="settings" class="admin-row" hidden></div>
       <section id="entries" hidden aria-label="Content editor"></section>
-      <label id="source-label">Source<textarea id="source" spellcheck="false"></textarea></label>
+      <details class="admin-source" id="source-details">
+        <summary>Source code (advanced)</summary>
+        <label id="source-label">Source<textarea id="source" spellcheck="false"></textarea></label>
+      </details>
       <label>Replace with a file<input type="file" id="upload"></label>
       <div class="admin-row">
         <button id="draft">Save local draft</button>
