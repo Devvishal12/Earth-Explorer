@@ -95,6 +95,55 @@ if (topic) {
     item.append(node('p',group,'kicker'),node('h2',title),node('p',description),link);
     return item;
   }));
+  const main = $('main.shell');
+  const sections = [...main.querySelectorAll('section[aria-labelledby], #entries')]
+    .filter(section => !section.closest('[hidden], dialog'));
+  const destinations = sections.length === 1 && sections[0].id === 'entries'
+    ? [...sections[0].children] : sections;
+  const previousOutline = $('.page-head :is(.geo-jump,.history-jump,.culture-jumps)');
+  const previousLabels = new Map();
+  for (const link of previousOutline?.querySelectorAll('a[href^="#"]') || []) {
+    const target = document.getElementById(link.hash.slice(1));
+    if (!target || destinations.includes(target)) continue;
+    previousLabels.set(target, link.textContent);
+    destinations.push(target);
+  }
+  destinations.sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+  const outline = node('nav', null, 'topic-outline');
+  outline.setAttribute('aria-label', 'On this page');
+  const dropdown = node('details', null, 'topic-outline-mobile');
+  const desktopLinks = node('ul');
+  const mobileLinks = node('ul');
+  for (const section of destinations) {
+    const heading = document.getElementById(section.getAttribute('aria-labelledby')) ||
+      section.querySelector('h2');
+    const label = previousLabels.get(section) ||
+      (section.id === 'entries' ? section.getAttribute('aria-label') : heading?.textContent);
+    if (!label) continue;
+    if (!section.id) section.id = heading.id + '-section';
+    section.classList.add('topic-anchor');
+    for (const list of [desktopLinks, mobileLinks]) {
+      const item = node('li');
+      const link = node('a', label.trim());
+      link.href = '#' + encodeURIComponent(section.id);
+      item.append(link);
+      list.append(item);
+    }
+  }
+  dropdown.append(node('summary', 'On this page'), mobileLinks);
+  mobileLinks.addEventListener('click', event => {
+    if (plainClick(event) && event.target.closest('a')) dropdown.open = false;
+  });
+  const sidebar = node('div', null, 'topic-outline-desktop');
+  sidebar.append(node('p', 'On this page'), desktopLinks);
+  outline.append(sidebar, dropdown);
+  const layout = node('div', null, 'topic-layout');
+  const content = node('div', null, 'topic-content');
+  const firstSection = (hero || $('.page-head')).nextElementSibling;
+  previousOutline?.remove();
+  main.insertBefore(layout, firstSection);
+  while (layout.nextElementSibling) content.append(layout.nextElementSibling);
+  layout.append(outline, content);
   document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }
 const search = $('#earth-search');

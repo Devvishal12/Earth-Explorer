@@ -576,6 +576,28 @@ body[data-topic] .page-head .back:is(:hover,:focus-visible) {
   border-color:var(--atlas-accent);
   background:var(--atlas-tint);
 }
+.topic-layout {display:grid;gap:20px;align-items:start}
+.topic-content {min-width:0}
+.topic-anchor {scroll-margin-top:20px}
+.topic-outline {
+  color:var(--ink);background:var(--surface);border:1px solid var(--line);
+  border-radius:8px;padding:8px 14px;font-size:.9rem;
+}
+.topic-outline-desktop {display:none}
+.topic-outline summary {cursor:pointer;padding:8px 0;font-weight:650}
+.topic-outline p {margin:0 0 8px;font-weight:650}
+.topic-outline ul {list-style:none;margin:0;padding:0}
+.topic-outline a {
+  display:block;padding:7px 6px;border-radius:4px;
+  color:var(--muted);text-decoration:none;
+}
+.topic-outline a:is(:hover,:focus-visible) {color:var(--accent);background:var(--surface-alt)}
+@media (min-width:1050px) {
+  .topic-layout {grid-template-columns:185px minmax(0,1fr);gap:24px}
+  .topic-outline {position:sticky;top:20px;max-height:calc(100dvh - 40px);overflow:auto;padding:14px}
+  .topic-outline-desktop {display:block}
+  .topic-outline-mobile {display:none}
+}
 body[data-topic=history] .page-head::after {border-radius:8px 26px 8px 26px}
 body[data-topic=culture] .page-head::after {border-radius:clamp(20px,4vw,42px) clamp(20px,4vw,42px) 12px 12px}
 body[data-topic=sea] .page-head::after {border-radius:12px 12px clamp(18px,4vw,40px) clamp(18px,4vw,40px)}
