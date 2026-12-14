@@ -18,6 +18,11 @@
   .admin-source {margin:12px 0}
   .admin-source summary {cursor:pointer;color:var(--muted);padding:6px 0}
   .admin-source[open] summary {margin-bottom:8px}
+  .admin-preview {width:100%;max-width:340px;border-radius:6px;border:1px solid var(--field-line);background:var(--surface-alt)}
+  .media-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:12px 0}
+  .media-item {display:grid;gap:6px;padding:8px;text-align:left;cursor:pointer}
+  .media-item img {width:100%;height:96px;object-fit:cover;border-radius:4px;background:var(--surface-alt)}
+  .media-item span {font-size:.78rem;color:var(--muted);overflow-wrap:anywhere}
 </style>
 <main class="shell">
   <a href="/">← Earth Explorer</a>
@@ -38,7 +43,13 @@
       <button data-file="earth.css">Theme design</button>
       <button data-file="countries.js">Globe settings</button>
       <button data-file="globe-clouds.js">Globe cloud settings</button>
+      <button id="media-toggle" type="button">Media library</button>
     </div>
+    <section id="media" hidden aria-label="Media library">
+      <h2>Media library</h2>
+      <p class="muted">Images stored in the repository. Click one to copy its path into the open content form, or to fill the file search box.</p>
+      <div id="media-grid" class="media-grid"></div>
+    </section>
     <form id="open" class="admin-row"><label>Map data, media or site file<input id="path" list="files" required placeholder="Search repository files"></label><datalist id="files"></datalist><button>Open file</button></form>
     <section id="editor" hidden aria-label="File editor">
       <h2 id="filename"></h2>

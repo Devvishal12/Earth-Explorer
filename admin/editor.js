@@ -10,6 +10,8 @@ let credential = '';
 let active;
 let granted = '';
 let scopes = '';
+let mediaFiles = [];
+const imagePath = /\.(?:png|jpe?g|webp|gif|svg|avif)$/i;
 
 async function github(path, options = {}) {
   const response = await fetch('https://api.github.com' + path, {
@@ -118,11 +120,14 @@ $('#login').addEventListener('submit', event => {
           throw new Error(await diagnose(error));
         }
       }
-      $('#files').replaceChildren(...tree.tree.filter(item => item.type === 'blob').map(item => {
+      const blobs = tree.tree.filter(item => item.type === 'blob');
+      $('#files').replaceChildren(...blobs.map(item => {
         const option = document.createElement('option');
         option.value = item.path;
         return option;
       }));
+      mediaFiles = blobs.map(item => item.path).filter(path => imagePath.test(path));
+      renderMedia();
       $('#login').hidden = true;
       $('#workspace').hidden = false;
       status.textContent = 'Connected as ' + account.login + '.'
@@ -135,6 +140,73 @@ $('#login').addEventListener('submit', event => {
 });
 
 $('#disconnect').addEventListener('click', () => location.reload());
+
+function renderMedia() {
+  const grid = $('#media-grid');
+  const panel = $('#media');
+  if (!grid) return;
+  grid.replaceChildren(...mediaFiles.map(path => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'media-item';
+    const image = document.createElement('img');
+    image.loading = 'lazy';
+    image.alt = path;
+    const name = document.createElement('span');
+    name.textContent = path;
+    button.append(image, name);
+    button.addEventListener('click', () => {
+      const entries = $('#entries');
+      const input = entries.dataset.mode === 'stories' ? entries.querySelector('input[data-index="3"]') : null;
+      if (input) {
+        input.value = path;
+        input.dispatchEvent(new Event('input', {bubbles:true}));
+        status.textContent = 'Image path filled: ' + path;
+      } else {
+        $('#path').value = path;
+        status.textContent = 'File path filled: ' + path + '. Open it to edit or replace it.';
+      }
+    });
+    image.dataset.path = path;
+    mediaObserver.observe(image);
+    return button;
+  }));
+  panel.hidden = !mediaFiles.length;
+}
+
+const mediaObserver = 'IntersectionObserver' in window
+  ? new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const image = entry.target;
+        mediaObserver.unobserve(image);
+        loadMediaImage(image, image.dataset.path);
+      }
+    }, {rootMargin:'200px'})
+  : {observe(image) { loadMediaImage(image, image.dataset.path); }, unobserve() {}};
+
+async function loadMediaImage(image, path) {
+  try {
+    const response = await fetch('https://api.github.com' + contents(path) + '?ref=' + branch, {
+      headers: {
+        Authorization: 'Bearer ' + credential,
+        Accept: 'application/vnd.github.raw+json',
+      },
+      credentials:'omit',
+      cache:'no-store',
+    });
+    if (!response.ok) throw new Error('unavailable');
+    image.src = URL.createObjectURL(await response.blob());
+  } catch {
+    image.alt = path + ' (preview unavailable)';
+  }
+}
+
+$('#media-toggle')?.addEventListener('click', () => {
+  const panel = $('#media');
+  panel.hidden = !panel.hidden;
+  if (!panel.hidden) panel.scrollIntoView({behavior:'smooth',block:'start'});
+});
 
 function renderSetting(path) {
   const container = $('#settings');
@@ -205,16 +277,34 @@ function renderEntries(path) {
   groupSelect.setAttribute('aria-label','Topic');
   entrySelect.setAttribute('aria-label','Content item');
   groups.forEach((group,index) => groupSelect.add(new Option(stories ? 'Featured Stories' : group[1],index)));
-  const labels = stories ? ['Title','Category','Description','Image URL or assets path','Image alt text','Source URL','Image credit URL']
+  const labels = stories ? ['Title','Category','Description','Image URL or assets path','Image alt text','Source URL','Image credit URL','Explore link URL']
     : ['Title','Category','Description','Source URL'];
-  const inputs = labels.map(label => {
+  const inputs = labels.map((label,index) => {
     const field = document.createElement('label');
     field.textContent = label;
     const input = document.createElement('input');
+    input.dataset.index = String(index);
     field.append(input);
     panel.append(field);
     return input;
   });
+  panel.dataset.mode = stories ? 'stories' : 'topics';
+  let preview;
+  if (stories) {
+    preview = document.createElement('img');
+    preview.className = 'admin-preview';
+    preview.alt = '';
+    preview.hidden = true;
+    panel.append(preview);
+    const updatePreview = () => {
+      const value = inputs[3].value.trim();
+      if (!value) { preview.hidden = true; return; }
+      preview.src = /^https?:\/\//i.test(value) ? value : new URL('/' + value.replace(/^\/+/,''), location.origin).href;
+      preview.hidden = false;
+    };
+    inputs[3].addEventListener('input',updatePreview);
+    panel.updatePreview = updatePreview;
+  }
 
   function records() {
     const group = groups[Number(groupSelect.value)];
@@ -234,6 +324,7 @@ function renderEntries(path) {
         image?.getAttribute('src'),image?.alt,
         doc.querySelector('.featured-story-source')?.getAttribute('href'),
         doc.querySelector('figcaption a')?.getAttribute('href'),
+        doc.querySelector('.featured-story-copy a:not(.featured-story-source)')?.getAttribute('href'),
       ];
     }
     return [...record[0].matchAll(/"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'/g)]
@@ -246,6 +337,7 @@ function renderEntries(path) {
   function loadFields() {
     const fields = values(records()[Number(entrySelect.value)]);
     inputs.forEach((input,index) => input.value = fields[index] || '');
+    panel.updatePreview?.();
   }
   groupSelect.addEventListener('change',populate);
   entrySelect.addEventListener('change',loadFields);
@@ -276,6 +368,9 @@ function renderEntries(path) {
         if (stories && ((fields[3] && !/^(https?:\/\/|assets\/)/i.test(fields[3])) || (fields[6] && !/^https?:\/\//i.test(fields[6])))) {
           throw new Error('Use an http or https URL, or an assets/ path for the image.');
         }
+        if (stories && fields[7] && !/^(https?:\/\/|[a-z][a-z0-9-]*\.html(?:#[\w-]+)?$)/i.test(fields[7])) {
+          throw new Error('Use an http or https explore URL, or an Earth Explorer page path.');
+        }
       }
       const originals = items.map(item => item[0].replace(/,$/,''));
       if (stories) {
@@ -295,7 +390,14 @@ function renderEntries(path) {
           const previousCaption = previousSlide?.querySelector('figcaption');
           const caption = credit === previousCaption?.querySelector('a')?.getAttribute('href') ? previousCaption.outerHTML :
             (credit ? `<figcaption><a href="${escape(credit)}">Image credits</a></figcaption>` : '');
-          const explore = previousSlide?.querySelector('.featured-story-copy a:not(.featured-story-source)')?.outerHTML || '';
+          const previousExplore = previousSlide?.querySelector('.featured-story-copy a:not(.featured-story-source)');
+          const exploreUrl = fields[7];
+          let explore = '';
+          if (exploreUrl) {
+            const label = previousExplore ? previousExplore.textContent.replace(/\s*↗\s*$/,'').trim() : 'Explore the atlas';
+            explore = previousExplore && previousExplore.getAttribute('href') === exploreUrl ? previousExplore.outerHTML :
+              `<a href="${escape(exploreUrl)}">${escape(label || 'Explore the atlas')} <span aria-hidden="true">↗</span></a>`;
+          } else if (previousExplore) explore = previousExplore.outerHTML;
           const slide = `<article class="featured-story" aria-labelledby="${id}">
       <figure>
         ${media}
