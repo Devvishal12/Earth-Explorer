@@ -22,7 +22,20 @@ async function github(path, options = {}) {
     body: options.payload && JSON.stringify(options.payload),
   });
   if (!response.ok) {
-    const error = new Error('GitHub request failed (' + response.status + '). Check token access or reload the file.');
+    const purpose = path === '/user' ? 'account verification'
+      : path === repository ? 'repository access'
+      : path.includes('/git/trees/') ? 'reading repository files'
+      : options.method === 'PUT' ? 'publishing to main'
+      : options.method === 'DELETE' ? 'deleting from main' : 'opening the file';
+    const body = await response.json().catch(() => ({}));
+    const providerMessage = typeof body?.message === 'string' ? body.message : '';
+    const reason = credential ? providerMessage.split(credential).join('[redacted]').slice(0,240) : '';
+    const hint = response.status === 403 && /rate limit|abuse/i.test(providerMessage)
+      ? 'Wait for GitHub’s rate limit before retrying.'
+      : response.status === 403
+        ? 'Check the token’s resource owner, Earth-Explorer repository selection and Contents: read and write.'
+        : response.status === 401 ? 'Use a valid, unexpired token.' : '';
+    const error = new Error([`GitHub ${response.status} while ${purpose}.`,reason,hint].filter(Boolean).join(' '));
     error.status = response.status;
     throw error;
   }
@@ -58,12 +71,13 @@ $('#login').addEventListener('submit', event => {
     credential = $('#token').value.trim();
     $('#token').value = '';
     try {
-      const [account, project, tree] = await Promise.all([
-        github('/user'), github(repository), github(repository + '/git/trees/main?recursive=1'),
-      ]);
-      if (account.login.toLowerCase() !== repo.split('/')[0].toLowerCase() || !project.permissions?.push) {
+      const account = await github('/user');
+      if (account.login.toLowerCase() !== repo.split('/')[0].toLowerCase()) {
         throw new Error('Connect with the Earth-Explorer repository owner account.');
       }
+      const project = await github(repository);
+      if (project.permissions?.push === false) throw new Error('GitHub reports no write access to Earth-Explorer.');
+      const tree = await github(repository + '/git/trees/main?recursive=1');
       $('#files').replaceChildren(...tree.tree.filter(item => item.type === 'blob').map(item => {
         const option = document.createElement('option');
         option.value = item.path;
