@@ -843,6 +843,7 @@ body.atlas-mobile-ready header .atlas-mobile-menu:active {translate:2px 2px;box-
   .globe-banner a[href="globe.html"],
   #atlas-mobile-drawer nav a[href="globe.html"]
 ) {
+  --atlas-depth:#d9d9d9;
   background:var(--contrast-button);
   color:var(--contrast-text);
   border:1px solid var(--contrast-button);
