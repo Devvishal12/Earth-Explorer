@@ -164,7 +164,9 @@ body[data-topic] .bar{justify-content:space-between}
 .featured-stories {border-top:1px solid var(--line);padding-block:clamp(24px,4vw,44px)}
 .featured-stories-track {
   display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;
+  scrollbar-width:none;
 }
+.featured-stories-track::-webkit-scrollbar {display:none}
 .featured-story {
   flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;
   display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);
