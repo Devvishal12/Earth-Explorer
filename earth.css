@@ -680,6 +680,11 @@ body {
   --atlas-tint:var(--surface-alt);
   --atlas-accent-ink:color-mix(in srgb,var(--atlas-accent) 34%,var(--ink));
 }
+[data-theme=dark] :is(
+  button:not(:disabled),.topic-globe,#earth-nav a,.page-head nav a,
+  .atlas-bar nav a[href="globe.html"],.dashboard-actions a,
+  #atlas-mobile-drawer a[href="globe.html"]
+) {--atlas-depth:#fff}
 [data-theme=dark] :is(.globe-home,.globe-stage) {background:var(--paper)}
 [data-theme=dark] .globe-home .map-controls {
   --atlas-stroke:var(--field-line);
