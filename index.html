@@ -5,10 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="A planetary atlas with satellite imagery, country profiles and seven topic guides.">
 <title>Earth Explorer — A planetary atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script src="theme.js"></script><link rel="stylesheet" href="earth.css"><link rel="stylesheet" href="dashboard.css">
 <script type="module" src="earth.js"></script>
 <script type="module" src="country-search.js"></script>
-<script type="module" src="dashboard.js"></script>
+<script type="module">
+  import {topics} from './topics.js';
+
+  for (const [slug, topic] of Object.entries(topics)) {
+    const card = document.querySelector(`#earth-cards a[href="${slug}.html"] .tile-copy`);
+    const count = document.createElement('p');
+    count.className = 'atlas-meta';
+    count.textContent = `${topic.entries.length} ${topic.entries.length === 1 ? 'article' : 'articles'}`;
+    card?.append(count);
+  }
+
+  for (const pill of document.querySelectorAll('[data-search-query]')) {
+    pill.addEventListener('click', () => {
+      const search = document.getElementById(pill.dataset.searchTarget);
+      search.value = pill.dataset.searchQuery;
+      search.focus({preventScroll:true});
+      search.dispatchEvent(new Event('input', {bubbles:true}));
+    });
+  }
+</script>
 </head>
 <body class="atlas-home">
 <a class="skip" href="#main">Skip to content</a>
@@ -22,7 +43,7 @@
   <section class="photo-hero" aria-labelledby="home-title">
     <div class="shell photo-hero-inner">
       <div class="hero-editorial">
-        <h1 id="home-title">Planet <span>Earth.</span></h1>
+        <h1 id="home-title">Planet Earth.</h1>
         <p class="hero-summary">From orbit to street level. Discover countries, cities and the stories that shape our planet.</p>
         <div class="dashboard-actions"><a class="dashboard-primary" href="globe.html">Open 3D Globe <span aria-hidden="true">↗</span></a><a class="dashboard-secondary" href="#atlas">Browse topics <span aria-hidden="true">↓</span></a></div>
         <form class="country-search" id="country-search" role="search">
@@ -30,11 +51,14 @@
           <div class="country-search-field"><span class="search-symbol" aria-hidden="true"></span><input id="country-query" name="country" type="search" placeholder="India, Japan, Brazil…" autocomplete="off" aria-controls="country-results"><button type="submit" aria-label="Search countries">Search</button></div>
           <div class="country-results" id="country-results" hidden><p id="country-search-status" role="status"></p><ul id="country-matches"></ul></div>
         </form>
+        <div class="atlas-pills" aria-label="Suggested countries">
+          <button type="button" data-search-target="country-query" data-search-query="India">India</button>
+          <button type="button" data-search-target="country-query" data-search-query="Japan">Japan</button>
+        </div>
       </div>
       <figure class="hero-visual">
         <img class="dashboard-poster" src="assets/globe-poster.webp" alt="Earth seen from orbit" width="520" height="520" fetchpriority="high">
-        <div id="dashboard-earth" aria-hidden="true"></div>
-        <figcaption class="dashboard-caption">
+        <figcaption class="dashboard-caption atlas-meta">
           <a href="https://visibleearth.nasa.gov/collection/1484/blue-marble">Earth imagery · NASA</a>
         </figcaption>
       </figure>
@@ -43,7 +67,15 @@
   <section class="shell directory" id="atlas" aria-labelledby="atlas-title">
     <div class="section-head">
       <div><h2 id="atlas-title">Atlas topics</h2></div>
-      <div><label class="search">Search atlas articles<input type="search" id="earth-search" placeholder="Try coral reefs or tectonics"></label><div id="search-results" hidden></div></div>
+      <div>
+        <label class="search">Search atlas articles<input type="search" id="earth-search" placeholder="Try coral reefs or tectonics"></label>
+        <div class="atlas-pills" aria-label="Suggested article searches">
+          <button type="button" data-search-target="earth-search" data-search-query="Tectonics">Tectonics</button>
+          <button type="button" data-search-target="earth-search" data-search-query="Climate">Climate</button>
+          <button type="button" data-search-target="earth-search" data-search-query="Oceans">Oceans</button>
+        </div>
+        <div id="search-results" hidden></div>
+      </div>
     </div>
     <div class="grid" id="earth-cards"></div>
     <div class="globe-banner"><div><h2>See Earth in 3D</h2><p>Spin the globe and select a country to open its profile.</p></div><a href="globe.html">Open 3D Globe</a></div>
