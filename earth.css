@@ -542,22 +542,21 @@ body :is(main,header) :where(select) {
 }
 
 body[data-topic=geography] {--atlas-illustration-position:0%}
-body[data-topic=history] {--atlas-illustration-position:25%}
-body[data-topic=politics] {--atlas-illustration-position:50%}
-body[data-topic=culture] {--atlas-motif:repeating-conic-gradient(from 45deg,#ae526f16 0% 25%,transparent 0% 50%)}
-body[data-topic=sea] {--atlas-illustration-position:75%}
-body[data-topic=land] {--atlas-illustration-position:100%}
-body[data-topic=mysteries] {--atlas-motif:radial-gradient(circle,#8861ad6b 1px,transparent 1.5px)}
+body[data-topic=history] {--atlas-illustration-position:16.6667%}
+body[data-topic=politics] {--atlas-illustration-position:33.3333%}
+body[data-topic=sea] {--atlas-illustration-position:50%}
+body[data-topic=land] {--atlas-illustration-position:66.6667%}
+body[data-topic=culture] {--atlas-illustration-position:83.3333%}
+body[data-topic=mysteries] {--atlas-illustration-position:100%}
 body[data-topic] .page-head::before {
   content:"";
   position:absolute;
-  inset:0 0 auto 49%;
-  height:clamp(96px,15vw,205px);
+  inset:8px 0 auto 39%;
+  height:clamp(92px,15vw,184px);
   z-index:-1;
   pointer-events:none;
-  background-image:var(--atlas-motif);
-  background-size:32px 32px;
-  mask-image:linear-gradient(105deg,transparent,#000);
+  background:url(assets/topic-header-motifs.webp) center var(--atlas-illustration-position) / 100% 700% no-repeat;
+  mask-image:linear-gradient(100deg,transparent 5%,#000 60%,#000 92%,transparent);
 }
 body[data-topic] .page-head {isolation:isolate}
 body[data-topic=history] .page-head::after {border-radius:8px 26px 8px 26px}
@@ -629,18 +628,11 @@ body[data-topic] .page-head::after {
   border:2px solid var(--atlas-stroke);
   box-shadow:6px 6px 0 var(--atlas-depth);
 }
-body[data-topic] .page-head::before {height:clamp(108px,17vw,220px)}
-body:is([data-topic=geography],[data-topic=history],[data-topic=politics],[data-topic=sea],[data-topic=land]) .page-head::before {
-  inset:8px 0 auto 39%;
-  height:clamp(92px,15vw,184px);
-  background:url(assets/topic-header-motifs.webp) center var(--atlas-illustration-position) / 100% 500% no-repeat;
-  mask-image:linear-gradient(100deg,transparent 5%,#000 60%,#000 92%,transparent);
-}
-[data-theme=dark] body:is([data-topic=geography],[data-topic=history],[data-topic=politics],[data-topic=sea],[data-topic=land]) .page-head::before {
+[data-theme=dark] body[data-topic] .page-head::before {
   filter:brightness(1.7) saturate(.8);
 }
 @media(max-width:660px) {
-  body:is([data-topic=geography],[data-topic=history],[data-topic=politics],[data-topic=sea],[data-topic=land]) .page-head::before {
+  body[data-topic] .page-head::before {
     inset-inline-start:30%;
     opacity:.64;
   }
