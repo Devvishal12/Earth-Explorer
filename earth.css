@@ -432,13 +432,22 @@ body[data-topic] .bar{justify-content:space-between}
 [data-theme=dark] .leaflet-container .leaflet-control-attribution,
 [data-theme=dark] .leaflet-popup-content-wrapper,
 [data-theme=dark] .leaflet-popup-tip,
-[data-theme=dark] .leaflet-tooltip{
+[data-theme=dark] .leaflet-tooltip,
+[data-theme=dark] .leaflet-control-layers{
   background:var(--surface);color:var(--ink);border-color:var(--line)
 }
 [data-theme=dark] .leaflet-control-attribution a,
 [data-theme=dark] .leaflet-popup-content a{color:var(--accent)}
 [data-theme=dark] .leaflet-bar a:hover{background:var(--active-surface)}
-[data-theme=dark] .leaflet-bar a.leaflet-disabled{color:var(--muted)}
+[data-theme=dark] .leaflet-container .leaflet-bar a.leaflet-disabled {
+  background:var(--surface-alt);color:var(--muted)
+}
+[data-theme=dark] .leaflet-container :is(.leaflet-popup-close-button,.leaflet-popup-close-button:hover) {
+  color:var(--ink)
+}
+[data-theme=dark] .leaflet-control-layers-toggle {
+  filter:grayscale(1) brightness(0) invert(.86)
+}
 @media(max-width:450px){
   .atlas-bar{gap:5px}
   .atlas-bar nav{gap:5px}
@@ -853,4 +862,36 @@ body.atlas-mobile-ready header .atlas-mobile-menu:active {translate:2px 2px;box-
   }
   [data-theme=dark] body.atlas-mobile-ready :is(.atlas-bar,.atlas-bar>nav,.bar .atlas-header-actions) {gap:6px}
   [data-theme=dark] body.atlas-mobile-ready :is(.atlas-bar,.bar) .brand {min-width:0}
+}
+
+[data-theme=dark] body[data-topic] {
+  --topic-control-edge:#777;
+  --topic-control-focus:#c2d4f5;
+}
+[data-theme=dark] body[data-topic] :is(main,header) :is(
+  button:not(:disabled,.leaflet-marker-icon,.leaflet-control-zoom-in,.leaflet-control-zoom-out,.leaflet-popup-close-button),
+  select,input:not([type="range"],[type="checkbox"],[type="radio"]),.back
+) {
+  border-color:var(--topic-control-edge);
+}
+[data-theme=dark] body[data-topic] :is(button,input,select,a,summary):focus-visible {
+  outline:2px solid var(--topic-control-focus);
+  outline-offset:3px;
+}
+[data-theme=dark] body[data-topic] .leaflet-control-container :focus-visible {outline-offset:-3px}
+[data-theme=dark] body[data-topic] :is(input[type="range"],input[type="checkbox"],input[type="radio"]) {
+  accent-color:var(--topic-control-focus);
+}
+[data-theme=dark] body[data-topic] :is(button,input):disabled {
+  color:var(--muted);
+}
+[data-theme=dark] body[data-topic] button:is([aria-pressed="true"],[aria-selected="true"]):not(.leaflet-marker-icon,.theme-toggle) {
+  color:var(--ink);
+  background:var(--active-surface);
+  border-color:var(--topic-control-focus);
+}
+@media(max-width:800px) {
+  [data-theme=dark] body[data-topic] .leaflet-touch .leaflet-bar a {
+    width:44px;height:44px;line-height:44px;
+  }
 }
