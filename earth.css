@@ -633,6 +633,11 @@ body[data-topic] .page-head .back:is(:hover,:focus-visible) {
 }
 .topic-layout {display:grid;gap:20px;align-items:start}
 .topic-content {min-width:0}
+body[data-topic] main h2 {
+  font-family:"Playfair Display",Georgia,serif;
+  line-height:1.2;
+  text-wrap:balance;
+}
 .topic-anchor {scroll-margin-top:20px}
 .topic-outline {
   color:var(--ink);background:var(--surface);border:1px solid var(--line);
