@@ -315,6 +315,12 @@ body[data-topic] .bar{justify-content:space-between}
 .places-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 16px;list-style:none;padding:0}
 .places-list a{display:block;border:1px solid var(--line);background:var(--surface);border-radius:5px;padding:8px 11px;text-decoration:none;overflow-wrap:anywhere}
 .places-list a:hover{border-color:var(--accent);color:var(--accent)}
+.place-directory #places-list a,
+.city-place-grid h3 {
+  font-family:"Playfair Display",Georgia,serif;
+  line-height:1.25;
+  overflow-wrap:anywhere;
+}
 .places-pagination{display:flex;align-items:center;gap:15px}
 .places-pagination button{border:1px solid var(--line);background:var(--surface);color:var(--accent);padding:6px 12px;border-radius:6px}
 .places-pagination button:disabled{opacity:.5;cursor:default}
