@@ -6,6 +6,7 @@ const status = $('#status');
 const editor = $('#editor');
 const source = $('#source');
 const upload = $('#upload');
+const adminTopic = document.body.dataset.adminTopic || '';
 let credential = '';
 let active;
 let granted = '';
@@ -132,6 +133,7 @@ $('#login').addEventListener('submit', event => {
       $('#workspace').hidden = false;
       status.textContent = 'Connected as ' + account.login + '.'
         + (limited ? ' Recursive file listing was refused, so only top-level files are listed.' : ' Choose what to edit.');
+      if (adminTopic) await openFile('topics.js');
     } catch (error) {
       credential = '';
       throw error;
@@ -268,9 +270,11 @@ function renderEntries(path) {
   panel.hidden = !['topics.js','index.html'].includes(path);
   if (panel.hidden) return;
   const stories = path === 'index.html';
+  const topicScope = adminTopic && path === 'topics.js';
   const groups = stories
     ? [...source.value.matchAll(/<div class="featured-stories-track"[^>]*>([\s\S]*?)(?=<\/div>\s*<div class="featured-stories-controls")/g)]
-    : [...source.value.matchAll(/^  (\w+):\s*\{[\s\S]*?entries:\[([\s\S]*?)^    \]/gm)];
+    : [...source.value.matchAll(/^  (\w+):\s*\{[\s\S]*?entries:\[([\s\S]*?)^    \]/gm)]
+      .filter(group => !adminTopic || group[1] === adminTopic);
   if (!groups.length) { panel.hidden = true; return; }
   const groupSelect = document.createElement('select');
   const entrySelect = document.createElement('select');
@@ -341,6 +345,13 @@ function renderEntries(path) {
   }
   groupSelect.addEventListener('change',populate);
   entrySelect.addEventListener('change',loadFields);
+  if (topicScope) {
+    groupSelect.hidden = true;
+    panel.append(Object.assign(document.createElement('p'), {
+      className:'muted',
+      textContent:'Editing the ' + adminTopic + ' topic entries in topics.js.',
+    }));
+  }
   panel.prepend(groupSelect,entrySelect);
   const actions = document.createElement('div');
   actions.className = 'admin-row';
@@ -457,6 +468,7 @@ async function openFile(path) {
   upload.value = '';
   $('#remove').disabled = !sha;
   $('#draft').disabled = $('#restore').disabled = !isText;
+  $('#publish').disabled = false;
   renderSetting(path);
   renderEntries(path);
   editor.hidden = false;

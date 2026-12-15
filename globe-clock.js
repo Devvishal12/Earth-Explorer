@@ -59,13 +59,13 @@ export function mountGlobeClock() {
     if (syncing) return;
     syncing = true;
     syncButton.disabled = true;
-    if (!synced) status.textContent = 'Syncing with NIST…';
+    if (!synced) status.textContent = 'Syncing with atomic time…';
     const start = performance.now();
     try {
       const response = await fetch('api/atomic-time?disablecache=' + Date.now(), {
         cache:'no-store', signal:AbortSignal.timeout(7000),
       });
-      if (!response.ok) throw new Error('NIST time unavailable');
+      if (!response.ok) throw new Error('Atomic time unavailable');
       const xml = new DOMParser().parseFromString(await response.text(), 'text/xml');
       const end = performance.now();
       const sample = xml.documentElement;
@@ -74,14 +74,14 @@ export function mountGlobeClock() {
       const processing = sent - received;
       if (sample.localName !== 'timestamp' || !Number.isFinite(sent) || sent < Date.UTC(2000, 0, 1) ||
           sent >= Date.UTC(2100, 0, 1) || !Number.isFinite(processing) || processing < 0 || processing > end - start + 10) {
-        throw new Error('Invalid NIST time');
+        throw new Error('Invalid atomic time');
       }
       const transit = Math.max(0, end - start - processing) / 2;
       anchor = {utc:sent + transit, at:end};
       synced = true;
-      status.textContent = 'Synced with NIST · ~±' + Math.ceil(transit) + ' ms network delay';
+      status.textContent = 'Synced with atomic time · ~±' + Math.ceil(transit) + ' ms network delay';
     } catch {
-      status.textContent = synced ? 'Using last NIST sync · refresh unavailable' : 'Using device time · NIST sync unavailable';
+      status.textContent = synced ? 'Using last sync · refresh unavailable' : 'Using device time · atomic time sync unavailable';
     } finally {
       syncing = false;
       syncButton.disabled = false;

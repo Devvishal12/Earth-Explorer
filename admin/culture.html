@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Culture admin · Earth Explorer</title>
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/earth.css">
+<link rel="stylesheet" href="/admin/admin.css">
+<body data-admin-topic="culture">
+<main class="shell">
+  <a href="/admin">← All admin pages</a>
+  <h1>Culture administration</h1>
+  <p class="muted">Explore living traditions across communities.</p>
+  <form id="login" class="admin-panel">
+    <h2>Connect GitHub</h2>
+    <p>Use a fine-grained token for Earth-Explorer with Contents read and write access. The token stays in memory for this tab.</p>
+    <div class="admin-row"><label>GitHub token<input type="password" id="token" required autocomplete="off"></label><button>Connect</button></div>
+    <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Create a GitHub token ↗</a>
+  </form>
+  <p id="status" role="status" aria-live="polite"></p>
+  <section id="workspace" class="admin-panel" hidden aria-label="Culture editor">
+    <nav class="admin-nav" aria-label="Admin sections">
+      <a href="#topic-files">Culture pages</a>
+      <a href="#topic-articles">Articles</a>
+      <a href="#media">Media library</a>
+      <a href="#open">Open a file</a>
+    </nav>
+    <section id="topic-files" aria-labelledby="topic-files-heading">
+      <h2 id="topic-files-heading">Culture pages</h2>
+      <p class="muted">Open a page to edit its content, then publish it to GitHub main.</p>
+      <div class="admin-files">
+        <button id="disconnect">Disconnect</button>
+        <button data-file="culture.html">Topic overview page</button>
+        <button data-file="culture-culture-atlas.html">World culture map</button>
+        <button data-file="culture-local-art.html">Local art &amp; artists</button>
+        <button data-file="culture-food-map.html">World food map</button>
+        <button data-file="culture-festival-calendar.html">2027 festival calendar</button>
+        <button data-file="culture-articles.html">Culture articles</button>
+      </div>
+    </section>
+    <section id="topic-articles" aria-labelledby="topic-articles-heading">
+      <h2 id="topic-articles-heading">Culture articles</h2>
+      <p class="muted">These articles appear on the Culture pages of the site.</p>
+      <div class="admin-files">
+        <button data-file="topics.js">Edit Culture articles</button>
+      </div>
+      <div class="admin-files">
+        <button id="media-toggle" type="button">Media library</button>
+      </div>
+    </section>
+    <section id="media" hidden aria-label="Media library">
+      <h2>Media library</h2>
+      <p class="muted">Images stored in the repository. Click one to copy its path into the open content form, or to fill the file search box.</p>
+      <div id="media-grid" class="media-grid"></div>
+    </section>
+    <form id="open" class="admin-row" aria-label="Open a repository file"><label>Map data, media or site file<input id="path" list="files" required placeholder="Search repository files"></label><datalist id="files"></datalist><button>Open file</button></form>
+    <section id="editor" hidden aria-label="File editor">
+      <h2 id="filename"></h2>
+      <p class="muted">Drafts stay on this browser. Publishing commits to GitHub main and uses the site’s configured deployment.</p>
+      <div id="settings" class="admin-row" hidden></div>
+      <section id="entries" hidden aria-label="Content editor"></section>
+      <details class="admin-source" id="source-details">
+        <summary>Source code (advanced)</summary>
+        <label id="source-label">Source<textarea id="source" spellcheck="false"></textarea></label>
+      </details>
+      <label>Replace with a file<input type="file" id="upload"></label>
+      <div class="admin-row">
+        <button id="draft">Save local draft</button>
+        <button id="restore">Load local draft</button>
+        <button id="publish" disabled>Publish to main</button>
+        <button id="remove">Delete file</button>
+      </div>
+    </section>
+  </section>
+</main>
+<script type="module" src="/admin/editor.js"></script>
