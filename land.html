@@ -8,12 +8,12 @@
   .land-controls label{display:grid;gap:4px;min-width:0;max-width:100%}
   .land-controls select,.land-controls button,.rock-steps button{max-width:100%;border:1px solid var(--field-line);border-radius:8px;padding:8px 10px;background:var(--surface-alt);color:var(--ink);font:inherit}
   .land-controls button,.rock-steps button{cursor:pointer}
-  #land-map{height:clamp(300px,53vw,520px);background:#344957;border-radius:12px;z-index:0}
+  #land-map{height:clamp(300px,53vw,520px);background:var(--surface-alt);border-radius:var(--site-radius);z-index:0}
   .land-marker{display:grid;place-items:center}
-  .land-marker span{width:15px;height:15px;border-radius:50%;box-sizing:border-box;border:2px solid #fff;background:var(--land-color);box-shadow:0 1px 6px #15202c}
-  .land-marker.is-selected span{outline:3px solid #fbce83;outline-offset:2px}
+  .land-marker span{width:15px;height:15px;border-radius:50%;box-sizing:border-box;border:2px solid var(--surface);background:var(--land-color);box-shadow:0 1px 6px var(--site-shadow-color)}
+  .land-marker.is-selected span{outline:3px solid var(--accent);outline-offset:2px}
   .rock-location-marker{display:grid;place-items:center}
-  .rock-location-marker span{width:13px;height:13px;border:2px solid #fff;background:#166f86;box-shadow:0 1px 5px #17314a;transform:rotate(45deg)}
+  .rock-location-marker span{width:13px;height:13px;border:2px solid var(--surface);background:var(--accent);box-shadow:0 1px 5px var(--site-shadow-color);transform:rotate(45deg)}
   .rock-location-popup figure{margin:8px 0}
   .rock-location-popup img{display:block;width:100%;max-height:145px;object-fit:contain;border-radius:5px}
   .rock-location-popup figcaption{font-size:.75rem}

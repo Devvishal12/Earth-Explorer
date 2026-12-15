@@ -11,7 +11,7 @@
   .politics-legend li{display:flex;align-items:center;gap:6px}
   .politics-swatch{width:.9rem;height:.9rem;border-radius:3px;border:1px solid var(--field-line);background:var(--category-color)}
   .politics-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;align-items:start}
-  #politics-map{height:clamp(270px,45vw,520px);background:#101d31;border-radius:12px}
+  #politics-map{height:clamp(270px,45vw,520px);background:var(--surface-alt);border-radius:var(--site-radius)}
   .politics-facts{padding:16px;background:var(--surface-alt);border:1px solid var(--field-line);border-radius:12px}
   .politics-facts h3,.politics-facts dl,.politics-facts dd{margin:0}
   .politics-facts dt{font-weight:650;margin-top:12px}
@@ -26,10 +26,10 @@
   .politics-facts select{display:block;max-width:100%;margin:5px 0}
   .politics-regions{margin-top:12px}
   .politics-regions h4{margin:0 0 8px}
-  #politics-india-map{height:270px;margin-top:8px;border-radius:8px;background:#101d31}
-  #politics-india-map path:focus-visible{stroke:#fff3ce;stroke-width:3}
+  #politics-india-map{height:270px;margin-top:8px;border-radius:8px;background:var(--surface-alt)}
+  #politics-india-map path:focus-visible{stroke:var(--accent);stroke-width:3}
   .politics-facts .politics-alignment{margin-block:8px;padding-inline-start:16px}
-  .election-bars{margin-top:10px;--seat-color:#ad6b22}
+  .election-bars{margin-top:10px;--seat-color:var(--accent)}
   .politics-facts .seat-list{display:grid;gap:8px;padding:0;margin:8px 0;list-style:none}
   .seat-caption{display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:space-between;font-size:.79rem}
   .seat-caption span{color:var(--muted);font-variant-numeric:tabular-nums}
@@ -39,7 +39,7 @@
   .politics-portrait button,.politics-leader-profile button{padding:6px 9px;border:1px solid var(--field-line);border-radius:8px;background:var(--surface-alt);color:var(--ink);cursor:pointer}
   .politics-portrait button:has(img){padding:0;border:0}
   .politics-leader-profile{width:min(620px,calc(100% - 24px));max-height:calc(100dvh - 24px);box-sizing:border-box;overflow:auto;padding:clamp(14px,4vw,26px);color:var(--ink);background:var(--surface);border:1px solid var(--field-line);border-radius:14px}
-  .politics-leader-profile::backdrop{background:#0a1324ad}
+  .politics-leader-profile::backdrop{background:color-mix(in srgb,var(--ink) 58%,transparent)}
   .politics-leader-profile header{display:flex;align-items:start;justify-content:space-between;gap:12px;position:static;background:none;border:0}
   .politics-leader-profile h2,.politics-leader-profile figure{margin:0}
   .politics-leader-profile figure{margin-block:12px}
