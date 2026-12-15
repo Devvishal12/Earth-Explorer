@@ -224,15 +224,66 @@ const themeFields = [
   ['ink', 'Text'],
   ['surface', 'Cards and fields'],
   ['accent', 'Accent and links'],
+  ['site-header', 'Header background'],
+  ['site-card-border', 'Card border'],
   ['site-button', 'Button color'],
   ['site-button-text', 'Button text'],
   ['site-button-hover', 'Button hover'],
   ['site-shadow-color', 'Shadow color'],
 ];
 const themeDefaults = {
-  light: {'paper': '#f7f9fc', 'ink': '#111b2c', 'surface': '#ffffff', 'accent': '#294fba', 'site-button': '#ffd3e8', 'site-button-text': '#211820', 'site-button-hover': '#ffc4df', 'site-shadow-color': '#182019', 'site-shadow-size': '3px'},
-  dark: {'paper': '#000000', 'ink': '#f5f5f5', 'surface': '#0d0d0d', 'accent': '#c2d4f5', 'site-button': '#000000', 'site-button-text': '#ffffff', 'site-button-hover': '#1c1c1c', 'site-shadow-color': '#ffffff', 'site-shadow-size': '3px'},
+  light: {'paper': '#f7f9fc', 'ink': '#111b2c', 'surface': '#ffffff', 'accent': '#294fba', 'site-header': '#ffffff', 'site-card-border': '#dbe3ee', 'site-button': '#ffd3e8', 'site-button-text': '#211820', 'site-button-hover': '#ffc4df', 'site-shadow-color': '#182019', 'site-shadow-size': '3px'},
+  dark: {'paper': '#000000', 'ink': '#f5f5f5', 'surface': '#0d0d0d', 'accent': '#c2d4f5', 'site-header': '#0d0d0d', 'site-card-border': '#303030', 'site-button': '#000000', 'site-button-text': '#ffffff', 'site-button-hover': '#1c1c1c', 'site-shadow-color': '#ffffff', 'site-shadow-size': '3px'},
 };
+const themeDesignDefaults = {
+  'site-radius': '12px',
+  'site-button-radius': '7px',
+  'site-button-border': '1px',
+  'site-hover-lift': '1px',
+  'site-shadow-blur': '0px',
+  'site-shadow-x': '1',
+  'site-shadow-y': '1',
+  'site-font-body': 'Geist,system-ui,sans-serif',
+  'site-font-heading': '"Playfair Display",Georgia,serif',
+  'site-pattern-image': 'none',
+  'site-pattern-size': 'auto',
+};
+const themeFonts = [
+  ['Geist (sans serif)', 'Geist,system-ui,sans-serif'],
+  ['Playfair Display (serif)', '"Playfair Display",Georgia,serif'],
+  ['Georgia (serif)', 'Georgia,"Times New Roman",serif'],
+  ['Trebuchet MS', '"Trebuchet MS",Verdana,sans-serif'],
+  ['Verdana', 'Verdana,Geneva,sans-serif'],
+  ['Courier New (monospace)', '"Courier New",monospace'],
+];
+const themePatterns = {
+  'None': {'site-pattern-image': 'none', 'site-pattern-size': 'auto'},
+  'Dots': {'site-pattern-image': 'radial-gradient(circle, color-mix(in srgb, var(--ink) 14%, transparent) 1.2px, transparent 1.5px)', 'site-pattern-size': '18px 18px'},
+  'Grid': {'site-pattern-image': 'linear-gradient(color-mix(in srgb, var(--ink) 9%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--ink) 9%, transparent) 1px, transparent 1px)', 'site-pattern-size': '32px 32px'},
+  'Diagonal lines': {'site-pattern-image': 'repeating-linear-gradient(45deg, color-mix(in srgb, var(--ink) 6%, transparent) 0 1px, transparent 1px 14px)', 'site-pattern-size': 'auto'},
+  'Soft gradient': {'site-pattern-image': 'linear-gradient(135deg, color-mix(in srgb, var(--accent) 12%, transparent), transparent 55%, color-mix(in srgb, var(--site-button) 18%, transparent))', 'site-pattern-size': 'auto'},
+};
+const themeShadows = [
+  ['Down right', '1', '1'],
+  ['Down left', '-1', '1'],
+  ['Up right', '1', '-1'],
+  ['Up left', '-1', '-1'],
+  ['Right', '1', '0'],
+  ['Down', '0', '1'],
+];
+const themeCustomPattern = /\/\* Site custom CSS start \*\/\n?([\s\S]*?)\n?\/\* Site custom CSS end \*\//;
+function getThemeCustomCss() {
+  const match = themeCustomPattern.exec(source.value);
+  return match ? match[1] : '';
+}
+function setThemeCustomCss(text) {
+  const block = '/* Site custom CSS start */\n' + text + '\n/* Site custom CSS end */';
+  if (themeCustomPattern.test(source.value)) {
+    source.value = source.value.replace(themeCustomPattern, () => block);
+  } else if (text.trim()) {
+    source.value = source.value.replace(/\s*$/, '') + '\n' + block + '\n';
+  }
+}
 const themePresets = {
   'Default': {
     light: {'accent': '#294fba', 'site-button': '#ffd3e8', 'site-button-hover': '#ffc4df', 'site-button-text': '#211820', 'site-shadow-color': '#182019', 'site-shadow-size': '3px'},
@@ -281,8 +332,8 @@ function themeBlock(pattern) {
 }
 
 function themeVar(block, name) {
-  const match = new RegExp('--' + name + '\\s*:\\s*([^;}\\s]+)').exec(block || '');
-  return match ? match[1] : '';
+  const match = new RegExp('--' + name + '\\s*:\\s*([^;}]+)').exec(block || '');
+  return match ? match[1].trim() : '';
 }
 
 function themeColor(value, fallback) {
@@ -313,12 +364,20 @@ function refreshThemePreview() {
     style.id = 'theme-live-preview';
     document.head.append(style);
   }
+  const designNames = Object.keys(themeDesignDefaults);
   const declarations = scope => {
     const block = themeBlock(scope === 'dark' ? themeDarkPattern : themeLightPattern);
-    const names = [...themeFields.map(([name]) => name), 'site-shadow-size'];
-    return names.map(name => '--' + name + ':' + (themeVar(block, name) || themeDefaults[scope][name])).join(';');
+    const names = [...themeFields.map(([name]) => name), 'site-shadow-size', ...(scope === 'light' ? designNames : [])];
+    return names.map(name => '--' + name + ':' + (themeVar(block, name) || themeDefaults[scope]?.[name] || themeDesignDefaults[name] || '')).join(';');
   };
   style.textContent = ':root{' + declarations('light') + '}:root[data-theme="dark"]{' + declarations('dark') + '}';
+  let custom = document.getElementById('theme-custom-css');
+  if (!custom) {
+    custom = document.createElement('style');
+    custom.id = 'theme-custom-css';
+    document.head.append(custom);
+  }
+  custom.textContent = getThemeCustomCss();
 }
 
 function renderThemeSetting(container) {
@@ -340,9 +399,10 @@ function renderThemeSetting(container) {
   preview.append(sampleCard, sampleButton);
   container.append(preview);
 
-  const applyTheme = (values, message) => {
+  const applyColors = (values, message) => {
     for (const scope of ['light', 'dark']) {
-      for (const [name, value] of Object.entries(values[scope])) {
+      for (const [name, value] of Object.entries(values[scope] || {})) {
+        if (typeof value !== 'string') continue;
         setThemeVar(scope, name, value);
         const control = controls.get(scope + ':' + name);
         if (!control) continue;
@@ -353,7 +413,18 @@ function renderThemeSetting(container) {
       }
     }
     refreshThemePreview();
-    status.textContent = message;
+    if (message) status.textContent = message;
+  };
+  const applyDesign = (values, message) => {
+    for (const [name, value] of Object.entries(values || {})) {
+      if (!(name in themeDesignDefaults) || typeof value !== 'string') continue;
+      setThemeVar('light', name, value);
+      controls.get('design:' + name)?.update?.(value);
+    }
+    controls.get('design:site-shadow-direction')?.update?.();
+    controls.get('design:site-pattern')?.update?.();
+    refreshThemePreview();
+    if (message) status.textContent = message;
   };
 
   const presets = document.createElement('div');
@@ -374,7 +445,7 @@ function renderThemeSetting(container) {
       swatches.append(swatch);
     }
     button.append(swatches, document.createTextNode(presetName));
-    button.addEventListener('click', () => applyTheme(preset, presetName + ' preset applied in the editor. Publish earth.css to save it.'));
+    button.addEventListener('click', () => applyColors(preset, presetName + ' preset applied in the editor. Publish earth.css to save it.'));
     presets.append(button);
   }
   container.append(presets);
@@ -384,10 +455,119 @@ function renderThemeSetting(container) {
   const reset = document.createElement('button');
   reset.type = 'button';
   reset.className = 'theme-reset';
-  reset.textContent = 'Reset colors to default';
-  reset.addEventListener('click', () => applyTheme(themeDefaults, 'Default colors restored in the editor. Publish earth.css to save them.'));
+  reset.textContent = 'Reset colors and design to default';
+  reset.addEventListener('click', () => {
+    applyColors(themeDefaults, '');
+    applyDesign(themeDesignDefaults, '');
+    status.textContent = 'Default colors and design restored in the editor. Publish earth.css to save them.';
+  });
   resetRow.append(reset);
   container.append(resetRow);
+
+  const designSection = document.createElement('section');
+  designSection.className = 'theme-group';
+  designSection.append(Object.assign(document.createElement('h3'), {textContent: 'Design'}));
+  const designGrid = document.createElement('div');
+  designGrid.className = 'theme-grid';
+  const designBlock = () => themeBlock(themeLightPattern);
+  const addRange = (name, label, min, max) => {
+    const raw = themeVar(designBlock(), name) || themeDesignDefaults[name];
+    const number = parseFloat(raw);
+    const start = Number.isFinite(number) ? Math.max(min, Math.min(max, Math.round(number))) : parseFloat(themeDesignDefaults[name]);
+    const field = document.createElement('label');
+    field.textContent = label;
+    const box = document.createElement('div');
+    box.className = 'theme-size';
+    const range = document.createElement('input');
+    range.type = 'range';
+    range.min = String(min);
+    range.max = String(max);
+    range.step = '1';
+    range.value = String(start);
+    const output = document.createElement('output');
+    output.textContent = start + 'px';
+    range.addEventListener('input', () => {
+      output.textContent = range.value + 'px';
+      setThemeVar('light', name, range.value + 'px');
+      refreshThemePreview();
+    });
+    box.append(range, output);
+    field.append(box);
+    controls.set('design:' + name, {update: value => {
+      const next = parseFloat(value);
+      if (!Number.isFinite(next)) return;
+      const clamped = Math.max(min, Math.min(max, Math.round(next)));
+      range.value = String(clamped);
+      output.textContent = clamped + 'px';
+    }});
+    return field;
+  };
+  designGrid.append(
+    addRange('site-radius', 'Card corner radius', 0, 24),
+    addRange('site-button-radius', 'Button corner radius', 0, 24),
+    addRange('site-button-border', 'Button border width', 0, 4),
+    addRange('site-hover-lift', 'Button hover lift', 0, 4),
+    addRange('site-shadow-blur', 'Shadow blur', 0, 24),
+  );
+  const directionField = document.createElement('label');
+  directionField.textContent = 'Shadow direction';
+  const directionSelect = document.createElement('select');
+  for (const [label, x, y] of themeShadows) directionSelect.add(new Option(label, x + ',' + y));
+  const syncDirection = () => {
+    const block = designBlock();
+    const x = themeVar(block, 'site-shadow-x') || '1';
+    const y = themeVar(block, 'site-shadow-y') || '1';
+    const match = themeShadows.find(item => item[1] === x && item[2] === y);
+    directionSelect.value = match ? match[1] + ',' + match[2] : '1,1';
+  };
+  syncDirection();
+  directionSelect.addEventListener('change', () => {
+    const [x, y] = directionSelect.value.split(',');
+    setThemeVar('light', 'site-shadow-x', x);
+    setThemeVar('light', 'site-shadow-y', y);
+    refreshThemePreview();
+  });
+  directionField.append(directionSelect);
+  designGrid.append(directionField);
+  controls.set('design:site-shadow-direction', {update: syncDirection});
+  const addFontSelect = (name, label) => {
+    const field = document.createElement('label');
+    field.textContent = label;
+    const select = document.createElement('select');
+    for (const [text, value] of themeFonts) select.add(new Option(text, value));
+    const current = themeVar(designBlock(), name) || themeDesignDefaults[name];
+    select.value = themeFonts.some(([, value]) => value === current) ? current : themeFonts[0][1];
+    select.addEventListener('change', () => {
+      setThemeVar('light', name, select.value);
+      refreshThemePreview();
+    });
+    field.append(select);
+    controls.set('design:' + name, {update: value => {
+      if (themeFonts.some(([, item]) => item === value)) select.value = value;
+    }});
+    return field;
+  };
+  designGrid.append(addFontSelect('site-font-heading', 'Heading font'), addFontSelect('site-font-body', 'Body font'));
+  const currentPattern = () => {
+    const image = themeVar(designBlock(), 'site-pattern-image') || 'none';
+    return Object.keys(themePatterns).find(name => themePatterns[name]['site-pattern-image'] === image) || 'None';
+  };
+  const patternField = document.createElement('label');
+  patternField.textContent = 'Background pattern';
+  const patternSelect = document.createElement('select');
+  for (const name of Object.keys(themePatterns)) patternSelect.add(new Option(name, name));
+  patternSelect.value = currentPattern();
+  patternSelect.addEventListener('change', () => {
+    const pattern = themePatterns[patternSelect.value];
+    setThemeVar('light', 'site-pattern-image', pattern['site-pattern-image']);
+    setThemeVar('light', 'site-pattern-size', pattern['site-pattern-size']);
+    refreshThemePreview();
+  });
+  patternField.append(patternSelect);
+  designGrid.append(patternField);
+  controls.set('design:site-pattern', {update: () => { patternSelect.value = currentPattern(); }});
+  designSection.append(designGrid);
+  container.append(designSection);
 
   for (const [scope, heading] of [['light', 'Light theme'], ['dark', 'Dark theme']]) {
     const section = document.createElement('section');
@@ -434,9 +614,91 @@ function renderThemeSetting(container) {
     section.append(grid);
     container.append(section);
   }
+  const customSection = document.createElement('section');
+  customSection.className = 'theme-group';
+  customSection.append(Object.assign(document.createElement('h3'), {textContent: 'Custom CSS (advanced)'}));
+  customSection.append(Object.assign(document.createElement('p'), {
+    className: 'muted',
+    textContent: 'Extra CSS is saved at the end of earth.css and loads on every site page. Use it for changes that the controls above do not cover.',
+  }));
+  const customArea = document.createElement('textarea');
+  customArea.className = 'theme-custom-css';
+  customArea.spellcheck = false;
+  customArea.value = getThemeCustomCss();
+  customArea.addEventListener('input', () => {
+    setThemeCustomCss(customArea.value);
+    refreshThemePreview();
+    status.textContent = 'Custom CSS updated in the editor. Publish earth.css to save it.';
+  });
+  customSection.append(customArea);
+  container.append(customSection);
+
+  const tools = document.createElement('div');
+  tools.className = 'theme-resets admin-row';
+  const exportButton = document.createElement('button');
+  exportButton.type = 'button';
+  exportButton.textContent = 'Export theme';
+  exportButton.addEventListener('click', () => {
+    const light = {};
+    const dark = {};
+    for (const scope of ['light', 'dark']) {
+      const block = themeBlock(scope === 'dark' ? themeDarkPattern : themeLightPattern);
+      const target = scope === 'light' ? light : dark;
+      for (const [name] of [...themeFields, ['site-shadow-size']]) {
+        target[name] = themeVar(block, name) || themeDefaults[scope][name];
+      }
+    }
+    const design = {};
+    for (const name of Object.keys(themeDesignDefaults)) {
+      design[name] = themeVar(designBlock(), name) || themeDesignDefaults[name];
+    }
+    const data = {version: 1, light, dark, design, customCss: getThemeCustomCss()};
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'earth-theme.json';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    status.textContent = 'Theme exported as earth-theme.json.';
+  });
+  const importButton = document.createElement('button');
+  importButton.type = 'button';
+  importButton.textContent = 'Import theme';
+  const importInput = document.createElement('input');
+  importInput.type = 'file';
+  importInput.accept = '.json,application/json';
+  importInput.hidden = true;
+  importButton.addEventListener('click', () => importInput.click());
+  importInput.addEventListener('change', async () => {
+    const file = importInput.files[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('File is not a theme export.');
+      applyColors({
+        light: data.light && typeof data.light === 'object' ? data.light : {},
+        dark: data.dark && typeof data.dark === 'object' ? data.dark : {},
+      }, '');
+      applyDesign(data.design && typeof data.design === 'object' ? data.design : {}, '');
+      if (typeof data.customCss === 'string') {
+        customArea.value = data.customCss;
+        setThemeCustomCss(data.customCss);
+      }
+      refreshThemePreview();
+      status.textContent = 'Theme imported in the editor. Publish earth.css to save it.';
+    } catch (error) {
+      status.textContent = 'Import failed: ' + error.message;
+    }
+    importInput.value = '';
+  });
+  tools.append(exportButton, importButton, importInput);
+  container.append(tools);
+
   container.append(Object.assign(document.createElement('p'), {
     className: 'muted',
-    textContent: 'Changes preview on this admin page and stay in the editor until you publish earth.css to main. Shadow size 0 removes the offset shadow; a larger number makes it stronger.',
+    textContent: 'Changes preview on this admin page and stay in the editor until you publish earth.css to main. Shadow size 0 removes the offset shadow; shadow blur adds softness; design settings and custom CSS are saved in earth.css too.',
   }));
   refreshThemePreview();
 }

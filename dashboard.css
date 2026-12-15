@@ -255,7 +255,7 @@
 .dashboard-actions a {
   border:2px solid var(--atlas-stroke);
   border-radius:8px;
-  box-shadow:var(--site-shadow-size) var(--site-shadow-size) 0 var(--site-shadow-color);
+  box-shadow:calc(var(--site-shadow-size) * var(--site-shadow-x,1)) calc(var(--site-shadow-size) * var(--site-shadow-y,1)) var(--site-shadow-blur,0px) var(--site-shadow-color);
 }
 .atlas-home .atlas-bar nav a:last-child {background:var(--dashboard-pink);color:var(--site-button-text)}
 .atlas-home .photo-hero {
@@ -270,24 +270,24 @@
   background:var(--dashboard-pink);
   color:var(--site-button-text);
   border-color:var(--atlas-stroke);
-  box-shadow:var(--site-shadow-size) var(--site-shadow-size) 0 var(--site-shadow-color);
+  box-shadow:calc(var(--site-shadow-size) * var(--site-shadow-x,1)) calc(var(--site-shadow-size) * var(--site-shadow-y,1)) var(--site-shadow-blur,0px) var(--site-shadow-color);
 }
 .dashboard-actions a.dashboard-secondary {background:var(--surface);color:var(--ink)}
 .dashboard-actions :is(.dashboard-primary,.dashboard-secondary):hover {background:var(--site-button-hover);color:var(--site-button-text);translate:-1px -1px}
 .atlas-home .atlas-bar nav a:last-child:active,
 .dashboard-actions a:is(.dashboard-primary,.dashboard-secondary):active {
   translate:3px 3px;
-  box-shadow:calc(var(--site-shadow-size) / 3) calc(var(--site-shadow-size) / 3) 0 var(--site-shadow-color);
+  box-shadow:calc(calc(var(--site-shadow-size) / 3) * var(--site-shadow-x,1)) calc(calc(var(--site-shadow-size) / 3) * var(--site-shadow-y,1)) var(--site-shadow-blur,0px) var(--site-shadow-color);
 }
 .atlas-home .hero-visual {
   overflow:hidden;
   border:2px solid var(--atlas-stroke);
   border-radius:18px;
   background:radial-gradient(circle at 52% 43%,#254653,#101b26 70%);
-  box-shadow:calc(var(--site-shadow-size) * 2 + 1px) calc(var(--site-shadow-size) * 2 + 1px) 0 var(--site-shadow-color);
+  box-shadow:calc(calc(var(--site-shadow-size) * 2 + 1px) * var(--site-shadow-x,1)) calc(calc(var(--site-shadow-size) * 2 + 1px) * var(--site-shadow-y,1)) var(--site-shadow-blur,0px) var(--site-shadow-color);
 }
 .dashboard-caption {padding:10px 14px}
-.atlas-home .country-search-field {border:2px solid var(--atlas-stroke);box-shadow:var(--site-shadow-size) var(--site-shadow-size) 0 var(--site-shadow-color)}
+.atlas-home .country-search-field {border:2px solid var(--atlas-stroke);box-shadow:calc(var(--site-shadow-size) * var(--site-shadow-x,1)) calc(var(--site-shadow-size) * var(--site-shadow-y,1)) var(--site-shadow-blur,0px) var(--site-shadow-color)}
 .atlas-home .country-search-field button {background:var(--dashboard-pink);color:var(--site-button-text);margin:0 2px 2px 0}
 #earth-cards .tile {
   align-content:start;
@@ -296,7 +296,7 @@
   background:var(--surface);
   border:2px solid var(--atlas-stroke);
   border-radius:12px;
-  box-shadow:calc(var(--site-shadow-size) + 1px) calc(var(--site-shadow-size) + 1px) 0 var(--site-shadow-color);
+  box-shadow:calc(calc(var(--site-shadow-size) + 1px) * var(--site-shadow-x,1)) calc(calc(var(--site-shadow-size) + 1px) * var(--site-shadow-y,1)) var(--site-shadow-blur,0px) var(--site-shadow-color);
 }
 #earth-cards .tile img {position:static;z-index:auto;height:auto;aspect-ratio:1.7;border-bottom:2px solid var(--atlas-stroke)}
 #earth-cards .tile:first-child img {aspect-ratio:3.42}
@@ -305,7 +305,7 @@
 #earth-cards .tile h3 {color:var(--ink)}
 #earth-cards .tile p {color:var(--muted)}
 #earth-cards .tile .tile-copy {background:color-mix(in srgb,var(--tile-accent) 13%,var(--surface));z-index:1}
-#earth-cards .tile:is(:hover,:focus-visible) {border-color:var(--atlas-stroke);box-shadow:calc(var(--site-shadow-size) * 2) calc(var(--site-shadow-size) * 2) 0 var(--site-shadow-color)}
+#earth-cards .tile:is(:hover,:focus-visible) {border-color:var(--atlas-stroke);box-shadow:calc(calc(var(--site-shadow-size) * 2) * var(--site-shadow-x,1)) calc(calc(var(--site-shadow-size) * 2) * var(--site-shadow-y,1)) var(--site-shadow-blur,0px) var(--site-shadow-color)}
 [data-theme=dark] .atlas-home .hero-visual {background:var(--paper)}
 [data-theme=dark] #earth-cards .tile .tile-copy {background:var(--surface)}
 [data-theme=dark] .atlas-home :is(.atlas-bar nav a[href="globe.html"],.dashboard-primary) {

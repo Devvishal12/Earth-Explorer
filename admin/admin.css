@@ -36,9 +36,9 @@ textarea {width:100%;min-height:25rem;font: .88rem/1.55 monospace}
 .article-body :is(ul,ol) {padding-left:22px}
 .article-body-field {display:grid;gap:4px}
 .article-body-field > p {margin:0}
-.theme-preview {display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
-.theme-preview-card {padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
-.theme-preview-button {background:var(--site-button);color:var(--site-button-text);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-weight:650}
+.theme-preview {display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:var(--site-radius,10px);background:var(--paper);background-image:var(--site-pattern-image);background-size:var(--site-pattern-size);color:var(--ink);font-family:var(--site-font-body)}
+.theme-preview-card {padding:10px 14px;border:1px solid var(--site-card-border,var(--line));border-radius:var(--site-radius,8px);background:var(--surface);font-family:var(--site-font-heading)}
+.theme-preview-button {background:var(--site-button);color:var(--site-button-text);border:1px solid var(--line);border-width:var(--site-button-border,1px);border-radius:var(--site-button-radius,8px);padding:8px 14px;font-weight:650;box-shadow:calc(var(--site-shadow-size) * var(--site-shadow-x,1)) calc(var(--site-shadow-size) * var(--site-shadow-y,1)) var(--site-shadow-blur,0px) var(--site-shadow-color)}
 .theme-group {margin:16px 0;padding:12px;border:1px solid var(--line);border-radius:8px}
 .theme-group h3 {margin:0 0 8px;font-size:1rem}
 .theme-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
@@ -52,4 +52,6 @@ textarea {width:100%;min-height:25rem;font: .88rem/1.55 monospace}
 .theme-preset-swatches {display:inline-flex;gap:3px;margin-right:6px;vertical-align:middle}
 .theme-swatch {width:12px;height:12px;border-radius:50%;border:1px solid var(--field-line);display:inline-block}
 .theme-resets {margin:8px 0 4px}
+.theme-grid select {width:100%}
+.theme-custom-css {min-height:9rem;width:100%;font:.88rem/1.55 monospace}
 #settings.theme-editor {display:block}
