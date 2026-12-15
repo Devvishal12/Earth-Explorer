@@ -45,7 +45,8 @@ async function github(path, options = {}) {
       ? 'Wait for GitHub’s rate limit before retrying.'
       : response.status === 403
         ? 'Check the token’s resource owner, Earth-Explorer repository selection and Contents: read and write.'
-        : response.status === 401 ? 'Use a valid, unexpired token.' : '';
+        : response.status === 401 ? 'Use a valid, unexpired token.'
+        : response.status === 409 ? 'The file changed on GitHub after you opened it. Reopen the file, then publish again.' : '';
     const permissions = granted ? 'GitHub granted permissions: ' + granted + '.' : '';
     const error = new Error([`GitHub ${response.status} while ${purpose}.`,reason,hint,permissions].filter(Boolean).join(' '));
     error.status = response.status;
@@ -1355,6 +1356,53 @@ $('#restore').addEventListener('click', () => run(() => {
   status.textContent = 'Draft opened.';
 }));
 
+async function latestFile(path) {
+  const endpoint = contents(path);
+  try {
+    const file = await github(endpoint + '?ref=' + branch);
+    const text = file.content ? new TextDecoder().decode(Uint8Array.from(atob(file.content), c => c.charCodeAt(0)))
+      : await github(endpoint + '?ref=' + branch,{raw:true});
+    return {sha:file.sha,text};
+  } catch (error) {
+    if (error.status === 404) return undefined;
+    throw error;
+  }
+}
+
+function themeOnlyChange(base, edited) {
+  const strip = text => text.replace(themeLightPattern,'').replace(themeDarkPattern,'').replace(themeCustomPattern,'');
+  return strip(base) === strip(edited);
+}
+
+function mergeThemeBlock(remoteBlock, editedBlock) {
+  let merged = remoteBlock;
+  for (const match of editedBlock.matchAll(/--([\w-]+)\s*:\s*([^;}]+)/g)) {
+    const [, name, value] = match;
+    const variable = new RegExp('(--' + name + '\\s*:\\s*)[^;}]*');
+    merged = variable.test(merged)
+      ? merged.replace(variable, (_, prefix) => prefix + value.trim())
+      : merged.replace(/\s*\}$/, ';--' + name + ':' + value.trim() + '}');
+  }
+  return merged;
+}
+
+function mergeThemeChange(remote, edited) {
+  let merged = remote;
+  const light = edited.match(themeLightPattern)?.[0];
+  const dark = edited.match(themeDarkPattern)?.[0];
+  if (light) merged = merged.replace(themeLightPattern, block => mergeThemeBlock(block, light));
+  if (dark) merged = merged.replace(themeDarkPattern, block => mergeThemeBlock(block, dark));
+  const custom = edited.match(themeCustomPattern)?.[0];
+  if (custom) {
+    merged = themeCustomPattern.test(merged)
+      ? merged.replace(themeCustomPattern, () => custom)
+      : merged.replace(/\s*$/, '') + '\n' + custom + '\n';
+  } else {
+    merged = merged.replace(themeCustomPattern,'').replace(/\n{3,}/g,'\n\n');
+  }
+  return merged;
+}
+
 $('#publish').addEventListener('click', () => run(async () => {
   const file = upload.files[0];
   if (!file && !active.isText) throw new Error('Select a file to upload.');
@@ -1364,11 +1412,26 @@ $('#publish').addEventListener('click', () => run(async () => {
     status.textContent = 'Publishing cancelled.';
     return;
   }
-  const bytes = file ? new Uint8Array(await file.arrayBuffer()) : new TextEncoder().encode(source.value);
+  let text = source.value;
+  let sha = active.sha;
+  if (!file) {
+    const latest = await latestFile(active.path);
+    if (latest && latest.sha !== active.sha) {
+      if (latest.text === active.text) {
+        sha = latest.sha;
+      } else if (active.path === 'earth.css' && themeOnlyChange(active.text, text)) {
+        text = mergeThemeChange(latest.text, text);
+        sha = latest.sha;
+      } else {
+        throw new Error('This file changed on GitHub after you opened it. Reopen ' + active.path + ', then publish again.');
+      }
+    }
+  }
+  const bytes = file ? new Uint8Array(await file.arrayBuffer()) : new TextEncoder().encode(text);
   if (/\.(json|geojson)$/i.test(active.path)) JSON.parse(new TextDecoder().decode(bytes));
   if (bytes.length > 10_000_000) throw new Error('Files must be smaller than 10 MB.');
   const result = await github(active.endpoint,{method:'PUT',payload:{
-    branch,sha:active.sha,message:'Update ' + active.path + ' from Earth Explorer admin',content:base64(bytes),
+    branch,sha,message:'Update ' + active.path + ' from Earth Explorer admin',content:base64(bytes),
   }});
   try { localStorage.removeItem(draftKey()); } catch {}
   active.sha = result.content.sha;
