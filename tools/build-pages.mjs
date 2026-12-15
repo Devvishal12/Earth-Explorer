@@ -20,8 +20,10 @@ function loadModule(file, names) {
 const { topicSections, sectionPage } = loadModule('sections.js', ['topicSections', 'sectionPage']);
 const { topics } = loadModule('topics.js', ['topics']);
 
-const HEADER = `<header><div class="shell"><div class="bar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a><div class="atlas-header-actions"><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a class="topic-globe" href="globe.html">3D Globe</a></div></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>`;
-const FOOTER = `<footer><div class="shell">Earth Explorer · Source links are included with each entry.</div></footer>`;
+// The shared header and footer live in site-chrome.js and are injected into
+// these placeholders, so one edit updates every page.
+const HEADER = '<header data-site-header></header>';
+const FOOTER = '<footer data-site-footer></footer>';
 
 function extract(file, regex) {
   const html = readFileSync(join(ROOT, file), 'utf8');
@@ -52,7 +54,7 @@ function buildHub(topic) {
   return `<!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${meta.title} | Earth Explorer</title><script src="theme.js"></script>${cssLinks.join('')}<script type="module" src="earth.js"></script>${style}</head>
+<title>${meta.title} | Earth Explorer</title><script src="theme.js"></script>${cssLinks.join('')}<script type="module" src="site-chrome.js"></script><script type="module" src="earth.js"></script>${style}</head>
 <body data-topic="${topic}">
 ${HEADER}
 <main class="shell"><div class="page-head"><a class="back" href="./">← Earth Explorer</a><h1>${meta.title}</h1><p>${meta.summary}</p></div>
@@ -79,7 +81,7 @@ function buildArticlePage(topic, section) {
   return `<!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${section.title} | ${meta.title} | Earth Explorer</title><script src="theme.js"></script>${cssLinks.join('')}<script type="module" src="earth.js"></script>${style}</head>
+<title>${section.title} | ${meta.title} | Earth Explorer</title><script src="theme.js"></script>${cssLinks.join('')}<script type="module" src="site-chrome.js"></script><script type="module" src="earth.js"></script>${style}</head>
 <body data-topic="${topic}" data-section="${section.slug}">
 ${HEADER}
 <main class="shell"><div class="page-head"><a class="back" href="${topic}.html">← ${meta.title}</a><h1>${section.title}</h1><p>${section.summary}</p></div>

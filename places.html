@@ -3,13 +3,10 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>City directory | Earth Explorer</title>
-<script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="places.js"></script>
+<script src="theme.js"></script><script type="module" src="site-chrome.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="places.js"></script>
 </head>
-<body>
-<header class="atlas-masthead"><div class="shell atlas-bar">
-<a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a>
-<nav aria-label="Main navigation"><a href="./#atlas">Topics</a><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a href="globe.html">3D Globe</a></nav>
-</div></header>
+<body data-chrome="masthead" data-nav-topics="./#atlas" data-footer="places">
+<header class="atlas-masthead" data-site-header></header>
 <main class="shell place-directory">
 <div class="page-head"><p class="kicker">Explore by location</p><h1>City directory</h1><p>Choose a country, then a state or region, to explore its cities and towns.</p></div>
 <div class="place-filters">
@@ -23,6 +20,6 @@
 <div id="places-pagination" class="places-pagination" hidden><button id="places-previous" type="button">Previous</button><p id="places-page"></p><button id="places-next" type="button">Next</button></div>
 <p class="place-credit">City and region data from <a href="https://www.geonames.org/export/">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The catalog includes settlements with at least 500 people and smaller administrative seats recorded in the source.</p>
 </main>
-<footer><div class="shell">Earth Explorer · <a href="./">Home</a></div></footer>
+<footer data-site-footer></footer>
 </body>
 </html>

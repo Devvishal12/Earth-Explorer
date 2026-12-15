@@ -6,16 +6,13 @@
 <title>State or region profile | Earth Explorer</title>
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="vendor/MarkerCluster.css">
-<script src="theme.js"></script><link rel="stylesheet" href="earth.css">
+<script src="theme.js"></script><script type="module" src="site-chrome.js"></script><link rel="stylesheet" href="earth.css">
 <script defer src="vendor/leaflet.js"></script>
 <script defer src="vendor/leaflet.markercluster.js"></script>
 <script type="module" src="state-profile.js"></script>
 </head>
-<body class="city-profile-page">
-<header class="atlas-masthead"><div class="shell atlas-bar">
-<a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a>
-<nav aria-label="Main navigation"><a href="places.html">Cities</a><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a href="globe.html">3D Globe</a></nav>
-</div></header>
+<body class="city-profile-page" data-chrome="masthead" data-nav-cities="places.html" data-footer="state">
+<header class="atlas-masthead" data-site-header></header>
 <main class="shell city-profile-content">
 <div class="page-head"><a class="back" id="state-back" href="places.html">← Back to the city directory</a>
 <p class="kicker" id="state-country"></p><h1 id="state-title">State or region profile</h1><p id="state-status" role="status">Loading region…</p></div>
@@ -37,6 +34,6 @@
 <section id="places" class="city-section"><h2>Famous places</h2><p id="state-places-status">Loading places…</p><div id="state-places" class="city-place-grid"></div></section>
 </div>
 </main>
-<footer><div class="shell">Earth Explorer · <a href="https://www.geonames.org/export/">GeoNames city data</a> · <a href="https://www.naturalearthdata.com/">Natural Earth region identifiers</a></div></footer>
+<footer data-site-footer></footer>
 </body>
 </html>

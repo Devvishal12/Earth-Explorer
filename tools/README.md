@@ -22,6 +22,32 @@ npm i playwright && npx playwright install chromium
 node tools/smoke.mjs https://earth-eta-six.vercel.app
 ```
 
+## Shared chrome
+
+The header and footer used to be copy-pasted into every page, so changing the
+navigation meant editing 30+ files. They now live in `site-chrome.js` at the
+repository root. Every page ships an empty placeholder:
+
+```html
+<header data-site-header></header>
+<footer data-site-footer></footer>
+```
+
+and `site-chrome.js` fills them in. Edit that one file and every page updates.
+
+Pages choose their layout with attributes on `<body>`:
+
+| Attribute | Effect |
+| --- | --- |
+| `data-chrome="masthead"` | Use the wide masthead (dashboard, city pages) instead of the topic header. |
+| `data-nav-topics="…"` | Add a "Topics" link to the masthead. |
+| `data-nav-cities="…"` | Add a "Cities" link to the masthead. |
+| `data-nav-globe-label="…"` | Label for the globe link in the masthead. |
+| `data-footer="home\|places\|city\|state"` | Which footer text to use. |
+
+The topic navigation itself is still rendered by `earth.js` from `topics.js`, so
+adding a topic only needs a change there.
+
 ## Regenerating pages
 
 The hub pages and the `*-articles.html` pages are generated, but they keep each

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rock cycle explorer | Land & Geology | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="earth.js"></script><script type="module" src="land-rock.js"></script><style>
+<title>Rock cycle explorer | Land & Geology | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="site-chrome.js"></script><script type="module" src="earth.js"></script><script type="module" src="land-rock.js"></script><style>
 
   .land-controls{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:12px 0}
   .land-controls[hidden]{display:none}
@@ -41,7 +41,7 @@
 
 </style></head>
 <body data-topic="land" data-section="rock-explorer">
-<header><div class="shell"><div class="bar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a><div class="atlas-header-actions"><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a class="topic-globe" href="globe.html">3D Globe</a></div></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>
+<header data-site-header></header>
 <main class="shell"><div class="page-head"><a class="back" href="land.html">← Land & Geology</a><h1>Rock cycle explorer</h1><p>Follow one path through the rock cycle and explore rock samples.</p></div>
 <nav class="section-nav" id="section-nav" aria-label="Land & Geology sections"></nav>
 <section id="rock-explorer" aria-labelledby="rock-title">
@@ -68,7 +68,7 @@
   </article>
 </section>
 </main>
-<footer><div class="shell">Earth Explorer · Source links are included with each entry.</div></footer>
+<footer data-site-footer></footer>
 
 </body>
 </html>

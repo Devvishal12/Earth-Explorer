@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Seas & Oceans | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="earth.js"></script><style>
+<title>Seas & Oceans | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="site-chrome.js"></script><script type="module" src="earth.js"></script><style>
 
   .ocean-toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:12px 0}
   .ocean-toolbar label{display:grid;gap:4px;min-width:0;max-width:100%}
@@ -52,7 +52,7 @@
 
 </style></head>
 <body data-topic="sea">
-<header><div class="shell"><div class="bar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a><div class="atlas-header-actions"><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a class="topic-globe" href="globe.html">3D Globe</a></div></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>
+<header data-site-header></header>
 <main class="shell"><div class="page-head"><a class="back" href="./">← Earth Explorer</a><h1>Seas & Oceans</h1><p>Follow water from the surface to the deep ocean.</p></div>
 
 <nav class="topic-sections" aria-label="Seas & Oceans sections">
@@ -61,6 +61,6 @@
       <a class="topic-card" href="sea-articles.html"><h3>Seas & Oceans articles</h3><p>Curated reading on currents, reefs and the connected ocean.</p></a>
 </nav>
 </main>
-<footer><div class="shell">Earth Explorer · Source links are included with each entry.</div></footer>
+<footer data-site-footer></footer>
 </body>
 </html>

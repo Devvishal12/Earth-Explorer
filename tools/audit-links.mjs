@@ -83,3 +83,29 @@ for (const file of htmlFiles) {
 }
 
 console.log(`\n${htmlFiles.length} html files, ${checked} local refs, ${broken} broken`);
+
+// The shared chrome lives in a script, so its links are checked separately.
+const chrome = join(ROOT, 'site-chrome.js');
+if (existsSync(chrome)) {
+  const code = readFileSync(chrome, 'utf8');
+  for (const match of code.matchAll(/href\s*=\s*["']([^"']+)["']/g)) {
+    const href = match[1];
+    if (!href || /^(https?:|mailto:|tel:|data:|javascript:|#)/.test(href)) continue;
+    const [pathPart, hash] = href.split('#');
+    const clean = pathPart.split('?')[0];
+    if (!clean) continue;
+    const target = clean.startsWith('/') ? join(ROOT, clean) : resolve(ROOT, clean);
+    checked++;
+    if (!existsSync(target)) {
+      console.log(`BROKEN LINK site-chrome.js -> ${href}`);
+      broken++;
+    } else if (hash && target.endsWith('.html')) {
+      const targetIds = idsIn(readFileSync(target, 'utf8'));
+      if (!targetIds.has(hash)) {
+        console.log(`BROKEN CROSS-ANCHOR site-chrome.js -> ${href}`);
+        broken++;
+      }
+    }
+  }
+  console.log(`site-chrome.js included, ${broken} broken in total`);
+}

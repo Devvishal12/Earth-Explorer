@@ -8,18 +8,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script src="theme.js"></script><link rel="stylesheet" href="earth.css?v=globe-black"><link rel="stylesheet" href="dashboard.css?v=globe-black">
-<script type="module" src="earth.js"></script>
+<script type="module" src="site-chrome.js"></script><script type="module" src="earth.js"></script>
 <script type="module" src="country-search.js"></script>
 <script type="module" src="dashboard.js"></script>
 </head>
-<body class="atlas-home">
+<body class="atlas-home" data-chrome="masthead" data-nav-topics="#atlas" data-nav-cities="places.html" data-nav-globe-label="Open 3D globe" data-footer="home">
 <a class="skip" href="#main">Skip to content</a>
-<header class="atlas-masthead">
-  <div class="shell atlas-bar">
-    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a>
-    <nav aria-label="Main navigation"><a href="#atlas">Topics</a><a href="places.html">Cities</a><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a href="globe.html">Open 3D globe</a></nav>
-  </div>
-</header>
+<header class="atlas-masthead" data-site-header></header>
 <main id="main">
   <section class="photo-hero" aria-labelledby="home-title">
     <div class="shell photo-hero-inner">
@@ -444,6 +439,6 @@
     <div class="globe-banner"><div><h2>See Earth in 3D</h2><p>Spin the globe and select a country to open its profile.</p></div><a href="globe.html">Open 3D Globe</a></div>
   </section>
 </main>
-<footer><div class="shell">Earth Explorer · <a href="globe.html">3D Globe</a> · <a href="#atlas">Topics</a> · <a href="places.html">Cities</a></div></footer>
+<footer data-site-footer></footer>
 </body>
 </html>
