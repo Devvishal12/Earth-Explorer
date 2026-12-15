@@ -2,6 +2,11 @@ import {mountEmpireMap} from './history-empire-map.js';
 import {empireReadingURL} from './history-reading.js';
 import {formatYear} from './history-boundaries.js';
 import {places,polities,routes} from './history-explorer-data.js';
+import {isPlaceBlocked} from './site-blocks.js';
+
+const visiblePlaces = places.filter(([name]) => !isPlaceBlocked(name));
+const visibleRoutes = routes.filter(([name]) => !isPlaceBlocked(name));
+const visiblePolities = polities.filter(polity => !isPlaceBlocked(polity.name));
 
 const get = id => document.getElementById('history-' + id);
 
@@ -29,9 +34,9 @@ function mountNetwork(L,map) {
   const toggle = get('network-layer');
   const detail = get('network-detail');
   const layer = L.layerGroup();
-  const entries = [...places,...routes];
+  const entries = [...visiblePlaces,...visibleRoutes];
   const shapes = entries.map(([name,position],index) => {
-    const shape = index < places.length
+    const shape = index < visiblePlaces.length
       ? L.circleMarker(position,{radius:6,color:'#153038',weight:1.5,fillColor:'#83ead7',fillOpacity:1})
       : L.polyline(position,{color:'#82ecdd',weight:4,dashArray:'7 6'});
     picker.add(new Option(name,String(index)));
@@ -46,7 +51,7 @@ function mountNetwork(L,map) {
     if (!center) return;
     toggle.checked = true;
     layer.addTo(map);
-    if (index < places.length) map.setView(position,5);
+    if (index < visiblePlaces.length) map.setView(position,5);
     else map.fitBounds(shapes[index].getBounds(),{padding:[22,22],maxZoom:5});
   }
 
@@ -81,7 +86,7 @@ function mountStories(map,selectBoundaryYear) {
   }
 
   function chooseStory(updateMap) {
-    const polity = polities[Number(picker.value)];
+    const polity = visiblePolities[Number(picker.value)];
     chapters.replaceChildren(...polity.chapters.map(([year,title],index) => {
       const button = node('button',formatYear(year) + ' · ' + title);
       button.type = 'button';
@@ -91,7 +96,7 @@ function mountStories(map,selectBoundaryYear) {
     renderChapter(polity,0,updateMap);
   }
 
-  picker.replaceChildren(...polities.map(({name},index) => new Option(name,String(index))));
+  picker.replaceChildren(...visiblePolities.map(({name},index) => new Option(name,String(index))));
   picker.addEventListener('change',() => chooseStory(true));
   chooseStory(false);
 }
@@ -101,8 +106,8 @@ function mountEmpireComparison(L,atlasData) {
   const catalogStatus = get('empire-catalog-status');
   const selected = [37,1];
   const years = [null,null];
-  const editorial = new Map(polities.map(polity => [polity.id,polity]));
-  let catalog = polities;
+  const editorial = new Map(visiblePolities.map(polity => [polity.id,polity]));
+  let catalog = visiblePolities;
   let byId = editorial;
   const normalize = value => value.normalize('NFKD').replace(/\p{Mark}/gu,'').toLowerCase();
   const pickers = ['first','second'].map((side,index) => {
@@ -232,7 +237,7 @@ function mountEmpireComparison(L,atlasData) {
     }
   });
 
-  get('evidence').replaceChildren(...polities.map(polity => {
+  get('evidence').replaceChildren(...visiblePolities.map(polity => {
     const card = node('article');
     card.className = 'history-detail';
     const sources = node('ul');

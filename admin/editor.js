@@ -1,3 +1,5 @@
+import {parseLiteral, locateDataset, toValue, serialize, serializeCompact, addToArray, removeFromArray, jsQuote} from './data-literal.js';
+
 const $ = selector => document.querySelector(selector);
 const repo = 'Devvishal12/Earth-Explorer';
 const repository = '/repos/' + repo;
@@ -265,6 +267,7 @@ function renderSetting(path) {
 }
 
 function renderEntries(path) {
+  if (renderDataEditor(path)) return;
   const panel = $('#entries');
   panel.replaceChildren();
   panel.hidden = !['topics.js','index.html'].includes(path);
@@ -540,3 +543,404 @@ $('#remove').addEventListener('click', () => run(async () => {
   status.textContent = 'Deleted ' + active.path + ' from main. Git history retains the previous version.';
   active = undefined;
 }));
+// ---------------------------------------------------------------------------
+// Map and place data editor
+// Edits the records in the site's map data files: add, change or remove a
+// place. Each change touches only that record's text in the source.
+// ---------------------------------------------------------------------------
+
+const datasets = {
+  'ocean-places.js': [
+    {name: 'places', label: 'Ocean and sea places'},
+  ],
+  'land-geology-data.js': [
+    {name: 'landforms', label: 'Landforms'},
+    {name: 'rockSamples', label: 'Rock samples'},
+  ],
+  'landform-map.js': [
+    {name: 'mountains', label: 'Mountains', columns: ['Name', 'Latitude', 'Longitude', 'Elevation in metres', 'Range', 'Location', 'Britannica article slug']},
+    {name: 'riverStops', label: 'Ganga river stops', columns: ['Name', 'Latitude', 'Longitude', 'Description']},
+  ],
+  'history-explorer-data.js': [
+    {name: 'places', label: 'History map places', columns: ['Name', 'Point [lat, lng]', 'Description', 'Source [label, URL]']},
+    {name: 'routes', label: 'History map routes', columns: ['Name', 'Points [[lat, lng], ...]', 'Description', 'Source [label, URL]']},
+    {name: 'polities', label: 'Polities'},
+  ],
+  'local-art-data.js': [
+    {name: 'traditions', label: 'Local art traditions'},
+  ],
+  'assets/atlas-volcanoes.json': [
+    {name: 'volcanoes', label: 'Volcanoes', json: true},
+  ],
+  'assets/world-festivals.json': [
+    {name: null, label: 'World festivals', json: true},
+  ],
+  'assets/india-festivals.json': [
+    {name: null, label: 'India festivals', json: true},
+  ],
+  'assets/history-empires.json': [
+    {name: null, label: 'History empires', json: true},
+  ],
+};
+
+const dataState = {path: '', group: 0, item: 0};
+
+function renderDataEditor(path) {
+  const panel = $('#entries');
+  if (!panel) return false;
+  if (path === 'site-blocks.js') {
+    renderBlocks(panel);
+    return true;
+  }
+  const groups = datasets[path];
+  if (!groups) return false;
+  renderDataset(panel, path, groups);
+  return true;
+}
+
+function renderBlocks(panel) {
+  panel.replaceChildren();
+  panel.hidden = false;
+  panel.dataset.mode = 'blocks';
+  const config = [
+    ['blockedPlaces', 'Blocked places', 'Place names stay hidden on every map and place list. One name per line.'],
+    ['blockedArticles', 'Blocked articles', 'Article titles stay hidden on topic pages. One title per line.'],
+    ['blockedPages', 'Blocked pages', 'Page file names send visitors back to the home page. Example: geography-world-atlas.html'],
+  ];
+  const fields = config.map(([name, label, help]) => {
+    let values = [];
+    try { values = toValue(locateDataset(source.value, {name})); } catch { values = []; }
+    const wrapper = document.createElement('label');
+    wrapper.textContent = label;
+    const note = document.createElement('span');
+    note.className = 'muted';
+    note.textContent = help;
+    const area = document.createElement('textarea');
+    area.className = 'record-list';
+    area.value = (Array.isArray(values) ? values : []).map(String).join('\n');
+    wrapper.append(note, area);
+    panel.append(wrapper);
+    return {name, area};
+  });
+  const actions = document.createElement('div');
+  actions.className = 'admin-row';
+  const apply = document.createElement('button');
+  apply.type = 'button';
+  apply.textContent = 'Apply blocked lists to draft';
+  apply.addEventListener('click', () => run(() => {
+    const listOf = field => field.area.value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    const arrayText = field => {
+      const items = listOf(field).map(name => '  ' + jsQuote(name) + ',');
+      return items.length ? '\n' + items.join('\n') + '\n' : '';
+    };
+    source.value = [
+      '// Managed from /admin "Blocked lists". Names in these lists stay hidden on',
+      '// the site: places disappear from maps and lists, articles disappear from topic',
+      '// pages, and blocked pages send visitors back to the home page.',
+      '',
+      'export const blockedPlaces = [' + arrayText(fields[0]) + '];',
+      '',
+      'export const blockedArticles = [' + arrayText(fields[1]) + '];',
+      '',
+      'export const blockedPages = [' + arrayText(fields[2]) + '];',
+      '',
+      'export function isPlaceBlocked(name) {',
+      '  return blockedPlaces.includes(name);',
+      '}',
+      '',
+      'export function isArticleBlocked(title) {',
+      '  return blockedArticles.includes(title);',
+      '}',
+      '',
+      'export function isPageBlocked(path) {',
+      '  return blockedPages.includes(path);',
+      '}',
+      '',
+    ].join('\n');
+    status.textContent = 'Blocked lists updated in the editor. Save as a draft or publish when ready.';
+  }));
+  actions.append(apply);
+  panel.append(actions);
+}
+
+function recordTitle(value) {
+  if (value === null || value === undefined) return '(empty)';
+  if (Array.isArray(value)) return value.length ? String(value[0]) : '(empty)';
+  if (typeof value === 'object') {
+    for (const key of ['name', 'title', 'id', 'state']) {
+      if (typeof value[key] === 'string' && value[key]) return value[key];
+    }
+    return '(record)';
+  }
+  return String(value);
+}
+
+function blankValue(value) {
+  if (Array.isArray(value)) return [];
+  if (typeof value === 'number') return 0;
+  if (typeof value === 'boolean') return false;
+  if (value && typeof value === 'object' && value.constructor?.name !== 'Raw') return {};
+  return '';
+}
+
+function unionKeys(records) {
+  const keys = [];
+  for (const record of records) {
+    if (record && typeof record === 'object' && !Array.isArray(record) && record.constructor?.name !== 'Raw') {
+      for (const key of Object.keys(record)) if (!keys.includes(key)) keys.push(key);
+    }
+  }
+  return keys;
+}
+
+function templateRecord(records) {
+  const first = records[0];
+  if (Array.isArray(first)) return first.map(blankValue);
+  if (first && typeof first === 'object' && first.constructor?.name !== 'Raw') {
+    const template = {};
+    for (const key of unionKeys(records)) {
+      const sample = records.find(record => record && typeof record === 'object' && key in record && record[key] !== undefined);
+      template[key] = blankValue(sample ? sample[key] : undefined);
+    }
+    return template;
+  }
+  return '';
+}
+
+function fieldSpecs(record, records, group) {
+  if (Array.isArray(record)) {
+    const count = Math.max(record.length, group.columns?.length || 0);
+    return Array.from({length: count}, (_, index) => ({
+      key: index,
+      label: group.columns?.[index] || 'Field ' + (index + 1),
+    }));
+  }
+  if (record && typeof record === 'object' && record.constructor?.name !== 'Raw') {
+    return Object.keys(record).map(key => ({key, label: key}));
+  }
+  return [{key: null, label: group.valueLabel || 'Value'}];
+}
+
+function valueAt(record, key) {
+  if (key === null) return record;
+  if (Array.isArray(record)) return record[key];
+  return record?.[key];
+}
+
+function buildFieldInput(value, json) {
+  if (typeof value === 'boolean') {
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.checked = value;
+    input.dataset.kind = 'boolean';
+    return input;
+  }
+  if (typeof value === 'number') {
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.step = 'any';
+    input.value = String(value);
+    input.dataset.kind = 'number';
+    return input;
+  }
+  if (typeof value === 'string') {
+    if (value.length > 140 || value.includes('\n')) {
+      const area = document.createElement('textarea');
+      area.className = 'record-text';
+      area.value = value;
+      area.dataset.kind = 'string';
+      return area;
+    }
+    const input = document.createElement('input');
+    input.value = value;
+    input.dataset.kind = 'string';
+    return input;
+  }
+  const input = document.createElement('input');
+  input.value = value === undefined ? '' : serializeCompact(value, json);
+  input.dataset.kind = 'literal';
+  return input;
+}
+
+function readFieldInput(input, label) {
+  const kind = input.dataset.kind;
+  if (kind === 'boolean') return input.checked;
+  if (kind === 'number') {
+    const number = Number(input.value);
+    if (input.value.trim() === '' || !Number.isFinite(number)) throw new Error('Enter a number for ' + label + '.');
+    return number;
+  }
+  if (kind === 'string') return input.value;
+  const text = input.value.trim();
+  if (!text) return '';
+  try {
+    return toValue(parseLiteral(text));
+  } catch (error) {
+    throw new Error('Invalid value for ' + label + ': ' + error.message);
+  }
+}
+
+function validateRecord(value) {
+  if (Array.isArray(value)) {
+    if (!String(value[0] ?? '').trim()) throw new Error('Enter a name in the first field.');
+    return;
+  }
+  if (value && typeof value === 'object') {
+    for (const key of ['name', 'title']) {
+      if (key in value && (value[key] === '' || value[key] === null)) {
+        throw new Error('Enter a ' + key + ' for this record.');
+      }
+    }
+  }
+}
+
+function renderDataset(panel, path, groups) {
+  if (dataState.path !== path) {
+    dataState.path = path;
+    dataState.group = 0;
+    dataState.item = 0;
+  }
+  let nodes;
+  try {
+    nodes = groups.map(group => locateDataset(source.value, group));
+  } catch (error) {
+    panel.replaceChildren();
+    panel.hidden = false;
+    panel.dataset.mode = 'dataset';
+    panel.append(Object.assign(document.createElement('p'), {
+      className: 'muted',
+      textContent: 'This file could not open in the map data editor: ' + error.message + ' Use the source editor below instead.',
+    }));
+    return;
+  }
+  const groupIndex = Math.min(dataState.group, groups.length - 1);
+  const group = groups[groupIndex];
+  const arrayNode = nodes[groupIndex];
+  panel.replaceChildren();
+  panel.hidden = false;
+  panel.dataset.mode = 'dataset';
+  if (arrayNode.kind !== 'array') {
+    panel.append(Object.assign(document.createElement('p'), {
+      className: 'muted',
+      textContent: 'This dataset is not a list. Use the source editor below to change it.',
+    }));
+    return;
+  }
+  const nodesList = arrayNode.items;
+  const records = nodesList.map(toValue);
+  dataState.group = groupIndex;
+  if (typeof dataState.item === 'number' && dataState.item >= records.length) {
+    dataState.item = records.length ? records.length - 1 : 'new';
+  }
+  if (!records.length) dataState.item = 'new';
+
+  const controls = document.createElement('div');
+  controls.className = 'admin-row';
+  const groupSelect = document.createElement('select');
+  groupSelect.setAttribute('aria-label', 'Map dataset');
+  groups.forEach((item, index) => groupSelect.add(new Option(item.label, index)));
+  groupSelect.value = String(groupIndex);
+  groupSelect.addEventListener('change', () => {
+    dataState.group = Number(groupSelect.value);
+    dataState.item = 0;
+    renderEntries(path);
+  });
+  const itemSelect = document.createElement('select');
+  itemSelect.setAttribute('aria-label', 'Place record');
+  itemSelect.add(new Option('New item', 'new'));
+  records.forEach((record, index) => itemSelect.add(new Option((index + 1) + '. ' + recordTitle(record), index)));
+  itemSelect.value = String(dataState.item);
+  itemSelect.addEventListener('change', () => {
+    dataState.item = itemSelect.value === 'new' ? 'new' : Number(itemSelect.value);
+    renderEntries(path);
+  });
+  controls.append(groupSelect, itemSelect);
+  panel.append(controls);
+
+  const isNew = dataState.item === 'new';
+  const record = isNew ? templateRecord(records) : records[dataState.item];
+  const specs = fieldSpecs(record, records, group);
+
+  const fieldsBox = document.createElement('div');
+  fieldsBox.className = 'record-fields';
+  panel.append(fieldsBox);
+  const fields = specs.map(spec => {
+    const field = document.createElement('label');
+    field.textContent = spec.label;
+    const input = buildFieldInput(valueAt(record, spec.key), Boolean(group.json));
+    field.append(input);
+    fieldsBox.append(field);
+    return {input, spec};
+  });
+
+  const collect = () => {
+    let base = record;
+    if (Array.isArray(base)) base = [...base];
+    else if (base && typeof base === 'object') base = {...base};
+    else base = {};
+    for (const field of fields) {
+      const value = readFieldInput(field.input, field.spec.label);
+      if (field.spec.key === null) base = value;
+      else base[field.spec.key] = value;
+    }
+    validateRecord(base);
+    return base;
+  };
+
+  const actions = document.createElement('div');
+  actions.className = 'admin-row';
+
+  if (isNew) {
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.textContent = 'Add item to draft';
+    add.addEventListener('click', () => run(() => {
+      const fresh = locateDataset(source.value, group);
+      if (fresh.kind !== 'array') throw new Error('The file changed. Reopen it and try again.');
+      const value = collect();
+      const text = serialize(value, {json: Boolean(group.json), level: 1});
+      source.value = addToArray(source.value, fresh, text);
+      dataState.item = fresh.items.length;
+      renderEntries(path);
+      status.textContent = 'New item added in the editor. Save as a draft or publish when ready.';
+    }));
+    actions.append(add);
+  } else {
+    const apply = document.createElement('button');
+    apply.type = 'button';
+    apply.textContent = 'Apply item to draft';
+    apply.addEventListener('click', () => run(() => {
+      const fresh = locateDataset(source.value, group);
+      if (fresh.kind !== 'array' || !fresh.items[dataState.item]) {
+        throw new Error('The record no longer exists. Reopen the file and try again.');
+      }
+      const node = fresh.items[dataState.item];
+      const value = collect();
+      const text = serialize(value, {json: Boolean(group.json), level: 1});
+      source.value = source.value.slice(0, node.start) + text + source.value.slice(node.end);
+      renderEntries(path);
+      status.textContent = 'Item updated in the editor. Save as a draft or publish when ready.';
+    }));
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = 'Remove item from draft';
+    remove.addEventListener('click', () => run(() => {
+      const fresh = locateDataset(source.value, group);
+      if (fresh.kind !== 'array' || !fresh.items[dataState.item]) {
+        throw new Error('Choose an existing item to remove.');
+      }
+      const total = fresh.items.length;
+      source.value = removeFromArray(source.value, fresh.items[dataState.item]);
+      dataState.item = Math.max(0, Math.min(dataState.item, total - 2));
+      renderEntries(path);
+      status.textContent = 'Item removed from the draft. Save a draft or publish when ready.';
+    }));
+    actions.append(apply, remove);
+  }
+  panel.append(actions);
+
+  const note = document.createElement('p');
+  note.className = 'muted';
+  note.textContent = 'Changes stay in the editor until you save a draft or publish. Blocked names are managed in Blocked lists (site-blocks.js).';
+  panel.append(note);
+}

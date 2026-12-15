@@ -1,5 +1,9 @@
 import {landforms, photos, rockSamples} from './land-geology-data.js';
 import {getPlaceData} from './place-data.js';
+import {isPlaceBlocked} from './site-blocks.js';
+
+const visibleLandforms = landforms.filter(place => !isPlaceBlocked(place.name));
+const visibleRocks = rockSamples.filter(rock => !isPlaceBlocked(rock.name));
 
 const byId = id => document.getElementById(id);
 const region = byId('land-region');
@@ -76,7 +80,7 @@ function updateLandforms() {
   showProfile(null);
   layer?.clearLayers();
   markers.clear();
-  const visible = landforms.filter(place => {
+  const visible = visibleLandforms.filter(place => {
     const regions = place.regions[region.value];
     return (!region.value || regions) && (!state.value || regions?.includes(state.value))
       && (!type.value || place.type === type.value);
@@ -99,12 +103,12 @@ function updateLandforms() {
   map.fitBounds(visible.map(mapPoint), {padding:[26,26], maxZoom:5, animate});
 }
 
-picker.addEventListener('change', () => showProfile(landforms.find(place => place.name === picker.value)));
+picker.addEventListener('change', () => showProfile(visibleLandforms.find(place => place.name === picker.value)));
 const sorted = values => [...new Set(values)].sort((a,b) => a.localeCompare(b,'en'));
-region.append(...sorted(landforms.flatMap(place => Object.keys(place.regions))).map(name => new Option(name, name)));
-type.append(...sorted(landforms.flatMap(place => place.type)).map(name => new Option(name, name)));
+region.append(...sorted(visibleLandforms.flatMap(place => Object.keys(place.regions))).map(name => new Option(name, name)));
+type.append(...sorted(visibleLandforms.flatMap(place => place.type)).map(name => new Option(name, name)));
 function updateStates() {
-  const regions = sorted(landforms.flatMap(place => place.regions[region.value] ?? []));
+  const regions = sorted(visibleLandforms.flatMap(place => place.regions[region.value] ?? []));
   state.replaceChildren(new Option('All states and regions', ''), ...regions.map(name => new Option(name, name)));
   state.disabled = !regions.length;
   updateLandforms();
@@ -250,7 +254,7 @@ byId('rock-map-clear').addEventListener('click', () => showRockLocations(null));
 
 const requestedRock = new URLSearchParams(location.search).get('rock');
 if (requestedRock) {
-  const rock = rockSamples.find(sample => sample.name === requestedRock);
+  const rock = visibleRocks.find(sample => sample.name === requestedRock);
   if (rock) {
     showRockLocations(rock);
     status.textContent = `${rock.name} locations are shown on the map.`;

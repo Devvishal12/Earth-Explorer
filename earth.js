@@ -1,4 +1,5 @@
 import {topics} from './topics.js';
+import {isArticleBlocked} from './site-blocks.js';
 import {topicSections, sectionPage} from './sections.js';
 
 const $ = selector => document.querySelector(selector);
@@ -93,7 +94,7 @@ if (topic) {
       document.body.classList.add('atlas-entering');
     }
   }
-  $('#entries')?.replaceChildren(...topic.entries.map(([title,group,description,source],index)=>{
+  $('#entries')?.replaceChildren(...topic.entries.filter(([title])=>!isArticleBlocked(title)).map(([title,group,description,source],index)=>{
     const item = node('article',null,'entry');
     item.id = 'entry-' + index;
     const link = node('a','Read source ↗');
@@ -283,7 +284,7 @@ if (search) {
       if (document.activeElement?.pathname !== history.state?.atlasReturn?.path) restoreAtlas(event);
     }));
   }
-  const allEntries = records.flatMap(([slug,section])=>section.entries.map(([title,group,description],index)=>({
+  const allEntries = records.flatMap(([slug,section])=>section.entries.filter(([title])=>!isArticleBlocked(title)).map(([title,group,description],index)=>({
     title,group,description,section:section.title,href:sectionPage(slug,'articles') + '#entry-' + index
   })));
   search.addEventListener('input',()=>{

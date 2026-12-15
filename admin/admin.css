@@ -4,6 +4,9 @@ main {padding-block:32px}
 label {display:grid;gap:5px}
 input,select,textarea,button {font:inherit;color:var(--ink);background:var(--surface-alt);border:1px solid var(--field-line);border-radius:5px;padding:8px;max-width:100%}
 textarea {width:100%;min-height:25rem;font: .88rem/1.55 monospace}
+#entries textarea.record-list {min-height:9rem}
+#entries textarea.record-text {min-height:6rem}
+.record-fields {display:grid;gap:10px;margin:12px 0}
 #status {overflow-wrap:anywhere}
 .muted {color:var(--muted)}
 .admin-source {margin:12px 0}
@@ -21,5 +24,6 @@ textarea {width:100%;min-height:25rem;font: .88rem/1.55 monospace}
 .admin-topic span {font-size:.85rem;color:var(--muted)}
 .admin-files {display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .admin-files button {text-align:left}
+.admin-view {display:inline-flex;align-items:center;padding:8px 4px;font-size:.9rem}
 .admin-head {display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between}
 .admin-nav {display:flex;flex-wrap:wrap;gap:14px;margin:10px 0;font-size:.9rem}

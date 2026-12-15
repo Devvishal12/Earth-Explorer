@@ -1,4 +1,7 @@
 import {rockSamples} from './land-geology-data.js';
+import {isPlaceBlocked} from './site-blocks.js';
+
+const visibleRocks = rockSamples.filter(rock => !isPlaceBlocked(rock.name));
 
 const byId = id => document.getElementById(id);
 const animate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -86,7 +89,7 @@ function showSample(rock) {
 }
 
 samplePhoto.addEventListener('error', () => { sampleFigure.hidden = true; });
-for (const rock of rockSamples) {
+for (const rock of visibleRocks) {
   const item = document.createElement('li');
   const button = document.createElement('button');
   button.type = 'button';
@@ -101,6 +104,6 @@ for (const rock of rockSamples) {
 
 const requestedRock = new URLSearchParams(location.search).get('rock');
 if (requestedRock) {
-  const rock = rockSamples.find(sample => sample.name === requestedRock);
+  const rock = visibleRocks.find(sample => sample.name === requestedRock);
   if (rock) showSample(rock);
 }

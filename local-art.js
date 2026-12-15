@@ -1,4 +1,7 @@
 import { traditions } from './local-art-data.js';
+import { isPlaceBlocked } from './site-blocks.js';
+
+const visibleTraditions = traditions.filter(entry => !isPlaceBlocked(entry.name));
 
 const filters = document.querySelector('#local-art-filters');
 const country = document.querySelector('#local-art-country');
@@ -6,7 +9,7 @@ const region = document.querySelector('#local-art-region');
 const bihar = document.querySelector('#local-art-bihar');
 const results = document.querySelector('#local-art-results');
 const status = document.querySelector('#local-art-status');
-const catalog = [...traditions, {country: 'India', region: 'Bihar'}];
+const catalog = [...visibleTraditions, {country: 'India', region: 'Bihar'}];
 const sortedUnique = values => [...new Set(values)].sort((a, b) => a.localeCompare(b, 'en'));
 
 function element(tag, text) {
@@ -54,7 +57,7 @@ function profile(entry) {
 }
 
 function render() {
-  const matches = traditions.filter(entry =>
+  const matches = visibleTraditions.filter(entry =>
     (!country.value || entry.country === country.value) &&
     (!region.value || entry.region === region.value));
   const showBihar = (!country.value || country.value === 'India') &&

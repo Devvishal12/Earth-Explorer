@@ -1,4 +1,5 @@
 import {getPlaceData} from './place-data.js';
+import {isPlaceBlocked} from './site-blocks.js';
 
 const festivalSearch = document.getElementById('festival-search');
 const festivalCountry = document.getElementById('festival-country');
@@ -246,7 +247,7 @@ festivalState.addEventListener('change',() => {
 const calendarData = ['india-festivals.json','world-festivals.json'];
 Promise.allSettled(calendarData.map(file => getPlaceData(file))).then(results => {
   results.forEach(result => {
-    if (result.status === 'fulfilled') result.value.forEach(addFestival);
+    if (result.status === 'fulfilled') result.value.filter(record => !isPlaceBlocked(record.name)).forEach(addFestival);
   });
   for (const [control,options] of [[festivalCountry,calendarCountries],[festivalState,calendarStates]]) {
     control.append(...[...options].sort((a,b) => a[1].localeCompare(b[1]))

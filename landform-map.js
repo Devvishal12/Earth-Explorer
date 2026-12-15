@@ -1,4 +1,5 @@
 import {getPlaceData} from './place-data.js';
+import {isPlaceBlocked} from './site-blocks.js';
 
 const mountains = [
   ['Mount Everest', 27.9881, 86.925, 8848.86, 'Himalayas', 'Nepal–China border', 'Mount-Everest'],
@@ -51,6 +52,7 @@ export function addLandformLayers(L, map) {
   let riverRequest;
 
   for (const [name, lat, lng, elevation, range, location, article] of mountains) {
+    if (isPlaceBlocked(name)) continue;
     const marker = document.createElement('span');
     marker.className = 'geo-mountain-mark';
     const icon = L.divIcon({html:marker, className:'geo-mountain-icon', iconSize:[18,18], iconAnchor:[9,9]});
@@ -73,6 +75,7 @@ export function addLandformLayers(L, map) {
           .bindPopup(popupContent('Ganga (Ganges)', 'The highlighted route follows the Alaknanda headwater, the Ganga main channel and parts of the delta. The Gaumukh marker locates the Bhagirathi headwater.'),
             {className:'geo-plate-popup'}).addTo(riverLayer);
         for (const [name, lat, lng, detail] of riverStops) {
+          if (isPlaceBlocked(name)) continue;
           const icon = L.divIcon({className:'geo-river-stop', iconSize:[13,13], iconAnchor:[6,6]});
           L.marker([lat,lng], {icon, title:name, alt:name})
             .bindPopup(popupContent(name,detail), {className:'geo-plate-popup'}).addTo(riverLayer);

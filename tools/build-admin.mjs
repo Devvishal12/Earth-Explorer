@@ -19,6 +19,16 @@ function loadModule(file, names) {
 const { topicSections, sectionPage } = loadModule('sections.js', ['topicSections', 'sectionPage']);
 const { topics } = loadModule('topics.js', ['topics']);
 
+const topicDatasets = {
+  geography: [['landform-map.js', 'Mountains and Ganga river stops'], ['assets/atlas-volcanoes.json', 'Volcanoes']],
+  history: [['history-explorer-data.js', 'History places, routes and polities'], ['assets/history-empires.json', 'History empires']],
+  politics: [],
+  culture: [['local-art-data.js', 'Local art traditions'], ['assets/world-festivals.json', 'World festivals'], ['assets/india-festivals.json', 'India festivals']],
+  sea: [['ocean-places.js', 'Ocean and sea places']],
+  land: [['land-geology-data.js', 'Landforms and rock samples'], ['landform-map.js', 'Mountains and Ganga river stops']],
+  mysteries: [],
+};
+
 const escapeHtml = text => text
   .replace(/&/g, '&amp;')
   .replace(/</g, '&lt;')
@@ -34,6 +44,19 @@ function buildPage(topic) {
   const sectionButtons = sections.map(section =>
     `        <button data-file="${sectionPage(topic, section.slug)}">${escapeHtml(section.title)}</button>`
   ).join('\n');
+  const datasets = topicDatasets[topic] ?? [];
+  const dataButtons = datasets.map(([file, label]) =>
+    `        <button data-file="${file}">${escapeHtml(label)}</button>`
+  ).join('\n');
+  const dataSection = datasets.length ? `    <section id="topic-data" aria-labelledby="topic-data-heading">
+      <h2 id="topic-data-heading">${title} map data</h2>
+      <p class="muted">Add, edit or remove the places shown on this topic’s maps.</p>
+      <div class="admin-files">
+${dataButtons}
+      </div>
+    </section>
+` : '';
+  const dataLink = datasets.length ? `\n      <a href="#topic-data">Map data</a>` : '';
 
   return `<!doctype html>
 <html lang="en">
@@ -58,7 +81,7 @@ function buildPage(topic) {
   <p id="status" role="status" aria-live="polite"></p>
   <section id="workspace" class="admin-panel" hidden aria-label="${title} editor">
     <nav class="admin-nav" aria-label="Admin sections">
-      <a href="#topic-files">${title} pages</a>
+      <a href="#topic-files">${title} pages</a>${dataLink}
       <a href="#topic-articles">Articles</a>
       <a href="#open">Open a file</a>
     </nav>
@@ -71,7 +94,7 @@ function buildPage(topic) {
 ${sectionButtons}
       </div>
     </section>
-    <section id="topic-articles" aria-labelledby="topic-articles-heading">
+    ${dataSection}    <section id="topic-articles" aria-labelledby="topic-articles-heading">
       <h2 id="topic-articles-heading">${title} articles</h2>
       <p class="muted">These articles appear on the ${title} pages of the site.</p>
       <div class="admin-files">

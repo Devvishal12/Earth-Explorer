@@ -1,5 +1,6 @@
 import {topics} from './topics.js';
 import {getPlaceData} from './place-data.js';
+import {isArticleBlocked} from './site-blocks.js';
 
 const earth = document.getElementById('dashboard-earth');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -132,11 +133,12 @@ const topicCards = [...document.querySelectorAll('#earth-cards .tile')].map(card
   const topic = topics[slug];
   const copy = card.querySelector('.tile-copy');
   const metadata = document.createElement('p');
-  const words = topic.entries.map(([, , description]) => description).join(' ').split(/\s+/).length;
+  const entries = topic.entries.filter(([title]) => !isArticleBlocked(title));
+  const words = entries.map(([, , description]) => description).join(' ').split(/\s+/).length;
   metadata.className = 'atlas-card-meta';
   metadata.textContent = `${topic.title} · ${Math.max(1, Math.ceil(words / 200))} min read`;
   copy.prepend(metadata);
-  return {card, terms:[topic.title, topic.summary, ...topic.entries.flatMap(entry => entry.slice(0,3))].join(' ').toLowerCase()};
+  return {card, terms:[topic.title, topic.summary, ...entries.flatMap(entry => entry.slice(0,3))].join(' ').toLowerCase()};
 });
 articleSearch.addEventListener('input', () => {
   const terms = articleSearch.value.trim().toLowerCase().split(/\s+/).filter(Boolean);

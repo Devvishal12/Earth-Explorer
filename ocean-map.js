@@ -2,6 +2,7 @@ import {places} from './ocean-places.js';
 import {getPlaceData} from './place-data.js';
 import {addMonsoonCurrents} from './monsoon-currents.js';
 import {addMarineLife} from './marine-life.js';
+import {isPlaceBlocked} from './site-blocks.js';
 
 const byId = id => document.getElementById('ocean-' + id);
 const picker = byId('place');
@@ -92,7 +93,7 @@ function showView(india) {
   layer?.clearLayers();
   markers.clear();
 
-  const visible = places.filter(place => india ? place.india : place.group !== 'Indian coastal states and territories');
+  const visible = places.filter(place => !isPlaceBlocked(place.name) && (india ? place.india : place.group !== 'Indian coastal states and territories'));
   const groups = new Map();
   for (const place of visible) {
     if (!groups.has(place.group)) {

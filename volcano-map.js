@@ -1,4 +1,5 @@
 import {getPlaceData, normalizePlaceName} from './place-data.js';
+import {isPlaceBlocked} from './site-blocks.js';
 
 export function addVolcanoLayer(L, map) {
   const toggle = document.getElementById('geo-volcanoes');
@@ -52,7 +53,7 @@ export function addVolcanoLayer(L, map) {
   }
 
   function build({volcanoes}) {
-    const sorted = [...volcanoes].sort((a, b) => a.name.localeCompare(b.name));
+    const sorted = [...volcanoes].filter(volcano => !isPlaceBlocked(volcano.name)).sort((a, b) => a.name.localeCompare(b.name));
     const options = [];
     const labelCounts = new Map();
     for (const {name, country} of sorted) {

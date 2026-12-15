@@ -18,6 +18,11 @@
 //
 // Edit this file once and every page updates.
 
+import {isPageBlocked} from './site-blocks.js';
+
+const currentPage = location.pathname.split('/').pop();
+if (currentPage && isPageBlocked(currentPage)) location.replace('/');
+
 const brand = '<a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a>';
 const themeToggle = '<button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button>';
 

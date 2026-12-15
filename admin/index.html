@@ -20,6 +20,7 @@
   <section id="workspace" class="admin-panel" hidden aria-label="Site editor">
     <nav class="admin-nav" aria-label="Admin sections">
       <a href="#topics">Topics</a>
+      <a href="#map-data">Maps &amp; data</a>
       <a href="#site-files">Site files</a>
       <a href="#media">Media library</a>
       <a href="#open">Open a file</a>
@@ -36,6 +37,45 @@
         <a class="admin-topic" href="/admin/sea"><strong>Seas &amp; Oceans</strong><span>Ocean map, depth explorer, articles</span></a>
         <a class="admin-topic" href="/admin/land"><strong>Land &amp; Geology</strong><span>Landform map, rock cycle, Earth’s layers</span></a>
         <a class="admin-topic" href="/admin/mysteries"><strong>Mysteries &amp; Paranormal</strong><span>Articles and evidence</span></a>
+      </div>
+    </section>
+    <section id="map-data" aria-labelledby="map-data-heading">
+      <h2 id="map-data-heading">Maps and place data</h2>
+      <p class="muted">Open a map dataset to add, change or remove places with a form for each record. Each map page is linked so you can check the result.</p>
+      <div class="admin-files">
+        <button data-file="ocean-places.js">Ocean and sea places</button>
+        <a class="admin-view" href="/sea-ocean-atlas.html" target="_blank" rel="noopener">Ocean map ↗</a>
+      </div>
+      <div class="admin-files">
+        <button data-file="landform-map.js">Mountains and Ganga river stops</button>
+        <a class="admin-view" href="/geography-world-atlas.html" target="_blank" rel="noopener">World atlas ↗</a>
+        <a class="admin-view" href="/land-landform-map.html" target="_blank" rel="noopener">Landform map ↗</a>
+      </div>
+      <div class="admin-files">
+        <button data-file="land-geology-data.js">Landforms and rock samples</button>
+        <a class="admin-view" href="/land-rock-explorer.html" target="_blank" rel="noopener">Rock explorer ↗</a>
+        <a class="admin-view" href="/land-earth-layers.html" target="_blank" rel="noopener">Earth layers ↗</a>
+      </div>
+      <div class="admin-files">
+        <button data-file="history-explorer-data.js">History places, routes and polities</button>
+        <button data-file="assets/history-empires.json">History empires</button>
+        <a class="admin-view" href="/history-historical-atlas.html" target="_blank" rel="noopener">Historical atlas ↗</a>
+      </div>
+      <div class="admin-files">
+        <button data-file="local-art-data.js">Local art traditions</button>
+        <button data-file="assets/world-festivals.json">World festivals</button>
+        <button data-file="assets/india-festivals.json">India festivals</button>
+        <a class="admin-view" href="/culture-food-map.html" target="_blank" rel="noopener">Food map ↗</a>
+        <a class="admin-view" href="/culture-festival-calendar.html" target="_blank" rel="noopener">Festival calendar ↗</a>
+      </div>
+      <div class="admin-files">
+        <button data-file="assets/atlas-volcanoes.json">Volcanoes</button>
+        <a class="admin-view" href="/globe.html" target="_blank" rel="noopener">3D globe ↗</a>
+      </div>
+      <h2 id="blocks-heading">Blocked lists</h2>
+      <p class="muted">Hide a place, article or page from the site. Blocked pages send visitors back to the home page.</p>
+      <div class="admin-files">
+        <button data-file="site-blocks.js">Blocked places, articles and pages</button>
       </div>
     </section>
     <section id="site-files" aria-labelledby="site-files-heading">
