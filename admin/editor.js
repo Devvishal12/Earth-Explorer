@@ -10,6 +10,7 @@ const editor = $('#editor');
 const source = $('#source');
 const upload = $('#upload');
 const adminTopic = document.body.dataset.adminTopic || '';
+const adminPage = document.body.dataset.adminPage || '';
 let credential = '';
 let active;
 let granted = '';
@@ -137,6 +138,7 @@ $('#login').addEventListener('submit', event => {
       status.textContent = 'Connected as ' + account.login + '.'
         + (limited ? ' Recursive file listing was refused, so only top-level files are listed.' : ' Choose what to edit.');
       if (adminTopic) await openFile('topics.js');
+      else if (adminPage === 'theme') await openFile('earth.css');
     } catch (error) {
       credential = '';
       throw error;
@@ -150,6 +152,7 @@ function renderMedia() {
   const grid = $('#media-grid');
   const panel = $('#media');
   if (!grid) return;
+  if (adminPage === 'theme') { panel.hidden = true; return; }
   grid.replaceChildren(...mediaFiles.map(path => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -251,6 +254,26 @@ const themePresets = {
     light: {'accent': '#15803d', 'site-button': '#bbf7d0', 'site-button-hover': '#86efac', 'site-button-text': '#052e16', 'site-shadow-color': '#14532d', 'site-shadow-size': '3px'},
     dark: {'accent': '#86efac', 'site-button': '#052e16', 'site-button-hover': '#14532d', 'site-button-text': '#f0fdf4', 'site-shadow-color': '#4ade80', 'site-shadow-size': '3px'},
   },
+  'Rose Pink': {
+    light: {'accent': '#be185d', 'site-button': '#fbcfe8', 'site-button-hover': '#f9a8d4', 'site-button-text': '#500724', 'site-shadow-color': '#831843', 'site-shadow-size': '3px'},
+    dark: {'accent': '#f9a8d4', 'site-button': '#500724', 'site-button-hover': '#831843', 'site-button-text': '#fdf2f8', 'site-shadow-color': '#f472b6', 'site-shadow-size': '3px'},
+  },
+  'Cherry Red': {
+    light: {'accent': '#b91c1c', 'site-button': '#fecaca', 'site-button-hover': '#fca5a5', 'site-button-text': '#450a0a', 'site-shadow-color': '#7f1d1d', 'site-shadow-size': '3px'},
+    dark: {'accent': '#fca5a5', 'site-button': '#450a0a', 'site-button-hover': '#7f1d1d', 'site-button-text': '#fef2f2', 'site-shadow-color': '#f87171', 'site-shadow-size': '3px'},
+  },
+  'Amber Gold': {
+    light: {'accent': '#b45309', 'site-button': '#fde68a', 'site-button-hover': '#fcd34d', 'site-button-text': '#451a03', 'site-shadow-color': '#78350f', 'site-shadow-size': '3px'},
+    dark: {'accent': '#fcd34d', 'site-button': '#451a03', 'site-button-hover': '#78350f', 'site-button-text': '#fffbeb', 'site-shadow-color': '#fbbf24', 'site-shadow-size': '3px'},
+  },
+  'Mint Teal': {
+    light: {'accent': '#0f766e', 'site-button': '#99f6e4', 'site-button-hover': '#5eead4', 'site-button-text': '#042f2e', 'site-shadow-color': '#134e4a', 'site-shadow-size': '3px'},
+    dark: {'accent': '#5eead4', 'site-button': '#042f2e', 'site-button-hover': '#134e4a', 'site-button-text': '#f0fdfa', 'site-shadow-color': '#2dd4bf', 'site-shadow-size': '3px'},
+  },
+  'Indigo Night': {
+    light: {'accent': '#4338ca', 'site-button': '#c7d2fe', 'site-button-hover': '#a5b4fc', 'site-button-text': '#1e1b4b', 'site-shadow-color': '#312e81', 'site-shadow-size': '3px'},
+    dark: {'accent': '#a5b4fc', 'site-button': '#1e1b4b', 'site-button-hover': '#312e81', 'site-button-text': '#eef2ff', 'site-shadow-color': '#818cf8', 'site-shadow-size': '3px'},
+  },
 };
 
 function themeBlock(pattern) {
@@ -317,34 +340,54 @@ function renderThemeSetting(container) {
   preview.append(sampleCard, sampleButton);
   container.append(preview);
 
+  const applyTheme = (values, message) => {
+    for (const scope of ['light', 'dark']) {
+      for (const [name, value] of Object.entries(values[scope])) {
+        setThemeVar(scope, name, value);
+        const control = controls.get(scope + ':' + name);
+        if (!control) continue;
+        if (name === 'site-shadow-size') {
+          control.input.value = String(themePx(value));
+          control.output.textContent = themePx(value) + 'px';
+        } else control.input.value = value;
+      }
+    }
+    refreshThemePreview();
+    status.textContent = message;
+  };
+
   const presets = document.createElement('div');
   presets.className = 'theme-presets';
   const presetLabel = document.createElement('p');
   presetLabel.className = 'muted';
-  presetLabel.textContent = 'Quick theme presets';
+  presetLabel.textContent = '10 color combinations (light and dark)'; 
   presets.append(presetLabel);
   for (const [presetName, preset] of Object.entries(themePresets)) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = presetName;
-    button.addEventListener('click', () => {
-      for (const scope of ['light', 'dark']) {
-        for (const [name, value] of Object.entries(preset[scope])) {
-          setThemeVar(scope, name, value);
-          const control = controls.get(scope + ':' + name);
-          if (!control) continue;
-          if (name === 'site-shadow-size') {
-            control.input.value = String(themePx(value));
-            control.output.textContent = themePx(value) + 'px';
-          } else control.input.value = value;
-        }
-      }
-      refreshThemePreview();
-      status.textContent = presetName + ' preset applied in the editor. Publish earth.css to save it.';
-    });
+    const swatches = document.createElement('span');
+    swatches.className = 'theme-preset-swatches';
+    for (const scope of ['light', 'dark']) {
+      const swatch = document.createElement('span');
+      swatch.className = 'theme-swatch';
+      swatch.style.background = preset[scope]['site-button'];
+      swatches.append(swatch);
+    }
+    button.append(swatches, document.createTextNode(presetName));
+    button.addEventListener('click', () => applyTheme(preset, presetName + ' preset applied in the editor. Publish earth.css to save it.'));
     presets.append(button);
   }
   container.append(presets);
+
+  const resetRow = document.createElement('div');
+  resetRow.className = 'theme-resets';
+  const reset = document.createElement('button');
+  reset.type = 'button';
+  reset.className = 'theme-reset';
+  reset.textContent = 'Reset colors to default';
+  reset.addEventListener('click', () => applyTheme(themeDefaults, 'Default colors restored in the editor. Publish earth.css to save them.'));
+  resetRow.append(reset);
+  container.append(resetRow);
 
   for (const [scope, heading] of [['light', 'Light theme'], ['dark', 'Dark theme']]) {
     const section = document.createElement('section');

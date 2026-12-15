@@ -49,4 +49,7 @@ textarea {width:100%;min-height:25rem;font: .88rem/1.55 monospace}
 .theme-size output {min-width:3.2rem;text-align:right}
 .theme-presets {display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px}
 .theme-presets p {flex-basis:100%;margin:0}
+.theme-preset-swatches {display:inline-flex;gap:3px;margin-right:6px;vertical-align:middle}
+.theme-swatch {width:12px;height:12px;border-radius:50%;border:1px solid var(--field-line);display:inline-block}
+.theme-resets {margin:8px 0 4px}
 #settings.theme-editor {display:block}

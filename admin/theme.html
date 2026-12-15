@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Theme admin · Earth Explorer</title>
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/earth.css">
+<link rel="stylesheet" href="/admin/admin.css">
+<body data-admin-page="theme">
+<main class="shell">
+  <a href="/admin">← All admin pages</a>
+  <h1>Theme administration</h1>
+  <p class="muted">Change site colors, button color, button text and shadow for light and dark mode. Pick one of 10 color combinations or set each color yourself. Publish earth.css to apply the changes to the site.</p>
+  <p><a class="admin-view" href="/" target="_blank" rel="noopener">View site ↗</a></p>
+  <form id="login" class="admin-panel">
+    <h2>Connect GitHub</h2>
+    <p>Use a fine-grained token for Earth-Explorer with Contents read and write access. The token stays in memory for this tab.</p>
+    <div class="admin-row"><label>GitHub token<input type="password" id="token" required autocomplete="off"></label><button>Connect</button></div>
+    <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Create a GitHub token ↗</a>
+  </form>
+  <p id="status" role="status" aria-live="polite"></p>
+  <section id="workspace" class="admin-panel" hidden aria-label="Theme editor">
+    <nav class="admin-nav" aria-label="Admin sections">
+      <a href="/admin">All admin pages</a>
+      <a href="/">View site</a>
+    </nav>
+    <div class="admin-row"><button id="disconnect">Disconnect</button></div>
+    <section id="media" hidden aria-label="Media library">
+      <h2>Media library</h2>
+      <div id="media-grid" class="media-grid"></div>
+    </section>
+    <form id="open" hidden aria-label="Open theme file"><input id="path" list="files" value="earth.css"><datalist id="files"></datalist></form>
+    <section id="editor" hidden aria-label="Theme editor">
+      <h2 id="filename">earth.css</h2>
+      <p class="muted">Drafts stay on this browser. Publishing commits to GitHub main and uses the site’s configured deployment.</p>
+      <div id="settings" class="admin-row" hidden></div>
+      <section id="entries" hidden aria-label="Content editor"></section>
+      <details class="admin-source" id="source-details">
+        <summary>Source code (advanced)</summary>
+        <label id="source-label">Source<textarea id="source" spellcheck="false"></textarea></label>
+      </details>
+      <input type="file" id="upload" hidden>
+      <div class="admin-row">
+        <button id="draft">Save local draft</button>
+        <button id="restore">Load local draft</button>
+        <button id="publish" disabled>Publish to main</button>
+        <button id="remove" hidden>Delete file</button>
+      </div>
+    </section>
+  </section>
+</main>
+<script type="module" src="/admin/editor.js"></script>
