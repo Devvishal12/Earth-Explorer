@@ -233,14 +233,14 @@
   --dashboard-hero:#fff7e9;
   --dashboard-ink:#182019;
   --dashboard-muted:#47544c;
-  --dashboard-pink:#ffd3e8;
+  --dashboard-pink:var(--site-button);
   --dashboard-dark:#14282e;
 }
 [data-theme=dark] .atlas-home {
   --dashboard-hero:var(--paper);
   --dashboard-ink:var(--ink);
   --dashboard-muted:var(--muted);
-  --dashboard-pink:var(--contrast-button);
+  --dashboard-pink:var(--site-button);
 }
 .atlas-home .atlas-masthead {
   background:var(--surface);
@@ -255,9 +255,9 @@
 .dashboard-actions a {
   border:2px solid var(--atlas-stroke);
   border-radius:8px;
-  box-shadow:4px 4px 0 var(--atlas-depth);
+  box-shadow:var(--site-shadow-size) var(--site-shadow-size) 0 var(--site-shadow-color);
 }
-.atlas-home .atlas-bar nav a:last-child {background:var(--dashboard-pink);color:#211820}
+.atlas-home .atlas-bar nav a:last-child {background:var(--dashboard-pink);color:var(--site-button-text)}
 .atlas-home .photo-hero {
   background:var(--dashboard-hero);
   color:var(--dashboard-ink);
@@ -268,27 +268,27 @@
 .atlas-home .hero-summary {color:var(--dashboard-muted)}
 .dashboard-actions a.dashboard-primary {
   background:var(--dashboard-pink);
-  color:#211820;
+  color:var(--site-button-text);
   border-color:var(--atlas-stroke);
-  box-shadow:4px 4px 0 var(--atlas-depth);
+  box-shadow:var(--site-shadow-size) var(--site-shadow-size) 0 var(--site-shadow-color);
 }
 .dashboard-actions a.dashboard-secondary {background:var(--surface);color:var(--ink)}
-.dashboard-actions :is(.dashboard-primary,.dashboard-secondary):hover {background:#ffc4df;color:#211820;translate:-1px -1px}
+.dashboard-actions :is(.dashboard-primary,.dashboard-secondary):hover {background:var(--site-button-hover);color:var(--site-button-text);translate:-1px -1px}
 .atlas-home .atlas-bar nav a:last-child:active,
 .dashboard-actions a:is(.dashboard-primary,.dashboard-secondary):active {
   translate:3px 3px;
-  box-shadow:1px 1px 0 var(--atlas-depth);
+  box-shadow:calc(var(--site-shadow-size) / 3) calc(var(--site-shadow-size) / 3) 0 var(--site-shadow-color);
 }
 .atlas-home .hero-visual {
   overflow:hidden;
   border:2px solid var(--atlas-stroke);
   border-radius:18px;
   background:radial-gradient(circle at 52% 43%,#254653,#101b26 70%);
-  box-shadow:7px 7px 0 var(--atlas-depth);
+  box-shadow:calc(var(--site-shadow-size) * 2 + 1px) calc(var(--site-shadow-size) * 2 + 1px) 0 var(--site-shadow-color);
 }
 .dashboard-caption {padding:10px 14px}
-.atlas-home .country-search-field {border:2px solid var(--atlas-stroke);box-shadow:3px 3px 0 var(--atlas-depth)}
-.atlas-home .country-search-field button {background:var(--dashboard-pink);color:#211820;margin:0 2px 2px 0}
+.atlas-home .country-search-field {border:2px solid var(--atlas-stroke);box-shadow:var(--site-shadow-size) var(--site-shadow-size) 0 var(--site-shadow-color)}
+.atlas-home .country-search-field button {background:var(--dashboard-pink);color:var(--site-button-text);margin:0 2px 2px 0}
 #earth-cards .tile {
   align-content:start;
   grid-template-rows:auto 1fr;
@@ -296,7 +296,7 @@
   background:var(--surface);
   border:2px solid var(--atlas-stroke);
   border-radius:12px;
-  box-shadow:4px 4px 0 var(--atlas-depth);
+  box-shadow:calc(var(--site-shadow-size) + 1px) calc(var(--site-shadow-size) + 1px) 0 var(--site-shadow-color);
 }
 #earth-cards .tile img {position:static;z-index:auto;height:auto;aspect-ratio:1.7;border-bottom:2px solid var(--atlas-stroke)}
 #earth-cards .tile:first-child img {aspect-ratio:3.42}
@@ -305,12 +305,12 @@
 #earth-cards .tile h3 {color:var(--ink)}
 #earth-cards .tile p {color:var(--muted)}
 #earth-cards .tile .tile-copy {background:color-mix(in srgb,var(--tile-accent) 13%,var(--surface));z-index:1}
-#earth-cards .tile:is(:hover,:focus-visible) {border-color:var(--atlas-stroke);box-shadow:6px 6px 0 var(--atlas-depth)}
+#earth-cards .tile:is(:hover,:focus-visible) {border-color:var(--atlas-stroke);box-shadow:calc(var(--site-shadow-size) * 2) calc(var(--site-shadow-size) * 2) 0 var(--site-shadow-color)}
 [data-theme=dark] .atlas-home .hero-visual {background:var(--paper)}
 [data-theme=dark] #earth-cards .tile .tile-copy {background:var(--surface)}
 [data-theme=dark] .atlas-home :is(.atlas-bar nav a[href="globe.html"],.dashboard-primary) {
-  background:#000;
-  color:#fff;
+  background:var(--site-button);
+  color:var(--site-button-text);
 }
 [data-theme=dark] .dashboard-actions .dashboard-secondary:hover {
   background:var(--active-surface);color:var(--ink)

@@ -214,30 +214,199 @@ $('#media-toggle')?.addEventListener('click', () => {
   if (!panel.hidden) panel.scrollIntoView({behavior:'smooth',block:'start'});
 });
 
+const themeLightPattern = /:root\s*\{[^}]*\}/;
+const themeDarkPattern = /:root\[data-theme="dark"\]\s*\{[^}]*\}/;
+const themeFields = [
+  ['paper', 'Background'],
+  ['ink', 'Text'],
+  ['surface', 'Cards and fields'],
+  ['accent', 'Accent and links'],
+  ['site-button', 'Button color'],
+  ['site-button-text', 'Button text'],
+  ['site-button-hover', 'Button hover'],
+  ['site-shadow-color', 'Shadow color'],
+];
+const themeDefaults = {
+  light: {'paper': '#f7f9fc', 'ink': '#111b2c', 'surface': '#ffffff', 'accent': '#294fba', 'site-button': '#ffd3e8', 'site-button-text': '#211820', 'site-button-hover': '#ffc4df', 'site-shadow-color': '#182019', 'site-shadow-size': '3px'},
+  dark: {'paper': '#000000', 'ink': '#f5f5f5', 'surface': '#0d0d0d', 'accent': '#c2d4f5', 'site-button': '#000000', 'site-button-text': '#ffffff', 'site-button-hover': '#1c1c1c', 'site-shadow-color': '#ffffff', 'site-shadow-size': '3px'},
+};
+const themePresets = {
+  'Default': {
+    light: {'accent': '#294fba', 'site-button': '#ffd3e8', 'site-button-hover': '#ffc4df', 'site-button-text': '#211820', 'site-shadow-color': '#182019', 'site-shadow-size': '3px'},
+    dark: {'accent': '#c2d4f5', 'site-button': '#000000', 'site-button-hover': '#1c1c1c', 'site-button-text': '#ffffff', 'site-shadow-color': '#ffffff', 'site-shadow-size': '3px'},
+  },
+  'Ocean': {
+    light: {'accent': '#0e7490', 'site-button': '#bae6fd', 'site-button-hover': '#7dd3fc', 'site-button-text': '#082f49', 'site-shadow-color': '#0c4a6e', 'site-shadow-size': '3px'},
+    dark: {'accent': '#7dd3fc', 'site-button': '#083344', 'site-button-hover': '#155e75', 'site-button-text': '#ecfeff', 'site-shadow-color': '#38bdf8', 'site-shadow-size': '3px'},
+  },
+  'Royal Purple': {
+    light: {'accent': '#6d28d9', 'site-button': '#e9d5ff', 'site-button-hover': '#d8b4fe', 'site-button-text': '#2e1065', 'site-shadow-color': '#3b0764', 'site-shadow-size': '3px'},
+    dark: {'accent': '#c4b5fd', 'site-button': '#2e1065', 'site-button-hover': '#4c1d95', 'site-button-text': '#f5f3ff', 'site-shadow-color': '#a78bfa', 'site-shadow-size': '3px'},
+  },
+  'Sunset': {
+    light: {'accent': '#c2410c', 'site-button': '#fed7aa', 'site-button-hover': '#fdba74', 'site-button-text': '#431407', 'site-shadow-color': '#7c2d12', 'site-shadow-size': '3px'},
+    dark: {'accent': '#fdba74', 'site-button': '#431407', 'site-button-hover': '#7c2d12', 'site-button-text': '#fff7ed', 'site-shadow-color': '#fb923c', 'site-shadow-size': '3px'},
+  },
+  'Forest': {
+    light: {'accent': '#15803d', 'site-button': '#bbf7d0', 'site-button-hover': '#86efac', 'site-button-text': '#052e16', 'site-shadow-color': '#14532d', 'site-shadow-size': '3px'},
+    dark: {'accent': '#86efac', 'site-button': '#052e16', 'site-button-hover': '#14532d', 'site-button-text': '#f0fdf4', 'site-shadow-color': '#4ade80', 'site-shadow-size': '3px'},
+  },
+};
+
+function themeBlock(pattern) {
+  return source.value.match(pattern)?.[0] || '';
+}
+
+function themeVar(block, name) {
+  const match = new RegExp('--' + name + '\\s*:\\s*([^;}\\s]+)').exec(block || '');
+  return match ? match[1] : '';
+}
+
+function themeColor(value, fallback) {
+  const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value || '');
+  if (!match) return fallback;
+  return match[1].length === 3 ? '#' + [...match[1]].map(character => character + character).join('').toLowerCase() : value.toLowerCase();
+}
+
+function themePx(value, fallback = 3) {
+  const number = parseFloat(value);
+  return Number.isFinite(number) ? Math.max(0, Math.min(12, Math.round(number))) : fallback;
+}
+
+function setThemeVar(scope, name, value) {
+  const pattern = scope === 'dark' ? themeDarkPattern : themeLightPattern;
+  if (!pattern.test(source.value)) return;
+  source.value = source.value.replace(pattern, block => {
+    const variable = new RegExp('(--' + name + '\\s*:\\s*)[^;}]*');
+    if (variable.test(block)) return block.replace(variable, (_, prefix) => prefix + value);
+    return block.replace(/\s*\}$/, scope === 'dark' ? '\n  --' + name + ': ' + value + ';\n}' : ';--' + name + ':' + value + '}');
+  });
+}
+
+function refreshThemePreview() {
+  let style = document.getElementById('theme-live-preview');
+  if (!style) {
+    style = document.createElement('style');
+    style.id = 'theme-live-preview';
+    document.head.append(style);
+  }
+  const declarations = scope => {
+    const block = themeBlock(scope === 'dark' ? themeDarkPattern : themeLightPattern);
+    const names = [...themeFields.map(([name]) => name), 'site-shadow-size'];
+    return names.map(name => '--' + name + ':' + (themeVar(block, name) || themeDefaults[scope][name])).join(';');
+  };
+  style.textContent = ':root{' + declarations('light') + '}:root[data-theme="dark"]{' + declarations('dark') + '}';
+}
+
+function renderThemeSetting(container) {
+  if (!themeLightPattern.test(source.value) || !themeDarkPattern.test(source.value)) {
+    container.hidden = true;
+    return;
+  }
+  container.hidden = false;
+  const controls = new Map();
+  const preview = document.createElement('div');
+  preview.className = 'theme-preview';
+  const sampleCard = document.createElement('span');
+  sampleCard.className = 'theme-preview-card';
+  sampleCard.textContent = 'Card preview';
+  const sampleButton = document.createElement('button');
+  sampleButton.type = 'button';
+  sampleButton.className = 'theme-preview-button';
+  sampleButton.textContent = 'Button preview';
+  preview.append(sampleCard, sampleButton);
+  container.append(preview);
+
+  const presets = document.createElement('div');
+  presets.className = 'theme-presets';
+  const presetLabel = document.createElement('p');
+  presetLabel.className = 'muted';
+  presetLabel.textContent = 'Quick theme presets';
+  presets.append(presetLabel);
+  for (const [presetName, preset] of Object.entries(themePresets)) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = presetName;
+    button.addEventListener('click', () => {
+      for (const scope of ['light', 'dark']) {
+        for (const [name, value] of Object.entries(preset[scope])) {
+          setThemeVar(scope, name, value);
+          const control = controls.get(scope + ':' + name);
+          if (!control) continue;
+          if (name === 'site-shadow-size') {
+            control.input.value = String(themePx(value));
+            control.output.textContent = themePx(value) + 'px';
+          } else control.input.value = value;
+        }
+      }
+      refreshThemePreview();
+      status.textContent = presetName + ' preset applied in the editor. Publish earth.css to save it.';
+    });
+    presets.append(button);
+  }
+  container.append(presets);
+
+  for (const [scope, heading] of [['light', 'Light theme'], ['dark', 'Dark theme']]) {
+    const section = document.createElement('section');
+    section.className = 'theme-group';
+    section.append(Object.assign(document.createElement('h3'), {textContent: heading}));
+    const grid = document.createElement('div');
+    grid.className = 'theme-grid';
+    const block = themeBlock(scope === 'dark' ? themeDarkPattern : themeLightPattern);
+    for (const [name, label] of themeFields) {
+      const field = document.createElement('label');
+      field.textContent = label;
+      const input = document.createElement('input');
+      input.type = 'color';
+      input.value = themeColor(themeVar(block, name), themeDefaults[scope][name]);
+      input.addEventListener('input', () => {
+        setThemeVar(scope, name, input.value);
+        refreshThemePreview();
+      });
+      field.append(input);
+      grid.append(field);
+      controls.set(scope + ':' + name, {input});
+    }
+    const sizeField = document.createElement('label');
+    sizeField.textContent = 'Shadow size';
+    const sizeBox = document.createElement('div');
+    sizeBox.className = 'theme-size';
+    const range = document.createElement('input');
+    range.type = 'range';
+    range.min = '0';
+    range.max = '12';
+    range.step = '1';
+    range.value = String(themePx(themeVar(block, 'site-shadow-size')));
+    const output = document.createElement('output');
+    output.textContent = range.value + 'px';
+    range.addEventListener('input', () => {
+      output.textContent = range.value + 'px';
+      setThemeVar(scope, 'site-shadow-size', range.value + 'px');
+      refreshThemePreview();
+    });
+    sizeBox.append(range, output);
+    sizeField.append(sizeBox);
+    grid.append(sizeField);
+    controls.set(scope + ':site-shadow-size', {input: range, output});
+    section.append(grid);
+    container.append(section);
+  }
+  container.append(Object.assign(document.createElement('p'), {
+    className: 'muted',
+    textContent: 'Changes preview on this admin page and stay in the editor until you publish earth.css to main. Shadow size 0 removes the offset shadow; a larger number makes it stronger.',
+  }));
+  refreshThemePreview();
+}
+
 function renderSetting(path) {
   const container = $('#settings');
   container.replaceChildren();
+  container.classList.toggle('theme-editor', path === 'earth.css');
   if (path === 'earth.css') {
-    const darkTheme = /:root\[data-theme="dark"\]\s*\{[^}]*\}/;
-    container.hidden = !darkTheme.test(source.value);
-    for (const [property,label] of [['paper','Dark background'],['ink','Dark text'],['surface','Dark cards'],['accent','Dark accent']]) {
-      const valuePattern = new RegExp('(--' + property + ':\\s*)(#[0-9a-f]{3}(?:[0-9a-f]{3})?);','i');
-      const value = source.value.match(darkTheme)?.[0].match(valuePattern)?.[2];
-      if (!value) continue;
-      const field = document.createElement('label');
-      field.textContent = label;
-      const color = document.createElement('input');
-      color.type = 'color';
-      color.value = value.length === 4 ? '#' + [...value.slice(1)].map(char => char + char).join('') : value;
-      color.addEventListener('input', () => {
-        source.value = source.value.replace(darkTheme, block =>
-          block.replace(valuePattern, (_,prefix) => prefix + color.value + ';'));
-      });
-      field.append(color);
-      container.append(field);
-    }
+    renderThemeSetting(container);
     return;
   }
+  document.getElementById('theme-live-preview')?.remove();
   const definitions = {
     'theme.js': [/const mode = choice \|\| (.*);/, 'Default theme', {
       "(system.matches ? 'dark' : 'light')":'Follow device',
