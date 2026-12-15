@@ -1,6 +1,7 @@
 import {topics} from './topics.js';
 import {isArticleBlocked} from './site-blocks.js';
 import {topicSections, sectionPage} from './sections.js';
+import {articleData, sanitizeArticleHtml} from './articles.js';
 
 const $ = selector => document.querySelector(selector);
 const plainClick = event => !event.defaultPrevented && event.button === 0 &&
@@ -94,12 +95,32 @@ if (topic) {
       document.body.classList.add('atlas-entering');
     }
   }
-  $('#entries')?.replaceChildren(...topic.entries.filter(([title])=>!isArticleBlocked(title)).map(([title,group,description,source],index)=>{
+  $('#entries')?.replaceChildren(...topic.entries.filter(entry => !isArticleBlocked(articleData(entry).title)).map((entry,index)=>{
+    const {title,group,description,source,image,body} = articleData(entry);
     const item = node('article',null,'entry');
     item.id = 'entry-' + index;
-    const link = node('a','Read source ↗');
-    link.href = source;
-    item.append(node('p',group,'kicker'),node('h2',title),node('p',description),link);
+    if (group) item.append(node('p',group,'kicker'));
+    item.append(node('h2',title));
+    if (image) {
+      const figure = node('figure',null,'entry-image');
+      const img = document.createElement('img');
+      img.src = image;
+      img.alt = title;
+      img.loading = 'lazy';
+      figure.append(img);
+      item.append(figure);
+    }
+    if (description) item.append(node('p',description));
+    if (body) {
+      const bodyBox = node('div',null,'entry-body');
+      bodyBox.innerHTML = sanitizeArticleHtml(body);
+      item.append(bodyBox);
+    }
+    if (source) {
+      const link = node('a','Read source ↗');
+      link.href = source;
+      item.append(link);
+    }
     return item;
   }));
   if (sectionSlug) {
@@ -284,9 +305,12 @@ if (search) {
       if (document.activeElement?.pathname !== history.state?.atlasReturn?.path) restoreAtlas(event);
     }));
   }
-  const allEntries = records.flatMap(([slug,section])=>section.entries.filter(([title])=>!isArticleBlocked(title)).map(([title,group,description],index)=>({
-    title,group,description,section:section.title,href:sectionPage(slug,'articles') + '#entry-' + index
-  })));
+  const allEntries = records.flatMap(([slug,section])=>section.entries
+    .filter(entry=>!isArticleBlocked(articleData(entry).title))
+    .map((entry,index)=>({...articleData(entry),section:section.title,index}))
+    .map(({title,group,description,section:sectionTitle,index})=>({
+      title,group,description,section:sectionTitle,href:sectionPage(slug,'articles') + '#entry-' + index
+    })));
   search.addEventListener('input',()=>{
     const terms = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const matches = terms.length ? allEntries.filter(entry=>terms.every(term=>

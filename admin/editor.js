@@ -1,4 +1,5 @@
 import {parseLiteral, locateDataset, toValue, serialize, serializeCompact, addToArray, removeFromArray, jsQuote} from './data-literal.js';
+import {articleData, sanitizeArticleHtml} from '../articles.js';
 
 const $ = selector => document.querySelector(selector);
 const repo = 'Devvishal12/Earth-Explorer';
@@ -161,7 +162,8 @@ function renderMedia() {
     button.append(image, name);
     button.addEventListener('click', () => {
       const entries = $('#entries');
-      const input = entries.dataset.mode === 'stories' ? entries.querySelector('input[data-index="3"]') : null;
+      const input = entries.dataset.mode === 'stories' ? entries.querySelector('input[data-index="3"]')
+        : entries.dataset.mode === 'articles' ? entries.querySelector('input[name="article-image"]') : null;
       if (input) {
         input.value = path;
         input.dispatchEvent(new Event('input', {bubbles:true}));
@@ -269,8 +271,12 @@ function renderSetting(path) {
 function renderEntries(path) {
   if (renderDataEditor(path)) return;
   const panel = $('#entries');
+  if (path === 'topics.js') {
+    renderTopicArticles(panel);
+    return;
+  }
   panel.replaceChildren();
-  panel.hidden = !['topics.js','index.html'].includes(path);
+  panel.hidden = path !== 'index.html';
   if (panel.hidden) return;
   const stories = path === 'index.html';
   const topicScope = adminTopic && path === 'topics.js';
@@ -443,6 +449,377 @@ function renderEntries(path) {
   }
   panel.append(actions);
   populate();
+}
+
+// ---------------------------------------------------------------------------
+// Topic article editor
+// Writes articles to topics.js as [title, category, description, source,
+// image, body]. The body is formatted HTML from the rich text editor.
+// ---------------------------------------------------------------------------
+
+const articleState = {topic: '', item: 0};
+
+function topicsRoot() {
+  const match = /(?:export\s+)?const\s+topics\s*=\s*/.exec(source.value);
+  if (!match) throw new Error('Could not find the topics list in topics.js.');
+  return parseLiteral(source.value, match.index + match[0].length);
+}
+
+function findTopicEntries(code, topicName) {
+  const match = /(?:export\s+)?const\s+topics\s*=\s*/.exec(code);
+  if (!match) throw new Error('Could not find the topics list in topics.js.');
+  const root = parseLiteral(code, match.index + match[0].length);
+  const prop = root.props?.find(item => item.key === topicName);
+  const entries = prop?.value?.props?.find(item => item.key === 'entries');
+  if (!entries || entries.value.kind !== 'array') throw new Error('Could not find the article list for ' + topicName + ' in topics.js.');
+  return entries.value;
+}
+
+function appendArticleRow(code, arrayNode, text) {
+  const last = arrayNode.items[arrayNode.items.length - 1];
+  if (!last) {
+    const position = arrayNode.end - 1;
+    return code.slice(0, position) + '\n      ' + text + '\n    ' + code.slice(position);
+  }
+  const lineStart = code.lastIndexOf('\n', last.start - 1) + 1;
+  const prefix = code.slice(lineStart, last.start);
+  const indent = /^[ \t]*$/.test(prefix) ? prefix : '      ';
+  let cursor = last.end;
+  while (code[cursor] === ' ' || code[cursor] === '\t') cursor++;
+  if (code[cursor] === ',') {
+    return code.slice(0, cursor + 1) + '\n' + indent + text + code.slice(cursor + 1);
+  }
+  return code.slice(0, last.end) + ',\n' + indent + text + code.slice(last.end);
+}
+
+function imagePreviewSource(value) {
+  if (/^https?:\/\//i.test(value) || /^blob:/i.test(value)) return value;
+  return new URL('/' + value.replace(/^\/+/, ''), location.origin).href;
+}
+
+async function uploadArticleImage(file) {
+  if (!file.type.startsWith('image/')) throw new Error('Choose an image file (PNG, JPEG, WebP, GIF or SVG).');
+  if (file.size > 10_000_000) throw new Error('Choose an image smaller than 10 MB.');
+  const extension = (file.name.match(/\.(png|jpe?g|webp|gif|svg|avif)$/i)?.[1] || 'png').toLowerCase().replace('jpeg', 'jpg');
+  const base = file.name.replace(/\.[^.]+$/, '').toLowerCase().normalize('NFKD')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'image';
+  const path = 'assets/articles/' + base + '-' + Date.now().toString(36) + '.' + extension;
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  await github(contents(path), {method: 'PUT', payload: {
+    branch, message: 'Upload article image ' + path, content: base64(bytes),
+  }});
+  return path;
+}
+
+function renderTopicArticles(panel) {
+  panel.replaceChildren();
+  panel.hidden = false;
+  panel.dataset.mode = 'articles';
+  let root;
+  try {
+    root = topicsRoot();
+  } catch (error) {
+    panel.append(Object.assign(document.createElement('p'), {
+      className: 'muted',
+      textContent: 'This file could not open in the article editor: ' + error.message + ' Use the source editor below instead.',
+    }));
+    return;
+  }
+  const groups = [];
+  for (const prop of root.props || []) {
+    if (adminTopic && prop.key !== adminTopic) continue;
+    const entriesProp = prop.value?.props?.find(item => item.key === 'entries');
+    if (!entriesProp || entriesProp.value.kind !== 'array') continue;
+    groups.push({name: prop.key, entries: entriesProp.value});
+  }
+  if (!groups.length) { panel.hidden = true; return; }
+  if (!groups.some(group => group.name === articleState.topic)) {
+    articleState.topic = groups[0].name;
+    articleState.item = 0;
+  }
+  const group = groups.find(item => item.name === articleState.topic) || groups[0];
+  const records = group.entries.items.map(toValue);
+  if (typeof articleState.item === 'number' && articleState.item >= records.length) {
+    articleState.item = records.length ? records.length - 1 : 'new';
+  }
+  if (!records.length) articleState.item = 'new';
+  const isNew = articleState.item === 'new';
+  const record = isNew ? null : records[articleState.item];
+  const data = isNew ? {title: '', group: '', description: '', source: '', image: '', body: ''} : articleData(record);
+
+  const controls = document.createElement('div');
+  controls.className = 'admin-row';
+  const groupSelect = document.createElement('select');
+  groupSelect.setAttribute('aria-label', 'Topic');
+  groups.forEach(item => groupSelect.add(new Option(item.name, item.name)));
+  groupSelect.value = group.name;
+  groupSelect.addEventListener('change', () => {
+    articleState.topic = groupSelect.value;
+    articleState.item = 0;
+    renderEntries('topics.js');
+  });
+  const entrySelect = document.createElement('select');
+  entrySelect.setAttribute('aria-label', 'Article');
+  entrySelect.add(new Option('New article', 'new'));
+  records.forEach((item, index) => entrySelect.add(new Option((index + 1) + '. ' + (articleData(item).title || '(untitled)'), index)));
+  entrySelect.value = String(articleState.item);
+  entrySelect.addEventListener('change', () => {
+    articleState.item = entrySelect.value === 'new' ? 'new' : Number(entrySelect.value);
+    renderEntries('topics.js');
+  });
+  if (adminTopic || groups.length === 1) groupSelect.hidden = true;
+  controls.append(groupSelect, entrySelect);
+  panel.append(controls);
+  if (adminTopic) {
+    panel.append(Object.assign(document.createElement('p'), {
+      className: 'muted',
+      textContent: 'Editing the ' + adminTopic + ' articles in topics.js.',
+    }));
+  }
+
+  const fieldsBox = document.createElement('div');
+  fieldsBox.className = 'record-fields';
+  panel.append(fieldsBox);
+  const addField = (labelText, input) => {
+    const label = document.createElement('label');
+    label.textContent = labelText;
+    label.append(input);
+    fieldsBox.append(label);
+    return input;
+  };
+  const textInput = (value, placeholder = '') => {
+    const input = document.createElement('input');
+    input.value = value;
+    input.placeholder = placeholder;
+    return input;
+  };
+  const titleInput = addField('Title', textInput(data.title));
+  const categoryInput = addField('Category', textInput(data.group, 'For example: South Asia'));
+  const descriptionArea = document.createElement('textarea');
+  descriptionArea.className = 'record-text';
+  descriptionArea.value = data.description;
+  addField('Short description', descriptionArea);
+  const sourceInput = addField('Source URL (optional)', textInput(data.source, 'https://… or a page path'));
+  const imageInput = addField('Image URL or assets path', textInput(data.image, 'https://… or assets/…'));
+  imageInput.name = 'article-image';
+
+  const localState = {file: null, url: ''};
+  const localInput = document.createElement('input');
+  localInput.type = 'file';
+  localInput.accept = 'image/*';
+  addField('Local image file (uploads to assets/articles/ when you apply)', localInput);
+  const localNote = document.createElement('span');
+  localNote.className = 'muted';
+  localNote.textContent = 'You can also paste an image URL above, or click an image in the media library on the hub.';
+  fieldsBox.append(localNote);
+  const clearImage = document.createElement('button');
+  clearImage.type = 'button';
+  clearImage.textContent = 'Clear image';
+  const imageRow = document.createElement('div');
+  imageRow.className = 'admin-row';
+  imageRow.append(clearImage);
+  fieldsBox.append(imageRow);
+  const preview = document.createElement('img');
+  preview.className = 'admin-preview';
+  preview.alt = '';
+  preview.hidden = true;
+  fieldsBox.append(preview);
+  const updatePreview = () => {
+    const value = localState.file ? localState.url : imageInput.value.trim();
+    if (!value) {
+      preview.hidden = true;
+      preview.removeAttribute('src');
+      return;
+    }
+    preview.src = imagePreviewSource(value);
+    preview.hidden = false;
+  };
+  const clearLocal = () => {
+    if (localState.url) URL.revokeObjectURL(localState.url);
+    localState.file = null;
+    localState.url = '';
+    localInput.value = '';
+  };
+  imageInput.addEventListener('input', () => {
+    if (localState.file) {
+      clearLocal();
+      localNote.textContent = 'Local image cleared. The image field now uses the URL or path above.';
+    }
+    updatePreview();
+  });
+  localInput.addEventListener('change', () => {
+    const file = localInput.files[0];
+    if (!file) return;
+    clearLocal();
+    localState.file = file;
+    localState.url = URL.createObjectURL(file);
+    localNote.textContent = 'Local image selected: ' + file.name + '. Apply or add the article to upload it to assets/articles/.';
+    updatePreview();
+  });
+  clearImage.addEventListener('click', () => {
+    clearLocal();
+    imageInput.value = '';
+    localNote.textContent = 'Image cleared.';
+    updatePreview();
+  });
+  updatePreview();
+
+  const bodyBox = document.createElement('div');
+  bodyBox.className = 'article-body-field';
+  const bodyHeading = document.createElement('p');
+  bodyHeading.textContent = 'Article text';
+  const toolbar = document.createElement('div');
+  toolbar.className = 'article-toolbar';
+  toolbar.setAttribute('role', 'toolbar');
+  toolbar.setAttribute('aria-label', 'Article text formatting');
+  const bodyEditor = document.createElement('div');
+  bodyEditor.className = 'article-body';
+  bodyEditor.contentEditable = 'true';
+  bodyEditor.setAttribute('role', 'textbox');
+  bodyEditor.setAttribute('aria-multiline', 'true');
+  bodyEditor.setAttribute('aria-label', 'Article text');
+  bodyEditor.innerHTML = sanitizeArticleHtml(data.body);
+
+  let savedRange = null;
+  const saveSelection = () => {
+    const selection = getSelection();
+    if (selection.rangeCount && bodyEditor.contains(selection.anchorNode)) savedRange = selection.getRangeAt(0).cloneRange();
+  };
+  const restoreSelection = () => {
+    bodyEditor.focus();
+    if (!savedRange) return;
+    const selection = getSelection();
+    selection.removeAllRanges();
+    selection.addRange(savedRange);
+  };
+  const command = (name, value = null) => {
+    restoreSelection();
+    document.execCommand('styleWithCSS', false, true);
+    document.execCommand(name, false, value);
+    saveSelection();
+    bodyEditor.focus();
+  };
+  for (const type of ['input', 'keyup', 'mouseup', 'blur']) bodyEditor.addEventListener(type, saveSelection);
+  const addCommand = (label, title, name, value = null) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.title = title;
+    button.setAttribute('aria-label', title);
+    button.addEventListener('mousedown', event => event.preventDefault());
+    button.addEventListener('click', () => command(name, value));
+    toolbar.append(button);
+  };
+  addCommand('B', 'Bold', 'bold');
+  addCommand('I', 'Italic', 'italic');
+  addCommand('U', 'Underline', 'underline');
+  addCommand('H3', 'Heading', 'formatBlock', '<h3>');
+  addCommand('H4', 'Subheading', 'formatBlock', '<h4>');
+  addCommand('❝', 'Quote', 'formatBlock', '<blockquote>');
+  addCommand('• List', 'Bulleted list', 'insertUnorderedList');
+  addCommand('1. List', 'Numbered list', 'insertOrderedList');
+  addCommand('Paragraph', 'Paragraph', 'formatBlock', '<p>');
+  addCommand('Clear', 'Clear formatting', 'removeFormat');
+  const familySelect = document.createElement('select');
+  familySelect.setAttribute('aria-label', 'Font family');
+  for (const [value, label] of [['', 'Font'], ['Arial', 'Arial'], ['Georgia', 'Georgia'], ['Times New Roman', 'Times New Roman'], ['Verdana', 'Verdana'], ['Courier New', 'Courier New'], ['Trebuchet MS', 'Trebuchet MS']]) {
+    familySelect.add(new Option(label, value));
+  }
+  familySelect.addEventListener('change', () => {
+    if (familySelect.value) command('fontName', familySelect.value);
+    familySelect.value = '';
+  });
+  const sizeSelect = document.createElement('select');
+  sizeSelect.setAttribute('aria-label', 'Font size');
+  for (const [value, label] of [['', 'Size'], ['2', 'Small'], ['3', 'Normal'], ['5', 'Large'], ['6', 'Extra large']]) {
+    sizeSelect.add(new Option(label, value));
+  }
+  sizeSelect.addEventListener('change', () => {
+    if (sizeSelect.value) command('fontSize', sizeSelect.value);
+    sizeSelect.value = '';
+  });
+  toolbar.append(familySelect, sizeSelect);
+  bodyBox.append(bodyHeading, toolbar, bodyEditor);
+  fieldsBox.append(bodyBox);
+
+  const collectRow = () => {
+    const title = titleInput.value.trim();
+    const category = categoryInput.value.trim();
+    const description = descriptionArea.value.trim();
+    const sourceUrl = sourceInput.value.trim();
+    const image = imageInput.value.trim();
+    const body = bodyEditor.textContent.trim() ? sanitizeArticleHtml(bodyEditor.innerHTML) : '';
+    if (!title) throw new Error('Enter a title for the article.');
+    if (!description && !body) throw new Error('Add a short description or article text.');
+    if (sourceUrl && !/^(https?:\/\/|[a-z][a-z0-9-]*\.html(?:#[\w-]+)?$)/i.test(sourceUrl)) {
+      throw new Error('Use an http or https source URL, or an Earth Explorer page path.');
+    }
+    if (!localState.file && image && !/^(https?:\/\/|assets\/)/i.test(image)) {
+      throw new Error('Use an http or https image URL, or choose a local image file.');
+    }
+    return [title, category, description, sourceUrl, image, body];
+  };
+  const finishRow = async row => {
+    if (!localState.file) return row;
+    const path = await uploadArticleImage(localState.file);
+    row[4] = path;
+    status.textContent = 'Image uploaded to ' + path + '.';
+    return row;
+  };
+
+  const actions = document.createElement('div');
+  actions.className = 'admin-row';
+  if (isNew) {
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.textContent = 'Add article to draft';
+    add.addEventListener('click', () => run(async () => {
+      const row = await finishRow(collectRow());
+      const fresh = findTopicEntries(source.value, group.name);
+      const text = serialize(row);
+      source.value = appendArticleRow(source.value, fresh, text);
+      articleState.item = fresh.items.length;
+      renderEntries('topics.js');
+      status.textContent = 'New article added to topics.js. Save a draft or publish when ready.';
+    }));
+    actions.append(add);
+  } else {
+    const apply = document.createElement('button');
+    apply.type = 'button';
+    apply.textContent = 'Apply article to draft';
+    apply.addEventListener('click', () => run(async () => {
+      const index = articleState.item;
+      const fresh = findTopicEntries(source.value, group.name);
+      if (typeof index !== 'number' || !fresh.items[index]) throw new Error('The article no longer exists. Reopen topics.js and try again.');
+      const row = await finishRow(collectRow());
+      const latest = findTopicEntries(source.value, group.name);
+      if (!latest.items[index]) throw new Error('The article no longer exists. Reopen topics.js and try again.');
+      const node = latest.items[index];
+      source.value = source.value.slice(0, node.start) + serialize(row) + source.value.slice(node.end);
+      articleState.item = index;
+      renderEntries('topics.js');
+      status.textContent = 'Article updated in the editor. Save a draft or publish when ready.';
+    }));
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = 'Remove article from draft';
+    remove.addEventListener('click', () => run(() => {
+      const index = articleState.item;
+      const fresh = findTopicEntries(source.value, group.name);
+      if (typeof index !== 'number' || !fresh.items[index]) throw new Error('Choose an existing article to remove.');
+      const total = fresh.items.length;
+      source.value = removeFromArray(source.value, fresh.items[index]);
+      articleState.item = Math.max(0, Math.min(index, total - 2));
+      renderEntries('topics.js');
+      status.textContent = 'Article removed from the draft. Save a draft or publish when ready.';
+    }));
+    actions.append(apply, remove);
+  }
+  panel.append(actions);
+  panel.append(Object.assign(document.createElement('p'), {
+    className: 'muted',
+    textContent: 'Changes stay in the editor until you save a draft or publish. Use bold, italic, headings, lists, quotes, and the font and size menus to style the article text.',
+  }));
 }
 
 async function openFile(path) {

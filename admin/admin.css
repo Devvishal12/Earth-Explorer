@@ -27,3 +27,12 @@ textarea {width:100%;min-height:25rem;font: .88rem/1.55 monospace}
 .admin-view {display:inline-flex;align-items:center;padding:8px 4px;font-size:.9rem}
 .admin-head {display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between}
 .admin-nav {display:flex;flex-wrap:wrap;gap:14px;margin:10px 0;font-size:.9rem}
+.article-toolbar {display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.article-toolbar button,.article-toolbar select {padding:5px 8px}
+.article-body {min-height:14rem;max-height:28rem;overflow:auto;padding:12px;border:1px solid var(--field-line);border-radius:5px;background:var(--surface-alt);line-height:1.6}
+.article-body :is(h3,h4) {margin:12px 0 6px}
+.article-body p {margin:8px 0}
+.article-body blockquote {margin:10px 0;padding:4px 12px;border-left:3px solid var(--accent)}
+.article-body :is(ul,ol) {padding-left:22px}
+.article-body-field {display:grid;gap:4px}
+.article-body-field > p {margin:0}
