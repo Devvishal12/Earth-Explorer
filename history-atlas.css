@@ -19,7 +19,7 @@
 .history-event-list{display:grid;align-content:start;gap:5px;max-height:440px;overflow:auto;padding:4px}
 .history-event-list button{text-align:left;display:grid;gap:1px}
 .history-event-list time{font-size:.76rem;color:var(--muted)}
-#history-map{height:clamp(300px,43vw,480px);overflow:hidden;border-radius:12px;background:#273f4e;z-index:0}
+#history-map{height:clamp(300px,43vw,480px);overflow:hidden;border-radius:var(--site-radius);background:var(--surface-alt);z-index:0}
 .history-detail{padding:14px 16px;margin-top:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-alt);overflow-wrap:anywhere}
 .history-detail p{margin:7px 0}
 .history-detail figure{max-width:640px;margin:12px 0}
@@ -55,7 +55,7 @@
 #history-map{scroll-margin-top:20px}
 .history-map-pair,.history-source-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .history-map-pair h4{margin:4px 0}
-.history-map-pair section>div{height:clamp(235px,32vw,355px);background:#273f4e;border-radius:8px;overflow:hidden;z-index:0}
+.history-map-pair section>div{height:clamp(235px,32vw,355px);background:var(--surface-alt);border-radius:8px;overflow:hidden;z-index:0}
 .history-table-scroll{overflow:auto}
 .history-table-scroll table{width:100%;border-collapse:collapse;font-size:.88rem}
 .history-table-scroll :is(th,td){padding:8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
@@ -64,7 +64,7 @@
 .history-empire-picker{flex:1 1 230px;min-width:0}
 .history-empire-picker input{display:block;width:100%;margin-top:4px;padding:7px 10px;border:1px solid var(--field-line);border-radius:8px;background:var(--surface-alt);color:var(--ink)}
 #history-empire-map-panel h4{margin:12px 0 4px}
-#history-empire-map{height:clamp(255px,36vw,420px);background:#273f4e;border-radius:8px;overflow:hidden;z-index:0}
+#history-empire-map{height:clamp(255px,36vw,420px);background:var(--surface-alt);border-radius:8px;overflow:hidden;z-index:0}
 #history-empire-map-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:8px 0}
 #history-empire-map-legend li{display:grid;grid-template-columns:18px 1fr;gap:3px 8px;align-items:center;overflow-wrap:anywhere}
 #history-empire-map-legend li>span:last-child{grid-column:2;color:var(--muted);font-size:.8rem}
