@@ -4,12 +4,10 @@ import {addVolcanoLayer} from './volcano-map.js';
 import {addEarthquakeLayer} from './earthquake-map.js';
 import {addTectonicLayer} from './tectonic-map.js';
 import {getPlaceData, normalizePlaceName} from './place-data.js';
+import {countryCatalog, populationCatalog, display, density} from './geography-data.js';
 
 const byId = id => document.getElementById('geo-' + id);
 const status = byId('status');
-const countryCatalog = getPlaceData('countries.json').then(countries =>
-  countries.sort((a, b) => a.name.localeCompare(b.name))
-);
 const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 const places = [
   ['Himalayas', 28, 86.9, 'Alpine · Temperatures and vegetation change sharply with elevation.'],
@@ -21,9 +19,6 @@ const places = [
   ['Mediterranean coast', 40, 16, 'Mediterranean · Typically dry summers and wetter winters.'],
   ['Japan', 36.2, 138.2, 'Temperate to subtropical · Latitude, elevation and seasonal winds influence regional climates.'],
 ];
-
-const format = new Intl.NumberFormat('en');
-const display = value => Number.isFinite(value) ? format.format(value) : 'Unavailable';
 
 async function initializeAtlas() {
   const L = window.L;
@@ -45,7 +40,7 @@ async function initializeAtlas() {
 
   const [countries, populations] = await Promise.all([
     countryCatalog,
-    getPlaceData('country-population.json').catch(() => ({})),
+    populationCatalog,
   ]);
   const paths = new Map();
   const countryLayer = L.featureGroup().addTo(map);
@@ -59,13 +54,8 @@ async function initializeAtlas() {
   let selected;
   let waterRequest;
 
-  const density = country => {
-    const population = populations[country.id]?.[0];
-    return Number.isFinite(population) && country.area > 0 ? Math.round(population / country.area) : null;
-  };
-
-  function style(country) {
-    const value = density(country);
+  const style = country => {
+    const value = density(country, populations);
     const color = value == null ? '#a0a7ab' : value < 25 ? '#9cd9f3' : value < 100 ? '#54a6e1' : value < 500 ? '#8a72dc' : '#59279f';
     return {
       color: country === selected ? '#ffd993' : '#b5c6c6',
@@ -75,7 +65,7 @@ async function initializeAtlas() {
       fillColor: byId('density').checked ? color : '#344b55',
       fillOpacity: byId('density').checked && value != null ? .78 : country === selected ? .3 : .24,
     };
-  }
+  };
 
   function openCountry(country) {
     const previous = selected;
@@ -269,120 +259,30 @@ async function initializeAtlas() {
     });
   }
 
-  function compare() {
-    const [first, second] = ['first', 'second'].map(id => countries.find(country => country.id === byId(id).value));
-    const table = document.createElement('table');
-    function row(parent, values) {
-      const line = parent.insertRow();
-      for (const [index, value] of values.entries()) {
-        const header = parent === table.tHead || index === 0;
-        const cell = document.createElement(header ? 'th' : 'td');
-        if (header) cell.scope = parent === table.tHead ? 'col' : 'row';
-        cell.textContent = value;
-        line.append(cell);
+  async function applyDeepLink() {
+    const params = new URLSearchParams(location.search);
+    const river = params.get('river');
+    if (river) {
+      waterToggle.checked = true;
+      await updateWaterLayer();
+      if (waterToggle.checked) focusRiver(river);
+    }
+    const focus = params.get('focus');
+    if (focus) {
+      byId('climate').checked = true;
+      climateLayer.addTo(map);
+      const marker = markers.get(focus);
+      if (marker) {
+        map.setView(marker.getLatLng(), 6, {animate:motion});
+        marker.openPopup();
       }
     }
-    row(table.createTHead(), ['Measure', first.name, second.name]);
-    const body = table.createTBody();
-    row(body, ['Region', first.region, second.region]);
-    row(body, ['Area (km²)', display(first.area), display(second.area)]);
-    const populationLabel = country => {
-      const record = populations[country.id];
-      return record ? display(record[0]) + ' (' + record[1] + ')' : 'Unavailable';
-    };
-    row(body, ['Population', populationLabel(first), populationLabel(second)]);
-    row(body, ['People per km²', display(density(first)), display(density(second))]);
-    byId('comparison').replaceChildren(table);
   }
 
-  for (const [id, value] of [['first', 'IND'], ['second', 'JPN']]) {
-    byId(id).append(...countries.map(country => new Option(country.name, country.id)));
-    byId(id).value = value;
-    byId(id).addEventListener('change', compare);
-  }
-  compare();
   status.textContent = 'Select a country on the map or search by name.';
+  applyDeepLink();
 }
 
 initializeAtlas().catch(() => {
   status.textContent = 'The interactive atlas could not load. You can still explore countries using the 3D Globe.';
-});
-
-
-async function initializeDirectory() {
-  const [countries, physicalGeography] = await Promise.all([
-    countryCatalog,
-    getPlaceData('country-geography.json').catch(() => ({})),
-  ]);
-  const search = byId('directory-search');
-  const list = byId('directory-list');
-  const detail = byId('directory-detail');
-  const directoryStatus = byId('directory-status');
-  const buttons = new Map();
-  let selected;
-
-  function showGeography(country) {
-    buttons.get(selected)?.setAttribute('aria-pressed', 'false');
-    selected = country;
-    buttons.get(country).setAttribute('aria-pressed', 'true');
-    const heading = document.createElement('h3');
-    heading.textContent = country.name;
-    const facts = document.createElement('dl');
-    facts.className = 'geo-directory-facts';
-    const data = {
-      Region:country.region,
-      'Area (km²)':country.area > 0 ? display(country.area) : null,
-      ...physicalGeography[country.id],
-    };
-    for (const [label, value] of Object.entries(data)) {
-      if (!value) continue;
-      const term = document.createElement('dt');
-      const description = document.createElement('dd');
-      term.textContent = label;
-      description.textContent = value;
-      facts.append(term, description);
-    }
-    const actions = document.createElement('div');
-    actions.className = 'geo-directory-actions';
-    const profile = document.createElement('a');
-    profile.href = 'globe.html?' + new URLSearchParams({country:country.id});
-    profile.textContent = 'Open full country profile →';
-    const reference = document.createElement('a');
-    reference.href = 'https://en.wikipedia.org/wiki/' + encodeURIComponent(country.article.replaceAll(' ', '_'));
-    reference.textContent = 'Read more about ' + country.name;
-    actions.append(profile, reference);
-    detail.replaceChildren(heading, facts, actions);
-  }
-
-  for (const country of countries) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = country.name;
-    button.setAttribute('aria-pressed', 'false');
-    button.addEventListener('click', () => showGeography(country));
-    list.append(button);
-    buttons.set(country, button);
-  }
-
-  function filterDirectory() {
-    const query = normalizePlaceName(search.value);
-    const matches = countries.filter(country =>
-      normalizePlaceName(country.name).includes(query) || country.id.toLowerCase() === query
-    );
-    const visible = new Set(matches);
-    for (const [country, button] of buttons) button.hidden = !visible.has(country);
-    detail.hidden = !matches.length;
-    if (matches.length && !visible.has(selected)) showGeography(matches[0]);
-    directoryStatus.textContent = matches.length
-      ? format.format(matches.length) + ' matching countries and territories'
-      : 'No countries or territories match this search.';
-  }
-
-  showGeography(countries.find(country => country.id === 'IND') || countries[0]);
-  filterDirectory();
-  search.addEventListener('input', filterDirectory);
-}
-
-initializeDirectory().catch(() => {
-  byId('directory-status').textContent = 'Country directory unavailable. Reload the page to try again.';
 });

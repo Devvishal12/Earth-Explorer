@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>History articles | History | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><link rel="stylesheet" href="history-atlas.css"><script type="module" src="earth.js"></script><style>
+
+  .world-wars{margin-block:32px 48px}
+  .world-wars>p,.world-war>p{max-width:78ch}
+  .world-war{padding:clamp(16px,3vw,34px);margin-top:20px;border:1px solid var(--field-line);border-radius:16px;background:var(--surface)}
+  .world-war h3{margin:0 0 14px;font-size:clamp(1.6rem,3vw,2.6rem)}
+  .world-war h4{margin:24px 0 8px}
+  .world-war figure{margin:0}
+  .world-war img{display:block;width:100%;height:auto;border-radius:10px;background:var(--surface-alt)}
+  .world-war figcaption,.world-war-sources{margin-top:8px;font-size:.875rem;color:var(--muted)}
+  .world-war-timeline{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .world-war-timeline li{padding:12px 14px;border-inline-start:2px solid var(--accent);background:var(--surface-alt);border-radius:0 8px 8px 0}
+  .world-war-timeline p{margin:6px 0 0}
+  @media(max-width:700px){.world-war-timeline{grid-template-columns:1fr}}
+  .war-map-controls,.war-map-legend{display:flex;flex-wrap:wrap;gap:8px 16px}
+  .war-map-controls label{display:grid;gap:4px;min-width:0}
+  .war-map-controls select,.war-map-detail button{max-width:100%;border:1px solid var(--field-line);border-radius:7px;background:var(--surface-alt);color:var(--ink);padding:6px 9px}
+  .war-map-legend{list-style:none;padding:0;margin:0 0 12px;font-size:.82rem}
+  .war-map-legend li{display:flex;align-items:center;gap:6px}
+  .war-map-legend i{display:inline-block;width:13px;height:13px;background:var(--key);border-radius:3px}
+  .war-map-legend .war-map-front-key{width:16px;height:0;border-top:3px dashed #b46f00;border-radius:0}
+  .war-map-legend .war-map-event-key{border:2px solid #a05f00;border-radius:50%}
+  .war-map-context{font-size:.875rem;color:var(--muted)}
+  #world-war-map{height:clamp(280px,50vw,490px);border-radius:10px;background:#101d31;z-index:0}
+  .war-map-pin{box-sizing:border-box;border:2px solid #fff6da;border-radius:50%;background:#ba6f00;box-shadow:0 0 0 2px #3b210d}
+  .war-map-pin:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  .war-map-detail:not([hidden]){display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px;border-top:1px solid var(--field-line);padding-top:14px}
+  .war-map-detail h4{margin:0}
+  .war-map-detail button{float:right;margin-left:8px}
+  #war-map-photo{aspect-ratio:3/2;border-radius:8px;background-image:url(assets/world-war-battles.webp);background-size:400% 400%}
+  @media(max-width:620px){.war-map-detail:not([hidden]){grid-template-columns:1fr}}
+
+</style></head>
+<body data-topic="history" data-section="articles">
+<header><div class="shell"><div class="bar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a><div class="atlas-header-actions"><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a class="topic-globe" href="globe.html">3D Globe</a></div></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>
+<main class="shell"><div class="page-head"><a class="back" href="history.html">← History</a><h1>History articles</h1><p>Curated reading on societies across time.</p></div>
+<nav class="section-nav" id="section-nav" aria-label="History sections"></nav>
+<section id="entries" aria-label="History articles"></section>
+</main>
+<footer><div class="shell">Earth Explorer · Source links are included with each entry.</div></footer>
+
+</body>
+</html>

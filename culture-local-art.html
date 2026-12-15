@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local art & artists | Culture | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="earth.js"></script><style>
+
+  .culture-atlas{margin-block:24px 36px}
+  .culture-atlas h2,.culture-atlas h3{margin:0 0 10px}
+  .culture-map-controls{display:flex;flex-wrap:wrap;align-items:end;gap:10px 14px;margin:12px 0}
+  .culture-map-controls label{display:grid;gap:4px;min-width:0;max-width:100%}
+  .culture-map-controls label[hidden]{display:none}
+  .culture-map-controls select,.culture-map-controls button{max-width:100%;border:1px solid var(--field-line);border-radius:8px;padding:8px 10px;background:var(--surface-alt);color:var(--ink)}
+  #culture-map{height:clamp(300px,52vw,520px);background:#10263a;border-radius:12px;z-index:0}
+  #culture-map path:focus-visible{stroke:#ffe3a5;stroke-width:3}
+  #culture-status{font-size:.9rem;color:var(--muted)}
+  .culture-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:12px}
+  .culture-cards article{min-width:0;padding:14px;border:1px solid var(--field-line);border-radius:12px;background:var(--surface-alt);overflow-wrap:anywhere}
+  .culture-cards h4,.culture-cards h5{margin:0 0 6px}
+  .culture-cards h5{font-size:1.08rem}
+  .culture-cards p{margin:6px 0 12px}
+  .culture-atlas figure{margin:0 0 12px}
+  .culture-atlas figure img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:8px;background:var(--surface)}
+  .culture-atlas figure figcaption{font-size:.75rem;margin-top:4px}
+  .culture-reference-photo{max-width:360px;margin-top:14px}
+  #culture-reading{margin-top:12px}
+  .festival-calendar{margin-block:32px}
+  .festival-filter{display:flex;align-items:center;gap:8px}
+  .festival-filter select,.festival-filter input{padding:7px 10px;border:1px solid var(--field-line);border-radius:8px;background:var(--surface-alt);color:var(--ink)}
+  .festival-list{display:grid;gap:10px}
+  .festival-list details{border:1px solid var(--field-line);border-radius:12px;background:var(--surface-alt)}
+  .festival-list summary{padding:12px 16px;font-weight:650;cursor:pointer}
+  .festival-list summary small{display:inline-block;margin-inline-start:8px;color:var(--muted);font-weight:400}
+  .festival-details{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px;padding:4px 16px 16px}
+  .festival-details figure,.festival-details dl{margin:0}
+  .festival-details dt{font-weight:650}
+  .festival-details dd{margin:0 0 10px}
+  .festival-month-nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .festival-month-nav h3{margin:0;font-size:1.08rem}
+  .festival-month-nav button,#festival-clear-date{padding:6px 8px;border:1px solid var(--field-line);border-radius:8px;color:var(--ink);background:var(--surface-alt)}
+  .festival-month-nav button:disabled{opacity:.42}
+  .festival-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-block:10px}
+  .festival-weekday{text-align:center;font-size:.8rem;color:var(--muted)}
+  .festival-day{display:flex;flex-direction:column;align-items:start;gap:3px;min-height:64px;min-width:0;padding:5px;border:1px solid var(--field-line);border-radius:6px;color:var(--ink);background:var(--surface);text-align:start}
+  button.festival-day{cursor:pointer;border-color:var(--accent-2,var(--accent));background:var(--surface-alt)}
+  button.festival-day[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:-2px}
+  .festival-day-name{font-size:.7rem;line-height:1.2;overflow-wrap:anywhere}
+  .festival-day-total{display:none;font-size:.75rem;font-weight:650}
+  .festival-date-note{font-size:.87rem;color:var(--muted)}
+  @media(max-width:650px){
+    .festival-day{min-height:48px;padding:3px}
+    .festival-day-name{display:none}
+    .festival-day-total{display:block}
+  }
+  .festival-details img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:8px}
+  .festival-details figcaption{margin-top:4px;font-size:.78rem}
+  .festival-photo{aspect-ratio:3/2;border-radius:8px;background:url(assets/bihar-festivals.webp) top / 100% 300%}
+  .festival-photo-sama{background-position:center}
+  .festival-photo-sonepur{background-position:bottom}
+  @media(max-width:650px){.festival-details{grid-template-columns:1fr}}
+  #food-map-canvas{height:clamp(290px,50vw,490px);background:#112232;border-radius:12px;z-index:0}
+  #food-map-canvas path:focus-visible{stroke:#ffe39f;stroke-width:3}
+  #food-region-status:empty{display:none}
+  #food-status,#food-region-status{font-size:.9rem;color:var(--muted)}
+  .culture-jumps{display:flex;flex-wrap:wrap;gap:8px 16px}
+  .dish-profile-trigger{padding:0;border:0;background:none;color:var(--accent);font:inherit;text-align:start;text-decoration:underline;cursor:pointer}
+  #food-cards article:has(.dish-profile-trigger) img{cursor:pointer}
+  .dish-profile-dialog{width:min(760px,calc(100% - 24px));max-height:calc(100dvh - 24px);box-sizing:border-box;overflow:auto;padding:clamp(14px,4vw,26px);color:var(--ink);background:var(--surface);border:1px solid var(--field-line);border-radius:14px}
+  .dish-profile-dialog::backdrop{background:#0a1324ad}
+  .dish-profile-heading{display:flex;align-items:start;justify-content:space-between;gap:12px}
+  .dish-profile-heading h2{margin:0}
+  .dish-profile-heading button{border:1px solid var(--field-line);border-radius:7px;padding:6px 9px;background:var(--surface-alt);color:var(--ink);cursor:pointer}
+  #dish-profile-place{margin-top:5px;color:var(--muted)}
+  #dish-profile-photo figure{margin:0}
+  #dish-profile-photo img{display:block;width:100%;max-height:300px;object-fit:contain;border-radius:8px;background:var(--surface-alt)}
+  #dish-profile-photo figcaption{font-size:.78rem;color:var(--muted)}
+  #dish-profile-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin:14px 0}
+  #dish-profile-details section{padding:12px;background:var(--surface-alt);border:1px solid var(--field-line);border-radius:8px}
+  #dish-profile-details h3,#dish-profile-details p{margin:0 0 6px}
+  #dish-profile-details ol{padding-inline-start:20px;margin:0}
+  #dish-profile-sources{display:flex;flex-wrap:wrap;gap:6px 14px}
+  .local-art-grid,.local-art-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .local-art-grid>article{padding:clamp(14px,3vw,24px);border:1px solid var(--field-line);border-radius:14px;background:var(--surface-alt)}
+  .local-art-grid figcaption,.local-art-region{color:var(--muted)}
+  .local-art-photo{aspect-ratio:4/3;border-radius:8px;background:url(assets/local-art-mithila.webp) 0 0 / 200% 200%}
+  .local-art-detail{background-position:100% 0}
+  .local-art-dulari{background-position:0 100%}
+  .local-art-mahasundari{background-position:100% 100%}
+  .local-art-stamp,.local-art-stamp-detail{background-image:url(assets/local-art-sujani.webp);background-size:200% 100%}
+  .local-art-stamp-detail{background-position:100% 0}
+  .local-art-grid details{border-top:1px solid var(--field-line);padding-block:10px}
+  .local-art-grid summary{cursor:pointer;font-weight:650}
+  .local-art-grid details li+li{margin-top:5px}
+  .local-art-grid[hidden],#local-art-filters[hidden]{display:none}
+  #local-art-results img{height:auto}
+  #local-art-results img[hidden]{display:none}
+  #local-art-bihar:not([hidden])+#local-art-results:not(:empty){margin-top:12px}
+  #local-art-status{color:var(--muted)}
+  @media(max-width:760px){.local-art-grid{grid-template-columns:1fr}}
+
+</style></head>
+<body data-topic="culture" data-section="local-art">
+<header><div class="shell"><div class="bar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a><div class="atlas-header-actions"><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a class="topic-globe" href="globe.html">3D Globe</a></div></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>
+<main class="shell"><div class="page-head"><a class="back" href="culture.html">← Culture</a><h1>Local art & artists</h1><p>Regional art, the people who make it and the techniques behind each tradition.</p></div>
+<nav class="section-nav" id="section-nav" aria-label="Culture sections"></nav>
+<section id="local-art" class="culture-atlas" aria-labelledby="local-art-title">
+  <h2 id="local-art-title">Local Art &amp; Artists</h2>
+  <p>Explore regional art, the people who make it and the techniques behind each tradition.</p>
+  <div id="local-art-filters" class="culture-map-controls" hidden="">
+    <label>Country <select id="local-art-country"></select></label>
+    <label>State, province or region <select id="local-art-region"></select></label>
+  </div>
+  <p id="local-art-status" role="status"></p>
+  <script type="module" src="local-art.js"></script>
+  <div id="local-art-bihar" class="local-art-grid">
+    <article aria-labelledby="mithila-art-title">
+      <h3 id="mithila-art-title">Madhubani painting</h3>
+      <p class="local-art-region">Mithila region • Painting</p>
+      <div class="local-art-gallery">
+        <figure>
+          <div class="local-art-photo" role="img" aria-label="Full view of a Madhubani painting by Bhuvana Meenakshi"></div>
+          <figcaption><a href="https://commons.wikimedia.org/wiki/File:Madhubani_painting_by_Bhuvana_Meenakshi.jpg">Painting by Bhuvana Meenakshi</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></figcaption>
+        </figure>
+        <figure>
+          <div class="local-art-photo local-art-detail" role="img" aria-label="Close-up of the painting’s patterns and dense linework"></div>
+          <figcaption>Cropped detail of the same painting · CC BY-SA 3.0</figcaption>
+        </figure>
+      </div>
+      <p>Artists in Mithila traditionally painted walls and floors for weddings and household rituals. During the twentieth century, artists also began working on paper, bringing these distinct styles and stories to a wider audience.</p>
+      <details>
+        <summary>How it’s made</summary>
+        <ol>
+          <li>Prepare the wall, floor or paper and choose a subject, such as a wedding scene, a deity or an everyday story.</li>
+          <li>Draw the outlines with a brush or pen.</li>
+          <li>Fill the forms with color, hatching or repeated patterns, depending on the artist’s style.</li>
+        </ol>
+      </details>
+      <details>
+        <summary>Meet the artists</summary>
+        <div class="local-art-gallery">
+          <figure>
+            <div class="local-art-photo local-art-dulari" role="img" aria-label="Portrait of Dulari Devi"></div>
+            <figcaption>Cropped portrait · <a href="https://commons.wikimedia.org/wiki/File:Dulari_Devi.jpg">Rashtrapati Bhavan, GODL-India</a></figcaption>
+          </figure>
+          <figure>
+            <div class="local-art-photo local-art-mahasundari" role="img" aria-label="Portrait of Mahasundari Devi"></div>
+            <figcaption>Portrait · <a href="https://commons.wikimedia.org/wiki/File:Devi6.JPG">devi, CC BY 3.0</a></figcaption>
+          </figure>
+        </div>
+        <ul>
+          <li><a href="https://en.wikipedia.org/wiki/Dulari_Devi_(artist)">Dulari Devi</a> paints everyday village life and illustrated the autobiographical book <cite>Following My Paint Brush</cite>.</li>
+          <li><a href="https://en.wikipedia.org/wiki/Mahasundari_Devi">Mahasundari Devi</a> helped bring Mithila painting onto portable surfaces and supported other artists through a cooperative.</li>
+          <li><a href="https://en.wikipedia.org/wiki/Ganga_Devi_(painter)">Ganga Devi</a> is known for fine linework and narrative series that include stories from the <cite>Ramayana</cite>.</li>
+        </ul>
+      </details>
+      <p><a href="https://imp-art.org/articles/madhubani-painting/">Read more about the tradition at Impart</a></p>
+    </article>
+    <article aria-labelledby="sujani-art-title">
+      <h3 id="sujani-art-title">Sujani embroidery</h3>
+      <p class="local-art-region">Muzaffarpur, Bihar • Embroidery</p>
+      <div class="local-art-gallery">
+        <figure>
+          <div class="local-art-photo local-art-stamp" role="img" aria-label="2019 India Post stamp depicting Sujani embroidery"></div>
+          <figcaption><a href="https://commons.wikimedia.org/wiki/File:Stamp_of_India_-_2019_-_Colnect_924655_-_Sujani_Embroidery.jpeg">2019 India Post stamp</a> · GODL-India</figcaption>
+        </figure>
+        <figure>
+          <div class="local-art-photo local-art-stamp-detail" role="img" aria-label="Enlarged crop of embroidered figures depicted on the stamp"></div>
+          <figcaption>Cropped detail of the stamp</figcaption>
+        </figure>
+      </div>
+      <p>Families traditionally stitched layers of reused cloth into soft wraps for newborns. Contemporary makers also use Sujani to tell stories about community life and women’s experiences.</p>
+      <details>
+        <summary>How it’s made</summary>
+        <ol>
+          <li>Layer worn cloth, traditionally from saris or dhotis, and secure the layers.</li>
+          <li>Sketch the motifs or lay out the scene to be stitched.</li>
+          <li>Outline the motifs with chain stitch and work rows of fine running stitch through the background.</li>
+        </ol>
+      </details>
+      <details>
+        <summary>Meet the makers</summary>
+        <p><strong>Nirmal Devi</strong> and the women of the <strong>Mahila Vikas Sahyog Samiti</strong> helped revive Sujani in Bhusra, Muzaffarpur, beginning in 1988. Their work helped extend the technique from household quilts to textiles that depict contemporary life.</p>
+      </details>
+      <p><a href="https://en.wikipedia.org/wiki/Sujini_embroidery">Read more about Sujani embroidery and its revival</a></p>
+    </article>
+  </div>
+  <div id="local-art-results" class="culture-cards"></div>
+</section>
+</main>
+<footer><div class="shell">Earth Explorer · Source links are included with each entry.</div></footer>
+
+</body>
+</html>

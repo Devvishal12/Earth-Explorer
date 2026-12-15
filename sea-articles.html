@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seas & Oceans articles | Seas & Oceans | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="earth.js"></script><style>
+
+  .ocean-toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:12px 0}
+  .ocean-toolbar label{display:grid;gap:4px;min-width:0;max-width:100%}
+  .ocean-toolbar select,.ocean-toolbar button{max-width:100%;font:inherit;color:var(--ink);background:var(--surface-alt);border:1px solid var(--field-line);border-radius:8px;padding:7px 10px}
+  .ocean-toolbar button{cursor:pointer}
+  .ocean-toolbar button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+  .ocean-current-line{animation:ocean-current-flow 1.5s linear infinite}
+  .ocean-currents-paused .ocean-current-line{animation-play-state:paused}
+  .ocean-current-arrow{display:grid;place-items:center}
+  .ocean-current-arrow span{color:var(--current-color);font-size:23px;font-weight:800;line-height:1;text-shadow:0 1px 3px #031321}
+  .ocean-habitat-marker{width:14px;height:14px;display:inline-block;box-sizing:border-box;border:2px solid #fff;background:#eef6ff;vertical-align:middle;box-shadow:0 0 0 1px #12314a}
+  .ocean-habitat-marker.reef{background:#e6775f;transform:rotate(45deg)}
+  .ocean-habitat-marker.mangrove{background:#288451;border-radius:3px}
+  .ocean-habitat-marker.open-ocean{background:#2475c9;border-radius:50%}
+  .marine-pin{display:grid;place-items:center}
+  .marine-pin.is-selected .ocean-habitat-marker{outline:3px solid #ffe09b;outline-offset:2px}
+  #marine-profile{margin:14px 0;padding:16px;border:1px solid var(--field-line);border-radius:12px;background:var(--surface-alt)}
+  #marine-profile img{display:block;width:min(100%,420px);height:auto;border-radius:8px}
+  #marine-profile figure{margin:12px 0}
+  #ocean-live{margin:14px 0;padding:16px;border:1px solid var(--field-line);border-radius:12px;background:var(--surface-alt)}
+  #ocean-live dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:12px}
+  #ocean-live dt{font-weight:650}
+  #ocean-live dd{margin:4px 0 0}
+  #ocean-live small{display:block;color:var(--muted)}
+  @keyframes ocean-current-flow{to{stroke-dashoffset:-24}}
+  @media(prefers-reduced-motion:reduce){.ocean-current-line{animation:none}}
+  #ocean-map{height:clamp(290px,53vw,560px);border-radius:12px;background:#102d43;z-index:0}
+  .ocean-marker{display:grid;place-items:center}
+  .ocean-marker span{width:13px;height:13px;border:2px solid #fff;border-radius:50%;background:#087291;box-shadow:0 2px 5px #041b2f}
+  .ocean-marker.is-selected span{background:#f28c2f;transform:scale(1.2)}
+  #ocean-profile{margin:14px 0 25px;padding:16px;border:1px solid var(--field-line);border-radius:12px;background:var(--surface-alt)}
+  #ocean-profile dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+  #ocean-profile dt{font-weight:650} #ocean-profile dd{margin:4px 0 0}
+  #ocean-profile ul{padding-inline-start:20px}
+  #ocean-status{color:var(--muted);font-size:.9rem}
+  #ocean-reef img{display:block;max-width:100%;height:auto;border-radius:8px}
+  #ocean-depth{margin:24px 0;padding:clamp(14px,3vw,24px);border:1px solid var(--field-line);border-radius:12px;background:var(--surface-alt)}
+  #ocean-depth label{display:block;font-weight:650}
+  #ocean-depth-slider{width:100%;margin:8px 0;accent-color:var(--accent)}
+  .ocean-depth-scale,.ocean-depth-jumps{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .ocean-depth-scale{color:var(--muted);font-size:.85rem}
+  .ocean-depth-jumps{justify-content:flex-start;margin:12px 0}
+  .ocean-depth-jumps button,#ocean-dive{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--field-line);border-radius:8px;padding:6px 10px;cursor:pointer}
+  #ocean-depth-reading{padding:14px;border-radius:10px;color:#fff;background:linear-gradient(135deg,var(--water-color,#135779),#061522)}
+  #ocean-depth-reading h3{margin:0}
+  #ocean-depth-reading dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-bottom:0}
+  #ocean-depth-reading dt{font-weight:650} #ocean-depth-reading dd{margin:4px 0 0}
+
+</style></head>
+<body data-topic="sea" data-section="articles">
+<header><div class="shell"><div class="bar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a><div class="atlas-header-actions"><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a class="topic-globe" href="globe.html">3D Globe</a></div></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>
+<main class="shell"><div class="page-head"><a class="back" href="sea.html">← Seas & Oceans</a><h1>Seas & Oceans articles</h1><p>Curated reading on currents, reefs and the connected ocean.</p></div>
+<nav class="section-nav" id="section-nav" aria-label="Seas & Oceans sections"></nav>
+<section id="entries" aria-label="Seas &amp; Oceans articles"></section>
+</main>
+<footer><div class="shell">Earth Explorer · Source links are included with each entry.</div></footer>
+
+</body>
+</html>

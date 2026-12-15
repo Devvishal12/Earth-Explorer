@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Culture | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="earth.js"></script><link rel="stylesheet" href="vendor/leaflet.css"><script defer src="vendor/leaflet.js"></script><script type="module" src="culture-atlas.js"></script><script type="module" src="food-map.js"></script>
-<style>
+<title>Culture | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="earth.js"></script><style>
+
   .culture-atlas{margin-block:24px 36px}
   .culture-atlas h2,.culture-atlas h3{margin:0 0 10px}
   .culture-map-controls{display:flex;flex-wrap:wrap;align-items:end;gap:10px 14px;margin:12px 0}
@@ -95,213 +95,20 @@
   #local-art-bihar:not([hidden])+#local-art-results:not(:empty){margin-top:12px}
   #local-art-status{color:var(--muted)}
   @media(max-width:760px){.local-art-grid{grid-template-columns:1fr}}
+
 </style></head>
 <body data-topic="culture">
 <header><div class="shell"><div class="bar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a><div class="atlas-header-actions"><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a class="topic-globe" href="globe.html">3D Globe</a></div></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>
-<main class="shell"><div class="page-head"><a class="back" href="./">← Earth Explorer</a><h1>Culture</h1><p>Explore living traditions across communities.</p><nav class="culture-jumps" aria-label="Culture sections"><a href="#food-map">Food Map</a><a href="#festival-calendar">2027 Festival Calendar</a><a href="#local-art">Local Art &amp; Artists</a></nav></div>
-<section id="culture-atlas" class="culture-atlas" aria-labelledby="culture-atlas-title">
-  <h2 id="culture-atlas-title">World culture map</h2>
-  <div class="culture-map-controls">
-    <label>Country or territory <select id="culture-country" disabled><option value="">Choose a country or territory</option></select></label>
-    <label id="culture-state-control" hidden>Indian state or union territory <select id="culture-state" disabled><option value="">Choose a state or union territory</option></select></label>
-    <button id="culture-reset" type="button">World view</button>
-  </div>
-  <div id="culture-map" aria-label="Interactive culture map"></div>
-  <p id="culture-status" role="status">Loading the culture map…</p>
-  <section id="culture-profile" aria-labelledby="culture-profile-name" hidden>
-    <h3 id="culture-profile-name"></h3>
-    <p id="culture-place-calendar" hidden><a href="#festival-calendar">Explore festival dates</a></p>
-    <div class="culture-cards" id="culture-cards"></div>
-    <div id="culture-reading"></div>
-  </section>
-</section>
-<section id="local-art" class="culture-atlas" aria-labelledby="local-art-title">
-  <h2 id="local-art-title">Local Art &amp; Artists</h2>
-  <p>Explore regional art, the people who make it and the techniques behind each tradition.</p>
-  <div id="local-art-filters" class="culture-map-controls" hidden>
-    <label>Country <select id="local-art-country"></select></label>
-    <label>State, province or region <select id="local-art-region"></select></label>
-  </div>
-  <p id="local-art-status" role="status"></p>
-  <script type="module" src="local-art.js"></script>
-  <div id="local-art-bihar" class="local-art-grid">
-    <article aria-labelledby="mithila-art-title">
-      <h3 id="mithila-art-title">Madhubani painting</h3>
-      <p class="local-art-region">Mithila region • Painting</p>
-      <div class="local-art-gallery">
-        <figure>
-          <div class="local-art-photo" role="img" aria-label="Full view of a Madhubani painting by Bhuvana Meenakshi"></div>
-          <figcaption><a href="https://commons.wikimedia.org/wiki/File:Madhubani_painting_by_Bhuvana_Meenakshi.jpg">Painting by Bhuvana Meenakshi</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></figcaption>
-        </figure>
-        <figure>
-          <div class="local-art-photo local-art-detail" role="img" aria-label="Close-up of the painting’s patterns and dense linework"></div>
-          <figcaption>Cropped detail of the same painting · CC BY-SA 3.0</figcaption>
-        </figure>
-      </div>
-      <p>Artists in Mithila traditionally painted walls and floors for weddings and household rituals. During the twentieth century, artists also began working on paper, bringing these distinct styles and stories to a wider audience.</p>
-      <details>
-        <summary>How it’s made</summary>
-        <ol>
-          <li>Prepare the wall, floor or paper and choose a subject, such as a wedding scene, a deity or an everyday story.</li>
-          <li>Draw the outlines with a brush or pen.</li>
-          <li>Fill the forms with color, hatching or repeated patterns, depending on the artist’s style.</li>
-        </ol>
-      </details>
-      <details>
-        <summary>Meet the artists</summary>
-        <div class="local-art-gallery">
-          <figure>
-            <div class="local-art-photo local-art-dulari" role="img" aria-label="Portrait of Dulari Devi"></div>
-            <figcaption>Cropped portrait · <a href="https://commons.wikimedia.org/wiki/File:Dulari_Devi.jpg">Rashtrapati Bhavan, GODL-India</a></figcaption>
-          </figure>
-          <figure>
-            <div class="local-art-photo local-art-mahasundari" role="img" aria-label="Portrait of Mahasundari Devi"></div>
-            <figcaption>Portrait · <a href="https://commons.wikimedia.org/wiki/File:Devi6.JPG">devi, CC BY 3.0</a></figcaption>
-          </figure>
-        </div>
-        <ul>
-          <li><a href="https://en.wikipedia.org/wiki/Dulari_Devi_(artist)">Dulari Devi</a> paints everyday village life and illustrated the autobiographical book <cite>Following My Paint Brush</cite>.</li>
-          <li><a href="https://en.wikipedia.org/wiki/Mahasundari_Devi">Mahasundari Devi</a> helped bring Mithila painting onto portable surfaces and supported other artists through a cooperative.</li>
-          <li><a href="https://en.wikipedia.org/wiki/Ganga_Devi_(painter)">Ganga Devi</a> is known for fine linework and narrative series that include stories from the <cite>Ramayana</cite>.</li>
-        </ul>
-      </details>
-      <p><a href="https://imp-art.org/articles/madhubani-painting/">Read more about the tradition at Impart</a></p>
-    </article>
-    <article aria-labelledby="sujani-art-title">
-      <h3 id="sujani-art-title">Sujani embroidery</h3>
-      <p class="local-art-region">Muzaffarpur, Bihar • Embroidery</p>
-      <div class="local-art-gallery">
-        <figure>
-          <div class="local-art-photo local-art-stamp" role="img" aria-label="2019 India Post stamp depicting Sujani embroidery"></div>
-          <figcaption><a href="https://commons.wikimedia.org/wiki/File:Stamp_of_India_-_2019_-_Colnect_924655_-_Sujani_Embroidery.jpeg">2019 India Post stamp</a> · GODL-India</figcaption>
-        </figure>
-        <figure>
-          <div class="local-art-photo local-art-stamp-detail" role="img" aria-label="Enlarged crop of embroidered figures depicted on the stamp"></div>
-          <figcaption>Cropped detail of the stamp</figcaption>
-        </figure>
-      </div>
-      <p>Families traditionally stitched layers of reused cloth into soft wraps for newborns. Contemporary makers also use Sujani to tell stories about community life and women’s experiences.</p>
-      <details>
-        <summary>How it’s made</summary>
-        <ol>
-          <li>Layer worn cloth, traditionally from saris or dhotis, and secure the layers.</li>
-          <li>Sketch the motifs or lay out the scene to be stitched.</li>
-          <li>Outline the motifs with chain stitch and work rows of fine running stitch through the background.</li>
-        </ol>
-      </details>
-      <details>
-        <summary>Meet the makers</summary>
-        <p><strong>Nirmal Devi</strong> and the women of the <strong>Mahila Vikas Sahyog Samiti</strong> helped revive Sujani in Bhusra, Muzaffarpur, beginning in 1988. Their work helped extend the technique from household quilts to textiles that depict contemporary life.</p>
-      </details>
-      <p><a href="https://en.wikipedia.org/wiki/Sujini_embroidery">Read more about Sujani embroidery and its revival</a></p>
-    </article>
-  </div>
-  <div id="local-art-results" class="culture-cards"></div>
-</section>
-<section id="food-map" class="culture-atlas" aria-labelledby="food-map-title">
-  <h2 id="food-map-title">World Food Map</h2>
-  <p>Select a country, then a state, province or region to explore local dishes and cuisine.</p>
-  <div class="culture-map-controls">
-    <label>Country or territory <select id="food-country" disabled><option value="">Choose a country or territory</option></select></label>
-    <label>State or region <select id="food-region" disabled><option value="">Choose a state or region</option></select></label>
-    <button id="food-reset" type="button">World food view</button>
-  </div>
-  <div id="food-map-canvas" aria-label="Interactive map of cuisines by country and region"></div>
-  <p id="food-region-status" role="status"></p>
-  <p id="food-status" role="status">Loading the Food Map…</p>
-  <section id="food-profile" aria-labelledby="food-title" hidden>
-    <h3 id="food-title"></h3>
-    <div class="culture-cards" id="food-cards"></div>
-  </section>
-</section>
-<section id="festival-calendar" class="festival-calendar" aria-labelledby="festival-calendar-title">
-  <h2 id="festival-calendar-title">2027 Festival Calendar</h2>
-  <p>Choose a country to view its festivals, or select an Indian state. Marked dates use published 2027 schedules or customary calendar dates. Festival cards also show seasonal timing where a date is unavailable.</p>
-  <div class="culture-map-controls">
-  <label class="festival-filter">Festival or puja <input id="festival-search" type="search" placeholder="Holi, Sawan, Durga Puja…"></label>
-  <label class="festival-filter">Country <select id="festival-country" disabled><option value="">All countries</option></select></label>
-  <label class="festival-filter" id="festival-state-control">State <select id="festival-state" disabled><option value="">All states</option></select></label>
-  <label class="festival-filter">Month <select id="festival-month" disabled>
-    <option value="">All months</option>
-  </select></label>
-  </div>
-  <div id="festival-month-view" hidden>
-    <div class="festival-month-nav">
-      <button id="festival-prev-month" type="button" aria-label="Previous month">←</button>
-      <h3 id="festival-grid-title" aria-live="polite"></h3>
-      <button id="festival-next-month" type="button" aria-label="Next month">→</button>
-    </div>
-    <div id="festival-grid" class="festival-grid" aria-labelledby="festival-grid-title"></div>
-    <p id="festival-grid-note" class="festival-date-note">Dated events appear on the grid. The festival list also includes entries with seasonal timing.</p>
-    <button id="festival-clear-date" type="button" hidden>Show all festivals for this month</button>
-  </div>
-  <p id="festival-count" role="status" tabindex="-1">3 festivals</p>
-  <div class="festival-list">
-    <details data-country="IND" data-state="34" data-months="11" data-dates="2027-11-04 2027-11-05" data-search="छठ छठ पूजा chhat chhath pooja patna ganga">
-      <summary>Chhath Puja <small>Bihar · 4–5 November 2027</small></summary>
-      <div class="festival-details">
-        <figure>
-          <div class="festival-photo" role="img" aria-label="Chhath Puja at Basuki Bihari North"></div>
-          <figcaption>Chhath Puja at Basuki Bihari North. Cropped photo by <a href="https://commons.wikimedia.org/wiki/File:Chhath_Puja_at_Basuki_Bihari_North.jpg">Sntshkumar750</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></figcaption>
-        </figure>
-        <div>
-          <dl>
-            <dt>2027 dates</dt><dd>4–5 November are the listed Bihar holidays. <a href="https://www.officeholidays.com/countries/india/2027">2027 holiday listings</a></dd>
-            <dt>Traditional date</dt><dd>Kartik Chhath lasts four days, from the fourth to the seventh day of Kartik’s waxing fortnight. The main sunset offering falls on the sixth day.</dd>
-            <dt>Where</dt><dd>Riverbanks and ponds across Bihar, including the Ganga ghats in Patna.</dd>
-          </dl>
-          <p>Chhath honours the Sun. Families fast and bring fruit and homemade offerings to the water, first for the setting Sun and then for the rising Sun. Stories about the festival’s origins vary across communities.</p>
-          <a href="https://en.wikipedia.org/wiki/Chhath">Chhath dates, rituals and references</a>
-        </div>
-      </div>
-    </details>
-    <details data-country="IND" data-state="34" data-months="10 11">
-      <summary>Sama Chakeva <small>October–November</small></summary>
-      <div class="festival-details">
-        <figure>
-          <div class="festival-photo festival-photo-sama" role="img" aria-label="Tharu participants celebrating Sama Chakeva in Mithila"></div>
-          <figcaption>Sama Chakeva in Mithila. Cropped photo by <a href="https://commons.wikimedia.org/wiki/File:Sama_Chakeba_celebrated_by_tharu_peoples_of_Mithila.jpg">Maithil hoon</a> · CC0</figcaption>
-        </figure>
-        <div>
-          <dl>
-            <dt>When</dt><dd>Celebrated after Chhath in Kartik. The closing ritual is on Kartik Purnima, the full moon.</dd>
-            <dt>Where</dt><dd>Mithila in northern Bihar, including communities in Madhubani and Darbhanga, and neighbouring areas of Nepal.</dd>
-          </dl>
-          <p>Songs and clay figures tell the folk story of Sama and her brother. The celebration centres on sibling bonds and uses bird imagery associated with the season.</p>
-          <a href="https://timesofindia.indiatimes.com/blogs/mithila-note/sama-chakeva-festival-and-its-connection-to-maithili-identity/">Sama Chakeva and Maithili identity</a> · <a href="https://en.wikipedia.org/wiki/Sama_Chakeva">Dates and references</a>
-        </div>
-      </div>
-    </details>
-    <details data-country="IND" data-state="34" data-months="10 11 12">
-      <summary>Sonepur Mela <small>October–December</small></summary>
-      <div class="festival-details">
-        <figure>
-          <div class="festival-photo festival-photo-sonepur" role="img" aria-label="A scene at Sonepur Mela"></div>
-          <figcaption>Sonepur Mela. Cropped photo by <a href="https://commons.wikimedia.org/wiki/File:Sonepur_Famous_Fair.jpeg">Abhifrm.masaurhi</a> · CC0</figcaption>
-        </figure>
-        <div>
-          <dl>
-            <dt>When</dt><dd>Traditionally opens around Kartik Purnima in October or November. Some editions continue into December. Check the district schedule for the current edition.</dd>
-            <dt>Where</dt><dd>Sonepur, Saran district, near the confluence of the Ganga and Gandak rivers.</dd>
-          </dl>
-          <p>Also known as Harihar Kshetra Mela, the gathering grew around pilgrimage and a historic livestock market. The fair brings together religious observances, stalls and cultural performances.</p>
-          <a href="https://saran.nic.in/sonpur-mela/">Saran District · Sonepur Mela</a> · <a href="https://en.wikipedia.org/wiki/Sonepur_Cattle_Fair">Fair history and references</a>
-        </div>
-      </div>
-    </details>
-  </div>
-</section>
-<figure class="topic-photo"><img src="assets/culture.webp" width="1280" height="842" alt="Taj Mahal, Agra" fetchpriority="high"><figcaption>Taj Mahal, Agra · <a href="https://commons.wikimedia.org/wiki/File:Taj_Mahal_%28Edited%29.jpeg">Photo credits and license</a></figcaption></figure><section id="entries" aria-label="Culture articles"></section></main>
-<dialog id="dish-profile" class="dish-profile-dialog" aria-labelledby="dish-profile-title">
-  <div class="dish-profile-heading">
-    <h2 id="dish-profile-title"></h2>
-    <form method="dialog"><button type="submit" autofocus>Close</button></form>
-  </div>
-  <p id="dish-profile-place"></p>
-  <div id="dish-profile-photo"></div>
-  <div id="dish-profile-details"></div>
-  <nav id="dish-profile-sources" aria-label="Dish sources"></nav>
-</dialog>
+<main class="shell"><div class="page-head"><a class="back" href="./">← Earth Explorer</a><h1>Culture</h1><p>Explore living traditions across communities.</p></div>
+<figure class="topic-photo"><img src="assets/culture.webp" width="1280" height="842" alt="Taj Mahal, Agra" fetchpriority="high"><figcaption>Taj Mahal, Agra · <a href="https://commons.wikimedia.org/wiki/File:Taj_Mahal_%28Edited%29.jpeg">Photo credits and license</a></figcaption></figure>
+<nav class="topic-sections" aria-label="Culture sections">
+      <a class="topic-card" href="culture-culture-atlas.html"><h3>World culture map</h3><p>Explore traditions, festivals, food and art by country and Indian state.</p></a>
+      <a class="topic-card" href="culture-local-art.html"><h3>Local art & artists</h3><p>Regional art, the people who make it and the techniques behind each tradition.</p></a>
+      <a class="topic-card" href="culture-food-map.html"><h3>World food map</h3><p>Choose a country, then a region, to explore local dishes and cuisine.</p></a>
+      <a class="topic-card" href="culture-festival-calendar.html"><h3>2027 festival calendar</h3><p>Festival dates by country and Indian state, with monthly and daily views.</p></a>
+      <a class="topic-card" href="culture-articles.html"><h3>Culture articles</h3><p>Curated reading on living traditions.</p></a>
+</nav>
+</main>
 <footer><div class="shell">Earth Explorer · Source links are included with each entry.</div></footer>
 </body>
 </html>

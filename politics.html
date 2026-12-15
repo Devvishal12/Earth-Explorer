@@ -1,9 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Politics | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="earth.js"></script>
-<link rel="stylesheet" href="vendor/leaflet.css"><script defer src="vendor/leaflet.js"></script><script type="module" src="politics.js"></script>
-<style>
+<title>Politics | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="earth.js"></script><style>
+
   .politics-atlas{margin-block:0 32px}
   .politics-controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:12px 0}
   .politics-controls label{display:grid;gap:6px}
@@ -53,125 +52,17 @@
   .politics-portrait figcaption{max-width:120px;margin-top:4px;font-size:.72rem}
   .politics-note{color:var(--muted);font-size:.82rem}
   @media(max-width:760px){.politics-layout{grid-template-columns:1fr}}
+
 </style></head>
 <body data-topic="politics">
 <header><div class="shell"><div class="bar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a><div class="atlas-header-actions"><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a class="topic-globe" href="globe.html">3D Globe</a></div></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>
 <main class="shell"><div class="page-head"><a class="back" href="./">← Earth Explorer</a><h1>Politics</h1><p>Explore how governments, institutions and borders shape public life.</p></div>
-<section class="politics-atlas" aria-labelledby="politics-atlas-title">
-  <h2 id="politics-atlas-title">World politics map</h2>
-  <div class="politics-controls">
-    <label>Country or territory<select id="politics-country" disabled><option value="">Choose a country or territory</option></select></label>
-    <label>Government type<select id="politics-government-filter" disabled><option value="">All government types</option></select></label>
-    <button type="button" id="politics-reset" disabled>Reset map</button>
-  </div>
-  <ul class="politics-legend" id="politics-legend" aria-label="Government type legend"></ul>
-  <p class="politics-note" id="politics-status" role="status">Loading the world map…</p>
-  <div class="politics-layout">
-    <div>
-      <div id="politics-map" aria-label="Interactive map of countries and territories"></div>
-      <section class="politics-facts politics-regions" id="politics-india-states" aria-label="States and regions" hidden>
-        <h4 id="politics-regions-title">States and regions</h4>
-        <label><span id="politics-regional-filter-label">Ruling party or alliance</span> <select id="politics-india-ruling-filter"><option value="">All states</option></select></label>
-        <ul class="politics-legend" id="politics-india-legend" aria-label="State government legend"></ul>
-        <label>State or region <select id="politics-india-state"><option value="">Choose a state or region</option></select></label>
-        <div id="politics-india-map" aria-label="Interactive map of states and regions" hidden></div>
-        <p id="politics-india-map-status" class="politics-note" role="status"></p>
-      </section>
-    </div>
-    <article class="politics-facts" id="politics-facts" aria-live="polite" hidden>
-      <h3 id="politics-country-name"></h3>
-      <button class="politics-history-button" type="button" id="politics-open-history">Political history</button>
-      <div class="politics-slider" id="politics-slider" tabindex="0" role="region" aria-label="Swipe through political profile cards">
-        <section aria-label="Government">
-          <h4>Government</h4>
-          <dl>
-            <dt>Government type</dt><dd id="politics-government"></dd>
-            <dt>Parliament or legislature</dt><dd id="politics-legislature"></dd>
-            <dt>Legislative election system</dt><dd id="politics-elections"></dd>
-          </dl>
-          <p class="politics-note" id="politics-source"></p>
-        </section>
-        <section aria-label="Leaders">
-          <h4>Leaders</h4>
-          <dl>
-            <dt>Current head of government</dt><dd id="politics-government-leader"></dd>
-            <dt>Current head of state</dt><dd id="politics-state-leader"></dd>
-          </dl>
-        </section>
-        <section aria-label="Elections">
-          <h4>Elections</h4>
-          <dl>
-            <dt>Latest recorded lower-house election result</dt><dd id="politics-last-election"></dd>
-            <dt>Expected next lower-house election</dt><dd id="politics-next-election"></dd>
-          </dl>
-        </section>
-        <section id="politics-history-card" aria-label="Political history">
-          <h4>Political history</h4>
-          <p class="politics-note" id="politics-history-coverage"></p>
-          <label id="politics-history-filter-control" hidden>Show
-            <select id="politics-history-filter">
-              <option value="">All events</option>
-              <option>Presidential election</option>
-              <option>Presidential tenure</option>
-              <option>Congress</option>
-              <option>Milestone</option>
-            </select>
-          </label>
-          <label>Timeline event<select id="politics-history-event"></select></label>
-          <dl id="politics-history-result"></dl>
-          <label>Officeholders on <input id="politics-history-date" type="date"></label>
-          <dl>
-            <dt>Head of state</dt><dd id="politics-history-state"></dd>
-            <dt>Head of government</dt><dd id="politics-history-government"></dd>
-          </dl>
-        </section>
-        <section id="politics-state-history" aria-label="State political history" hidden>
-          <h4 id="politics-state-history-title"></h4>
-          <p class="politics-note" id="politics-state-history-coverage" role="status"></p>
-          <label>Assembly election<select id="politics-state-history-election"></select></label>
-          <dl id="politics-state-history-details"></dl>
-        </section>
-        <section id="politics-india-leaders" aria-label="State leaders" hidden>
-          <h4 id="politics-india-leaders-title"></h4>
-          <dl>
-            <dt id="politics-regional-ruling-label">Ruling party or alliance</dt><dd id="politics-state-ruling"></dd>
-            <dt id="politics-regional-leader-label">Regional leader</dt><dd id="politics-chief-minister"></dd>
-            <dt id="politics-regional-governor-label">Governor</dt><dd id="politics-governor"></dd>
-          </dl>
-        </section>
-        <section id="politics-india-election" aria-label="State election" hidden>
-          <h4 id="politics-india-election-title"></h4>
-          <dl>
-            <dt id="politics-regional-election-label">Latest regional election</dt><dd id="politics-state-election"></dd>
-          </dl>
-        </section>
-      </div>
-      <nav class="politics-slide-nav" aria-label="Profile cards">
-        <button type="button" id="politics-prev-card" aria-label="Previous details card">←</button>
-        <output id="politics-card-position" aria-live="polite"></output>
-        <button type="button" id="politics-next-card" aria-label="Next details card">→</button>
-      </nav>
-    </article>
-  </div>
-  <p class="politics-note">Map colors follow the archived World Factbook. Government and opposition totals use seats won in the displayed election and the documented alignment after it. An official opposition label covers that party or bloc only.</p>
-</section>
-<figure class="topic-photo"><img src="assets/politics.webp" width="1280" height="960" alt="United Nations General Assembly" loading="lazy"><figcaption>United Nations General Assembly · <a href="https://commons.wikimedia.org/wiki/File:United_Nations_General_Assembly_in_2026.jpg">Photo credits and license</a></figcaption></figure><section id="entries" aria-label="Politics articles"></section></main>
-<dialog class="politics-leader-profile" id="politics-leader-profile" aria-labelledby="politics-leader-name">
-  <header>
-    <h2 id="politics-leader-name"></h2>
-    <form method="dialog"><button type="submit" autofocus>Close</button></form>
-  </header>
-  <figure>
-    <img id="politics-leader-photo" alt="" hidden>
-    <figcaption><a id="politics-leader-photo-credit" hidden>Photo credit and license</a></figcaption>
-  </figure>
-  <h3>Biography</h3>
-  <p id="politics-leader-bio"></p>
-  <h3>Political party membership</h3>
-  <div id="politics-leader-parties"></div>
-  <h3>Offices and terms</h3>
-  <div id="politics-leader-terms"></div>
-</dialog>
+<figure class="topic-photo"><img src="assets/politics.webp" width="1280" height="960" alt="United Nations General Assembly" loading="lazy"><figcaption>United Nations General Assembly · <a href="https://commons.wikimedia.org/wiki/File:United_Nations_General_Assembly_in_2026.jpg">Photo credits and license</a></figcaption></figure>
+<nav class="topic-sections" aria-label="Politics sections">
+      <a class="topic-card" href="politics-world-politics-map.html"><h3>World politics map</h3><p>Government types, leaders, elections and political history for every country.</p></a>
+      <a class="topic-card" href="politics-articles.html"><h3>Politics articles</h3><p>Curated reading on institutions and constitutions.</p></a>
+</nav>
+</main>
 <footer><div class="shell">Earth Explorer · Source links are included with each entry.</div></footer>
 </body>
 </html>

@@ -936,3 +936,16 @@ body.atlas-mobile-ready header .atlas-mobile-menu:active {translate:2px 2px;box-
     width:44px;height:44px;line-height:44px;
   }
 }
+
+/* Topic section pages */
+.section-nav{margin:0 0 26px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px}
+.section-nav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.section-nav a{display:inline-block;padding:6px 12px;border:1px solid var(--line);border-radius:100px;font-size:.875rem;text-decoration:none;color:var(--ink)}
+.section-nav a:hover{border-color:var(--atlas-accent,var(--accent))}
+.section-nav a[aria-current=page]{background:var(--atlas-accent-ink,var(--contrast-button));border-color:transparent;color:var(--surface,#fff)}
+.topic-sections{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));margin:24px 0 8px}
+.topic-card{display:block;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:16px 18px;text-decoration:none;color:inherit}
+.topic-card h3{margin:0 0 6px;font-size:1.05rem;color:var(--atlas-accent-ink,var(--ink))}
+.topic-card p{margin:0;color:var(--muted);font-size:.92rem}
+.topic-card:hover{border-color:var(--atlas-accent,var(--accent))}
+.link-button{display:inline-block;background:var(--contrast-button);color:var(--contrast-text);padding:9px 14px;border-radius:8px;text-decoration:none;font-weight:650;font-size:.9rem}

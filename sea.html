@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Seas &amp; Oceans | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><link rel="stylesheet" href="vendor/leaflet.css"><script defer src="vendor/leaflet.js"></script><script type="module" src="earth.js"></script><script type="module" src="ocean-map.js"></script>
-<style>
+<title>Seas & Oceans | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="earth.js"></script><style>
+
   .ocean-toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:12px 0}
   .ocean-toolbar label{display:grid;gap:4px;min-width:0;max-width:100%}
   .ocean-toolbar select,.ocean-toolbar button{max-width:100%;font:inherit;color:var(--ink);background:var(--surface-alt);border:1px solid var(--field-line);border-radius:8px;padding:7px 10px}
@@ -49,109 +49,18 @@
   #ocean-depth-reading h3{margin:0}
   #ocean-depth-reading dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-bottom:0}
   #ocean-depth-reading dt{font-weight:650} #ocean-depth-reading dd{margin:4px 0 0}
+
 </style></head>
 <body data-topic="sea">
 <header><div class="shell"><div class="bar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a><div class="atlas-header-actions"><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a class="topic-globe" href="globe.html">3D Globe</a></div></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>
-<main class="shell"><div class="page-head"><a class="back" href="./">← Earth Explorer</a><h1>Seas &amp; Oceans</h1><p>Follow water from the surface to the deep ocean.</p></div>
-<section aria-labelledby="ocean-title">
-  <h2 id="ocean-title">Ocean Map</h2>
-  <div class="ocean-toolbar">
-    <button type="button" id="ocean-world" aria-pressed="true">World oceans</button>
-    <button type="button" id="ocean-india" aria-pressed="false">India’s Coast</button>
-    <label>Explore a place <select id="ocean-place"><option value="">Choose a place</option></select></label>
-  </div>
-  <details id="ocean-currents">
-    <summary>Currents &amp; Monsoon</summary>
-    <div class="ocean-toolbar">
-      <label>Indian Ocean season
-        <select id="ocean-current-season">
-          <option value="">Currents off</option>
-          <option value="summer">Summer · southwest monsoon</option>
-          <option value="winter">Winter · northeast monsoon</option>
-        </select>
-      </label>
-      <button id="ocean-current-pause" type="button" disabled>Pause animation</button>
-    </div>
-    <p id="ocean-current-summary" role="status">Choose a season to compare surface currents.</p>
-    <p>Blue arrows show currents that reverse seasonally. Gold shows the generally westward South Equatorial Current. Routes are schematic and animation speed is illustrative. <a href="https://doi.org/10.1016/S0079-6611(01)00083-0">Indian Ocean monsoon circulation</a> · <a href="https://doi.org/10.1016/S0079-6611(02)00024-1">Monsoon currents in the north Indian Ocean</a></p>
-  </details>
-  <details id="marine-life">
-    <summary>Marine Life Map</summary>
-    <div class="ocean-toolbar">
-      <label>Show habitat <select id="marine-habitat">
-        <option value="">Marine life off</option>
-        <option value="all">All featured habitats</option>
-        <option value="reef">Coral reefs</option>
-        <option value="mangrove">Mangroves</option>
-        <option value="open-ocean">Open ocean</option>
-      </select></label>
-      <label>Explore a species <select id="marine-species" disabled></select></label>
-    </div>
-    <p><span class="ocean-habitat-marker reef" aria-hidden="true"></span> Coral reef · <span class="ocean-habitat-marker mangrove" aria-hidden="true"></span> Mangrove · <span class="ocean-habitat-marker open-ocean" aria-hidden="true"></span> Open ocean</p>
-    <p id="marine-status" role="status">Choose a habitat to see example sites. Markers show featured locations within a species’ range.</p>
-  </details>
-  <div id="ocean-map" aria-label="Interactive ocean and coastal map"></div>
-  <section id="ocean-live" aria-labelledby="ocean-live-title">
-    <h3 id="ocean-live-title">Live Ocean Conditions</h3>
-    <p id="ocean-live-status" role="status">Click any ocean location or choose a coast to check the latest available conditions.</p>
-    <div class="ocean-toolbar">
-      <label>Worldwide coasts <select id="ocean-live-coast" disabled><option value="">Choose a country or territory</option></select></label>
-      <button type="button" id="ocean-live-center">Check map center</button>
-      <button type="button" id="ocean-live-refresh" disabled>Refresh selected location</button>
-    </div>
-    <p>Coast selections sample a nearby offshore point. Wind direction shows where the wind comes from. <a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-coastline/">Coastline reference</a></p>
-    <dl id="ocean-live-grid" hidden></dl>
-    <div id="ocean-live-buoy" hidden></div>
-  </section>
-  <article id="marine-profile" aria-labelledby="marine-name" hidden>
-    <h3 id="marine-name" tabindex="-1"></h3>
-    <p><i id="marine-scientific"></i></p>
-    <figure id="marine-figure" hidden>
-      <img id="marine-photo" width="420" alt="">
-      <figcaption><a id="marine-credit"></a></figcaption>
-    </figure>
-    <dl>
-      <dt><strong>Featured habitat</strong></dt><dd id="marine-place"></dd>
-      <dt><strong>Where it lives</strong></dt><dd id="marine-description"></dd>
-      <dt><strong>Conservation status</strong></dt><dd id="marine-conservation"></dd>
-    </dl>
-    <p><a id="marine-source">Species profile and status · NOAA Fisheries</a></p>
-  </article>
-  <p id="ocean-status" role="status">Select a marker or choose a place to open its profile.</p>
-  <section id="ocean-profile" aria-labelledby="ocean-profile-title" hidden>
-    <h3 id="ocean-profile-title"></h3>
-    <dl id="ocean-facts"></dl>
-    <button type="button" id="ocean-dive" hidden>Explore Challenger Deep</button>
-    <figure id="ocean-reef" hidden><img src="assets/sea.webp" width="1280" height="852" alt="Great Barrier Reef photographed from orbit" loading="lazy"><figcaption>Great Barrier Reef · <a href="https://commons.wikimedia.org/wiki/File:ISS-45_StoryOfWater%2C_Great_Barrier_Reef%2C_Australia.jpg">Photo credits and license</a></figcaption></figure>
-    <h4>Sources</h4>
-    <ul id="ocean-sources"></ul>
-  </section>
-  <section id="ocean-depth" aria-labelledby="ocean-depth-title">
-    <h2 id="ocean-depth-title">Depth Explorer</h2>
-    <p>Dive from the surface to Challenger Deep. The zones describe a typical open ocean water column. The deepest zones occur only in trenches.</p>
-    <label for="ocean-depth-slider">Depth · <output id="ocean-depth-value" for="ocean-depth-slider">0 m</output></label>
-    <input id="ocean-depth-slider" type="range" min="0" max="10924" step="1" value="0">
-    <div class="ocean-depth-scale"><span>Surface</span><span>Challenger Deep · 10,924 m</span></div>
-    <div class="ocean-depth-jumps" aria-label="Jump to a depth">
-      <button type="button" data-depth="0">Surface</button>
-      <button type="button" data-depth="200">200 m</button>
-      <button type="button" data-depth="1000">1,000 m</button>
-      <button type="button" data-depth="4000">4,000 m</button>
-      <button type="button" data-depth="6000">6,000 m</button>
-      <button type="button" data-depth="10924">Challenger Deep</button>
-    </div>
-    <div id="ocean-depth-reading">
-      <h3 id="ocean-depth-zone">Sunlight zone</h3>
-      <dl>
-        <div><dt>Light</dt><dd id="ocean-depth-light">Sunlight supports photosynthesis.</dd></div>
-        <div><dt>Illustrative temperature</dt><dd id="ocean-depth-temperature">About 25 °C</dd></div>
-        <div><dt>Examples of marine life</dt><dd id="ocean-depth-life">Phytoplankton, tuna and jellyfish.</dd></div>
-      </dl>
-    </div>
-    <p>Temperatures are estimates for a warm open-ocean profile. Actual readings vary by location and season. <a href="https://oceanexplorer.noaa.gov/ocean-fact/light/">NOAA ocean light zones</a> · <a href="https://oceanexplorer.noaa.gov/ocean-fact/temperature/">NOAA ocean temperatures</a></p>
-  </section>
-</section>
-<section id="entries" aria-label="Seas &amp; Oceans articles"></section></main>
+<main class="shell"><div class="page-head"><a class="back" href="./">← Earth Explorer</a><h1>Seas & Oceans</h1><p>Follow water from the surface to the deep ocean.</p></div>
+
+<nav class="topic-sections" aria-label="Seas & Oceans sections">
+      <a class="topic-card" href="sea-ocean-atlas.html"><h3>Ocean map</h3><p>Oceans, coasts, currents, marine life and live conditions from the map.</p></a>
+      <a class="topic-card" href="sea-depth-explorer.html"><h3>Depth explorer</h3><p>Dive from the surface to Challenger Deep through the zones of the water column.</p></a>
+      <a class="topic-card" href="sea-articles.html"><h3>Seas & Oceans articles</h3><p>Curated reading on currents, reefs and the connected ocean.</p></a>
+</nav>
+</main>
 <footer><div class="shell">Earth Explorer · Source links are included with each entry.</div></footer>
 </body>
 </html>

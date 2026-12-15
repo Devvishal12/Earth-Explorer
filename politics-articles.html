@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Politics articles | Politics | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="earth.js"></script><style>
+
+  .politics-atlas{margin-block:0 32px}
+  .politics-controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:12px 0}
+  .politics-controls label{display:grid;gap:6px}
+  .politics-controls select,.politics-controls button{border:1px solid var(--field-line);border-radius:8px;padding:8px 10px;background:var(--surface-alt);color:var(--ink)}
+  .politics-legend{display:flex;flex-wrap:wrap;gap:8px 16px;padding:0;margin:0 0 12px;list-style:none;font-size:.85rem}
+  .politics-legend li{display:flex;align-items:center;gap:6px}
+  .politics-swatch{width:.9rem;height:.9rem;border-radius:3px;border:1px solid var(--field-line);background:var(--category-color)}
+  .politics-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;align-items:start}
+  #politics-map{height:clamp(270px,45vw,520px);background:#101d31;border-radius:12px}
+  .politics-facts{padding:16px;background:var(--surface-alt);border:1px solid var(--field-line);border-radius:12px}
+  .politics-facts h3,.politics-facts dl,.politics-facts dd{margin:0}
+  .politics-facts dt{font-weight:650;margin-top:12px}
+  .politics-facts dd,.politics-facts p{overflow-wrap:anywhere}
+  .politics-facts ul{margin:4px 0;padding-inline-start:20px}
+  .politics-slider{display:grid;grid-auto-flow:column;grid-auto-columns:100%;align-items:start;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain}
+  .politics-slider>section{min-width:0;max-height:32rem;overflow-y:auto;scroll-snap-align:start;padding:8px 6px 10px 0}
+  .politics-slider h4{margin:0}
+  .politics-slide-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+  .politics-history-button{margin-top:8px;cursor:pointer}
+  .politics-history-button,.politics-slide-nav button,.politics-facts select,.politics-slider input[type="date"]{border:1px solid var(--field-line);border-radius:8px;padding:7px;background:var(--surface-alt);color:var(--ink)}
+  .politics-facts select{display:block;max-width:100%;margin:5px 0}
+  .politics-regions{margin-top:12px}
+  .politics-regions h4{margin:0 0 8px}
+  #politics-india-map{height:270px;margin-top:8px;border-radius:8px;background:#101d31}
+  #politics-india-map path:focus-visible{stroke:#fff3ce;stroke-width:3}
+  .politics-facts .politics-alignment{margin-block:8px;padding-inline-start:16px}
+  .election-bars{margin-top:10px;--seat-color:#ad6b22}
+  .politics-facts .seat-list{display:grid;gap:8px;padding:0;margin:8px 0;list-style:none}
+  .seat-caption{display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:space-between;font-size:.79rem}
+  .seat-caption span{color:var(--muted);font-variant-numeric:tabular-nums}
+  .seat-track{display:block;height:6px;margin-top:4px;border-radius:4px;background:var(--field-line)}
+  .seat-track i{display:block;height:100%;border-radius:inherit;background:var(--seat-color)}
+  .politics-portrait{display:block;width:fit-content;margin:8px 12px 6px 0;vertical-align:top}
+  .politics-portrait button,.politics-leader-profile button{padding:6px 9px;border:1px solid var(--field-line);border-radius:8px;background:var(--surface-alt);color:var(--ink);cursor:pointer}
+  .politics-portrait button:has(img){padding:0;border:0}
+  .politics-leader-profile{width:min(620px,calc(100% - 24px));max-height:calc(100dvh - 24px);box-sizing:border-box;overflow:auto;padding:clamp(14px,4vw,26px);color:var(--ink);background:var(--surface);border:1px solid var(--field-line);border-radius:14px}
+  .politics-leader-profile::backdrop{background:#0a1324ad}
+  .politics-leader-profile header{display:flex;align-items:start;justify-content:space-between;gap:12px;position:static;background:none;border:0}
+  .politics-leader-profile h2,.politics-leader-profile figure{margin:0}
+  .politics-leader-profile figure{margin-block:12px}
+  .politics-leader-profile img{display:block;width:auto;height:auto;max-width:min(100%,220px);max-height:240px;border-radius:8px}
+  .politics-leader-profile img[hidden]{display:none}
+  .politics-leader-profile figcaption{font-size:.78rem}
+  .politics-leader-profile h3{margin:14px 0 4px}
+  .politics-leader-profile ul{margin:4px 0;padding-inline-start:20px}
+  .politics-portrait img{display:block;width:120px;height:144px;max-width:100%;object-fit:contain;object-position:center;background:var(--surface);border:1px solid var(--field-line);border-radius:8px}
+  .politics-portrait figcaption{max-width:120px;margin-top:4px;font-size:.72rem}
+  .politics-note{color:var(--muted);font-size:.82rem}
+  @media(max-width:760px){.politics-layout{grid-template-columns:1fr}}
+
+</style></head>
+<body data-topic="politics" data-section="articles">
+<header><div class="shell"><div class="bar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a><div class="atlas-header-actions"><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a class="topic-globe" href="globe.html">3D Globe</a></div></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>
+<main class="shell"><div class="page-head"><a class="back" href="politics.html">← Politics</a><h1>Politics articles</h1><p>Curated reading on institutions and constitutions.</p></div>
+<nav class="section-nav" id="section-nav" aria-label="Politics sections"></nav>
+<section id="entries" aria-label="Politics articles"></section>
+</main>
+<footer><div class="shell">Earth Explorer · Source links are included with each entry.</div></footer>
+
+</body>
+</html>

@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Land &amp; Geology | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><link rel="stylesheet" href="vendor/leaflet.css"><script defer src="vendor/leaflet.js"></script><script type="module" src="earth.js"></script><script type="module" src="land-geology.js"></script>
-<style>
+<title>Land & Geology | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="earth.js"></script><style>
+
   .land-controls{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:12px 0}
   .land-controls[hidden]{display:none}
   .land-controls label{display:grid;gap:4px;min-width:0;max-width:100%}
@@ -38,64 +38,19 @@
   #rock-sample dt{font-weight:650}
   #rock-sample dd{margin:4px 0 12px}
   @media(max-width:650px){#rock-sample{grid-template-columns:1fr}}
+
 </style></head>
 <body data-topic="land">
 <header><div class="shell"><div class="bar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a><div class="atlas-header-actions"><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a class="topic-globe" href="globe.html">3D Globe</a></div></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>
-<main class="shell"><div class="page-head"><a class="back" href="./">← Earth Explorer</a><h1>Land &amp; Geology</h1><p>Go beneath the surface to see how Earth changes.</p></div>
-<section id="land-map-section" aria-labelledby="land-map-title">
-  <h2 id="land-map-title">Landform Map</h2>
-  <div class="land-controls">
-    <label>Country <select id="land-region"><option value="">Worldwide</option></select></label>
-    <label>State or region <select id="land-state" disabled><option value="">All states and regions</option></select></label>
-    <label>Landform <select id="land-type"><option value="">All landforms</option></select></label>
-    <label>Choose a place <select id="land-place"></select></label>
-  </div>
-  <div id="land-map" aria-label="Interactive terrain map"></div>
-  <div id="rock-map-controls" class="land-controls" hidden>
-    <label>Rock locations by country or territory <select id="rock-map-country"><option value="">All countries and territories</option></select></label>
-    <label>State or region <select id="rock-map-state" disabled><option value="">All states and regions</option></select></label>
-    <button type="button" id="rock-map-fit">Fit rock locations</button>
-    <button type="button" id="rock-map-clear">Clear rock markers</button>
-    <span id="rock-map-status" role="status"></span>
-  </div>
-  <p id="land-map-status" role="status">Choose a marker or select a place to see how the landscape formed.</p>
-  <article id="land-profile" aria-labelledby="land-profile-name" hidden>
-    <h3 id="land-profile-name" tabindex="-1"></h3>
-    <p id="land-profile-location"></p>
-    <figure id="land-figure" hidden><img id="land-photo" width="580" alt=""><figcaption><a id="land-photo-credit"></a></figcaption></figure>
-    <dl><dt id="land-measure-label"></dt><dd id="land-measure"></dd><dt>How it formed</dt><dd id="land-formation"></dd></dl>
-    <p><a id="land-source">Read the source</a></p>
-  </article>
-</section>
-<section id="rock-explorer" aria-labelledby="rock-title">
-  <h2 id="rock-title">Rock Cycle Explorer</h2>
-  <p>Follow one path through the cycle. Rocks can take other paths, including melting or being weathered at several stages.</p>
-  <ol class="rock-steps" id="rock-steps"></ol>
-  <div id="rock-stage"><h3 id="rock-stage-title">Magma</h3><p id="rock-stage-copy">Molten rock beneath the surface can cool and solidify.</p></div>
-  <div class="land-controls"><button type="button" id="rock-play" aria-pressed="false">Play cycle</button><button type="button" id="rock-next">Next stage</button></div>
-  <a href="https://www.usgs.gov/faqs/what-are-igneous-sedimentary-and-metamorphic-rocks">Rock types and their formation · USGS</a>
-  <h3>Explore rock samples</h3>
-  <ul class="rock-steps" id="rock-samples" aria-label="Rock samples"></ul>
-  <article id="rock-sample" aria-labelledby="rock-sample-name" hidden>
-    <figure id="rock-sample-figure"><img id="rock-sample-photo" width="450" alt=""><figcaption><a id="rock-sample-credit"></a></figcaption></figure>
-    <div>
-      <h4 id="rock-sample-name" tabindex="-1"></h4>
-      <p id="rock-sample-type"></p>
-      <dl>
-        <dt>How it forms</dt><dd id="rock-sample-formation"></dd>
-        <dt>Where it’s found in India</dt><dd id="rock-sample-india"></dd>
-        <dt>Where it’s found elsewhere</dt><dd id="rock-sample-world"></dd>
-      </dl>
-      <a href="#land-map-section" id="rock-sample-map">View rock locations on map</a>
-    </div>
-  </article>
-</section>
-<section class="entry" aria-labelledby="layers-title"><h2 id="layers-title">Explore Earth’s layers</h2>
-<details><summary>Crust</summary><p>The outer solid layer includes thin oceanic crust and thicker continental crust.</p></details>
-<details><summary>Mantle</summary><p>The mantle is mostly solid rock. Over long periods it can flow, helping transfer heat from the interior.</p></details>
-<details><summary>Outer core</summary><p>Motion in this liquid metal layer helps generate Earth’s magnetic field.</p></details>
-<details><summary>Inner core</summary><p>At Earth’s center, extreme pressure keeps the iron-rich inner core solid.</p></details>
-<a href="https://science.nasa.gov/earth/facts/">NASA Earth facts ↗</a></section><section id="entries" aria-label="Land &amp; Geology articles"></section></main>
+<main class="shell"><div class="page-head"><a class="back" href="./">← Earth Explorer</a><h1>Land & Geology</h1><p>Go beneath the surface to see how Earth changes.</p></div>
+
+<nav class="topic-sections" aria-label="Land & Geology sections">
+      <a class="topic-card" href="land-landform-map.html"><h3>Landform map</h3><p>Interactive map of mountain ranges, plateaus, canyons, deserts and valleys.</p></a>
+      <a class="topic-card" href="land-rock-explorer.html"><h3>Rock cycle explorer</h3><p>Follow one path through the rock cycle and explore rock samples.</p></a>
+      <a class="topic-card" href="land-earth-layers.html"><h3>Earth’s layers</h3><p>The crust, mantle, outer core and inner core.</p></a>
+      <a class="topic-card" href="land-articles.html"><h3>Land & Geology articles</h3><p>Curated reading on Earth’s structure and the rock cycle.</p></a>
+</nav>
+</main>
 <footer><div class="shell">Earth Explorer · Source links are included with each entry.</div></footer>
 </body>
 </html>

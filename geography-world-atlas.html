@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World atlas | Geography | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><link rel="stylesheet" href="geography.css"><link rel="stylesheet" href="vendor/leaflet.css"><script type="module" src="earth.js"></script><script type="module" src="geography.js"></script><script defer src="vendor/leaflet.js"></script><style>
+
+  .world-river-grid .tile {position:relative}
+  .world-river-photo {aspect-ratio:2.8;background:var(--surface-alt) url(assets/world-river-photos.webp) center var(--river-photo-position) / 100% 400% no-repeat}
+  .world-river-grid button:is(:hover,:focus-visible,:active) {translate:none}
+  .world-river-grid button:not(:disabled)::after {content:"";position:absolute;inset:0}
+  .world-river-grid .geo-credit a {position:relative;z-index:1}
+
+</style></head>
+<body data-topic="geography" data-section="world-atlas">
+<header><div class="shell"><div class="bar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a><div class="atlas-header-actions"><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a class="topic-globe" href="globe.html">3D Globe</a></div></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>
+<main class="shell"><div class="page-head"><a class="back" href="geography.html">← Geography</a><h1>World atlas</h1><p>An interactive world map with borders, rivers, mountains, plates, earthquakes and volcanoes.</p></div>
+<nav class="section-nav" id="section-nav" aria-label="Geography sections"></nav>
+<section class="geo-atlas" id="world-atlas" aria-labelledby="map-title">
+  <div class="geo-heading"><h2 id="map-title">World atlas</h2><div class="geo-atlas-modes">
+    <button type="button" id="geo-reset">World view</button>
+    <button type="button" id="geo-drift-toggle" aria-pressed="false" aria-controls="geo-drift">Continental Drift Timeline</button>
+  </div></div>
+  <div id="geo-present-map">
+  <div class="geo-controls">
+    <label>Continent or region<select id="geo-region"><option value="">World</option></select></label>
+    <form id="geo-search"><label for="geo-country">Find a country or territory</label><div><input id="geo-country" list="geo-countries" placeholder="e.g. India" autocomplete="off"><datalist id="geo-countries"></datalist><button>Find</button></div></form>
+  </div>
+  <fieldset class="geo-layers"><legend>Map layers</legend>
+    <label><input type="checkbox" id="geo-terrain" checked=""> Terrain</label>
+    <label><input type="checkbox" id="geo-borders" checked=""> Borders</label>
+    <label><input type="checkbox" id="geo-water" disabled=""> Rivers and lakes</label>
+    <label><input type="checkbox" id="geo-ganga"> Ganga</label>
+    <label><input type="checkbox" id="geo-mountains"> Mountain peaks</label>
+    <label><input type="checkbox" id="geo-climate"> Climate examples</label>
+    <label><input type="checkbox" id="geo-density"> Population density</label>
+    <label><input type="checkbox" id="geo-plates"> Tectonic plates</label>
+    <label><input type="checkbox" id="geo-earthquakes"> Earthquake Explorer</label>
+    <label><input type="checkbox" id="geo-volcanoes"> Volcano Explorer</label>
+  </fieldset>
+  <div class="geo-controls">
+    <label>Jump to a river<select id="geo-river" disabled=""><option value="">Turn on Rivers and lakes</option></select></label>
+  </div>
+  <p id="geo-status" role="status">Loading country boundaries…</p>
+  <p id="geo-relief-status" class="geo-credit" hidden="">Some terrain tiles are unavailable. Country outlines and data layers are still accessible.</p>
+  <div id="geo-plate-controls" class="geo-plate-controls" hidden="">
+    <label for="geo-plate-select">Inspect a plate</label>
+    <select id="geo-plate-select" disabled=""><option value="">Choose a plate</option></select>
+    <p id="geo-plate-status" role="status"></p>
+  </div>
+  <section id="geo-quake-controls" class="geo-quake-controls" aria-labelledby="geo-quake-title" hidden="">
+    <div class="geo-heading"><h3 id="geo-quake-title">Earthquake Explorer</h3><button id="geo-quake-refresh" type="button">Refresh USGS feed</button></div>
+    <div class="geo-controls">
+      <label>Start date (UTC)<input id="geo-quake-start" type="date" disabled=""></label>
+      <label>End date (UTC)<input id="geo-quake-end" type="date" disabled=""></label>
+    </div>
+    <label class="geo-quake-slider">Show events through <output id="geo-quake-cutoff" for="geo-quake-time"></output>
+      <input id="geo-quake-time" type="range" min="0" max="1" value="1" disabled="">
+    </label>
+    <p id="geo-quake-status" role="status"></p>
+    <p class="geo-credit">Larger circles indicate stronger events. Coverage is magnitude 2.5+ over the past 30 days. <a href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php">USGS Earthquake Hazards Program</a></p>
+  </section>
+  <section id="geo-volcano-controls" class="geo-quake-controls" aria-labelledby="geo-volcano-title" hidden="">
+    <div class="geo-heading"><h3 id="geo-volcano-title">Volcano Explorer</h3></div>
+    <form id="geo-volcano-form" class="geo-controls">
+      <label>Find a volcano<input id="geo-volcano-search" list="geo-volcano-list" placeholder="e.g. Barren Island" autocomplete="off" disabled=""></label>
+      <datalist id="geo-volcano-list"></datalist>
+      <button id="geo-volcano-find" type="submit" disabled="">Find on map</button>
+    </form>
+    <p id="geo-volcano-status" role="status"></p>
+    <p class="geo-credit">Purple markers show Holocene volcanoes. Latest known eruption years are from the catalog snapshot. Source: <a href="https://doi.org/10.5479/si.GVP.VOTW5-2026.5.4">Global Volcanism Program, Smithsonian Institution · Volcanoes of the World 5.4.1</a>. Nearby boundaries are estimated from <a href="https://doi.org/10.1029/2001GC000252">PB2002</a>.</p>
+  </section>
+  <div id="geo-map" aria-label="Interactive world map"></div>
+  <p id="geo-landform-status" class="geo-credit" role="status" hidden=""></p>
+  <p id="geo-plate-credit" class="geo-credit" hidden="">Click a boundary to see which plates meet. Red lines are convergent, cyan lines are divergent, and gold lines are transform. White arrows show modeled motion at sample points. Boundaries and classifications adapted from <a href="https://doi.org/10.1029/2001GC000252">Peter Bird (PB2002)</a>, via <a href="https://github.com/fraxen/tectonicplates">Hugo Ahlenius / Nordpil</a> (<a href="https://opendatacommons.org/licenses/by/1-0/">ODC Attribution 1.0</a>). Motion is estimated from <a href="https://doi.org/10.1029/2011GC003751">NNR-MORVEL56</a> via the <a href="https://www.unavco.org/software/geodetic-utilities/plate-motion-calculator/plate-motion-calculator.html">EarthScope Plate Motion Calculator</a>.</p>
+  <p id="geo-legend" hidden="">People per km² · Pale blue &lt;25 · Blue 25–99 · Violet 100–499 · Deep violet 500+ · Dashed outline: no data</p>
+  <div id="geo-profile" class="geo-profile" hidden=""></div>
+  <p class="geo-credit">Turn on Rivers and lakes to select a river or click its route. Map lines are generalized. <a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-rivers-lake-centerlines/">Natural Earth river data</a></p>
+  </div>
+  <section id="geo-drift" aria-labelledby="geo-drift-title" hidden="">
+    <div class="geo-heading geo-drift-heading">
+      <div><h3 id="geo-drift-title">Continental drift</h3><output id="geo-drift-age" for="geo-drift-time">200 million years ago</output></div>
+      <button id="geo-drift-play" type="button" disabled="">Play</button>
+    </div>
+    <div class="geo-drift-stage">
+      <svg id="geo-drift-map" viewBox="-180 -90 360 180" role="img" aria-labelledby="geo-drift-map-title">
+        <title id="geo-drift-map-title">Reconstructed continental outlines and tectonic boundaries</title>
+        <path class="geo-drift-grid" d="M-150 -90v180m30 -180v180m30 -180v180m30 -180v180m30 -180v180m30 -180v180m30 -180v180m30 -180v180m30 -180v180m30 -180v180m30 -180v180M-180 -60h360m-360 30h360m-360 30h360m-360 30h360m-360 30h360"></path>
+        <path id="geo-drift-land" class="geo-drift-land"></path>
+        <path id="geo-drift-boundaries" class="geo-drift-boundaries"></path>
+        <path id="geo-drift-subduction" class="geo-drift-subduction"></path>
+      </svg>
+    </div>
+    <label class="geo-quake-slider">Geologic time
+      <input id="geo-drift-time" type="range" min="0" max="200" step="5" value="0" disabled="">
+    </label>
+    <div class="geo-drift-range" aria-hidden="true"><span>200 million years ago</span><span>Today</span></div>
+    <div id="geo-drift-jumps" class="geo-atlas-modes" aria-label="Timeline milestones">
+      <button type="button" data-drift-age="200" disabled="">Pangaea breakup</button>
+      <button type="button" data-drift-age="100" disabled="">Atlantic opens</button>
+      <button type="button" data-drift-age="50" disabled="">India–Eurasia collision</button>
+      <button type="button" data-drift-age="0" disabled="">Today</button>
+    </div>
+    <p id="geo-drift-status" role="status"></p>
+    <p id="geo-drift-caption" class="geo-drift-caption"></p>
+    <p class="geo-credit">Light areas show reconstructed continental outlines. Cyan lines show modeled plate boundaries and coral lines mark subduction zones. Snapshots are spaced 5 million years apart. Coastlines show the positions of reconstructed continental outlines. Ancient shorelines varied with sea level.</p>
+    <p class="geo-credit">Adapted from <a href="https://doi.org/10.1029/2018TC005462">Müller et al. (2019)</a> via <a href="https://gws.gplates.org/">GPlates Web Service</a>. The geometry is simplified for the atlas. <a href="https://doi.org/10.5281/zenodo.10525286">Model data and license</a>.</p>
+  </section>
+</section>
+</main>
+<footer><div class="shell">Earth Explorer · Source links are included with each entry.</div></footer>
+
+</body>
+</html>

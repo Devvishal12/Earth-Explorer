@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The World Wars | History | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><link rel="stylesheet" href="history-atlas.css"><link rel="stylesheet" href="vendor/leaflet.css"><script type="module" src="earth.js"></script><script type="module" src="world-wars-map.js"></script><script defer src="vendor/leaflet.js"></script><style>
+
+  .world-wars{margin-block:32px 48px}
+  .world-wars>p,.world-war>p{max-width:78ch}
+  .world-war{padding:clamp(16px,3vw,34px);margin-top:20px;border:1px solid var(--field-line);border-radius:16px;background:var(--surface)}
+  .world-war h3{margin:0 0 14px;font-size:clamp(1.6rem,3vw,2.6rem)}
+  .world-war h4{margin:24px 0 8px}
+  .world-war figure{margin:0}
+  .world-war img{display:block;width:100%;height:auto;border-radius:10px;background:var(--surface-alt)}
+  .world-war figcaption,.world-war-sources{margin-top:8px;font-size:.875rem;color:var(--muted)}
+  .world-war-timeline{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .world-war-timeline li{padding:12px 14px;border-inline-start:2px solid var(--accent);background:var(--surface-alt);border-radius:0 8px 8px 0}
+  .world-war-timeline p{margin:6px 0 0}
+  @media(max-width:700px){.world-war-timeline{grid-template-columns:1fr}}
+  .war-map-controls,.war-map-legend{display:flex;flex-wrap:wrap;gap:8px 16px}
+  .war-map-controls label{display:grid;gap:4px;min-width:0}
+  .war-map-controls select,.war-map-detail button{max-width:100%;border:1px solid var(--field-line);border-radius:7px;background:var(--surface-alt);color:var(--ink);padding:6px 9px}
+  .war-map-legend{list-style:none;padding:0;margin:0 0 12px;font-size:.82rem}
+  .war-map-legend li{display:flex;align-items:center;gap:6px}
+  .war-map-legend i{display:inline-block;width:13px;height:13px;background:var(--key);border-radius:3px}
+  .war-map-legend .war-map-front-key{width:16px;height:0;border-top:3px dashed #b46f00;border-radius:0}
+  .war-map-legend .war-map-event-key{border:2px solid #a05f00;border-radius:50%}
+  .war-map-context{font-size:.875rem;color:var(--muted)}
+  #world-war-map{height:clamp(280px,50vw,490px);border-radius:10px;background:#101d31;z-index:0}
+  .war-map-pin{box-sizing:border-box;border:2px solid #fff6da;border-radius:50%;background:#ba6f00;box-shadow:0 0 0 2px #3b210d}
+  .war-map-pin:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  .war-map-detail:not([hidden]){display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px;border-top:1px solid var(--field-line);padding-top:14px}
+  .war-map-detail h4{margin:0}
+  .war-map-detail button{float:right;margin-left:8px}
+  #war-map-photo{aspect-ratio:3/2;border-radius:8px;background-image:url(assets/world-war-battles.webp);background-size:400% 400%}
+  @media(max-width:620px){.war-map-detail:not([hidden]){grid-template-columns:1fr}}
+
+</style></head>
+<body data-topic="history" data-section="world-wars">
+<header><div class="shell"><div class="bar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a><div class="atlas-header-actions"><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a class="topic-globe" href="globe.html">3D Globe</a></div></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>
+<main class="shell"><div class="page-head"><a class="back" href="history.html">← History</a><h1>The World Wars</h1><p>Origins, timelines and aftermath of the two global wars, including the role of India.</p></div>
+<nav class="section-nav" id="section-nav" aria-label="History sections"></nav>
+<section id="world-wars" class="world-wars" aria-labelledby="world-wars-title">
+    <h2 id="world-wars-title">The World Wars</h2>
+    <p>Two global wars reshaped borders, empires and everyday life. Follow their origins, major turning points and aftermath, including the role of India under British rule.</p>
+    <nav class="history-jump" aria-label="World wars">
+      <a href="#world-war-one">World War I · 1914–1918</a>
+      <a href="#world-war-two">World War II · 1939–1945</a>
+    </nav>
+
+    <section class="world-war war-map-section" aria-labelledby="war-map-title">
+      <h3 id="war-map-title">World Wars interactive map</h3>
+      <div class="war-map-controls">
+        <label>War <select id="war-map-war"><option value="1">World War I</option><option value="2">World War II</option></select></label>
+        <label>Year <select id="war-map-year"><option>1914</option></select></label>
+        <label>Map view <select id="war-map-theater"><option value="europe">Europe and nearby fronts</option><option value="pacific">Asia and the Pacific</option><option value="world">World</option></select></label>
+        <label>Battle or event <select id="war-map-battle"><option value="">Choose a battle or event</option></select></label>
+      </div>
+      <p class="war-map-context">Approximate fronts and selected control changes at moments within each year. The base map uses modern geography as a reference.</p>
+      <ul class="war-map-legend" aria-label="Map legend">
+        <li><i class="war-map-front-key"></i>Front or demarcation</li>
+        <li><i style="--key:#b84e64"></i>Selected Central Powers or Axis control</li>
+        <li><i style="--key:#258e83"></i>Selected Allied gains</li>
+        <li><i style="--key:#7761ba"></i>Other territorial changes</li>
+        <li><i class="war-map-event-key"></i>Battle or event</li>
+      </ul>
+      <div id="world-war-map" aria-label="World War battle locations, fronts and territorial changes"></div>
+      <p><span id="war-map-note" role="status">Loading the World Wars map…</span> <a id="war-map-source" href="https://www.britannica.com/event/World-War-I">Read the chronology</a></p>
+      <article id="war-map-detail" class="war-map-detail" aria-labelledby="war-map-event-title" hidden="">
+        <figure>
+          <div id="war-map-photo" role="img"></div>
+          <figcaption><span id="war-map-caption"></span><a id="war-map-photo-credit" href="https://commons.wikimedia.org/">Image credit and license</a></figcaption>
+        </figure>
+        <div>
+          <button id="war-map-close" type="button" aria-label="Close battle details">Close</button>
+          <h4 id="war-map-event-title"></h4>
+          <p id="war-map-event-date"></p>
+          <p id="war-map-event-text"></p>
+          <a id="war-map-event-source" href="https://en.wikipedia.org/">Read about this event</a>
+        </div>
+      </article>
+    </section>
+
+    <article id="world-war-one" class="world-war" aria-labelledby="world-war-one-title">
+      <h3 id="world-war-one-title">World War I</h3>
+      <figure>
+        <img src="assets/world-war-one.webp" alt="Archival photographs of British Indian infantry digging a trench and Canadian troops at Vimy Ridge" width="1280" height="480" loading="lazy" decoding="async">
+        <figcaption>Cropped archival photos. From left: British Indian infantry in France, 1915, and Canadian troops at Vimy Ridge, 1917. <a href="https://commons.wikimedia.org/wiki/File:Indian_infantry_digging_trenches_Fauquissart,_France_(Photo_24-299).jpg">Infantry photo credit</a> · <a href="https://commons.wikimedia.org/wiki/File:Canadian_tank_and_soldiers_Vimy_1917.jpg">Vimy Ridge photo credit</a></figcaption>
+      </figure>
+      <h4>Why war broke out</h4>
+      <p>Imperial competition, an arms race, rival alliances and repeated crises in the Balkans strained relations among the European powers. On 28 June 1914, Bosnian Serb nationalist Gavrilo Princip assassinated Archduke Franz Ferdinand and Sophie, Duchess of Hohenberg, in Sarajevo. Austria-Hungary declared war on Serbia a month later. Mobilizations and declarations brought Germany, Russia, France and Britain into the conflict.</p>
+      <p>The Allies included France, Britain and its empire, Russia, Serbia and Japan. Italy joined them in 1915 and the United States in 1917. Germany and Austria-Hungary led the Central Powers, joined by the Ottoman Empire and Bulgaria. Fighting reached Africa, Asia, the Middle East and the oceans.</p>
+
+      <h4>Timeline</h4>
+      <ol class="world-war-timeline">
+        <li><strong>1914 · Invasion and stalemate</strong><p>Germany invaded neutral Belgium and advanced into France. The First Battle of the Marne halted the advance on Paris. Trench networks formed on the Western Front, while armies fought across a more mobile Eastern Front. Japan and its allies captured the German-held port of Qingdao.</p></li>
+        <li><strong>1915 · New fronts and mass persecution</strong><p>The Allied Gallipoli campaign failed to open the Dardanelles. Italy entered the war against Austria-Hungary. Ottoman authorities began deportations and mass killings of Armenians during the Armenian genocide.</p></li>
+        <li><strong>1916 · Verdun, the Somme and Jutland</strong><p>Verdun and the Somme became battles of attrition, with enormous casualties and limited territorial gains. The Battle of Jutland was the largest naval battle of the war. The Brusilov Offensive inflicted heavy losses on Austria-Hungary.</p></li>
+        <li><strong>1917 · U.S. entry and revolution in Russia</strong><p>Germany resumed unrestricted submarine warfare. The United States declared war in April after attacks on shipping and the disclosure of the Zimmermann Telegram. Two Russian revolutions toppled the monarchy and brought the Bolsheviks to power.</p></li>
+        <li><strong>1918 · Armistice</strong><p>Russia formally withdrew through the Treaty of Brest-Litovsk. Germany's spring offensive failed to secure victory, and the Allied Hundred Days Offensive drove German forces back. The armistice took effect on 11 November.</p></li>
+        <li><strong>1919 onward · The peace settlement</strong><p>The Treaty of Versailles imposed territorial, military and financial terms on Germany. Other treaties redrew borders after the collapse of Austria-Hungary and the Ottoman Empire. The League of Nations was created, while imperial mandates preserved foreign rule in many places.</p></li>
+      </ol>
+      <h4>India and the home front</h4>
+      <p>More than a million people from British India served in military and support roles, including on the Western Front and in Mesopotamia and East Africa. At home, wartime recruitment, taxation and rising prices affected families. Across the countries at war, civilians faced shortages, conscription, displacement and bereavement. The 1918 influenza pandemic compounded losses as the fighting ended.</p>
+      <p class="world-war-sources"><a href="https://www.iwm.org.uk/history/how-the-world-went-to-war-in-1914">Imperial War Museums · Origins</a> · <a href="https://www.britannica.com/event/World-War-I">Britannica · Campaigns and peace</a> · <a href="https://en.wikipedia.org/wiki/Indian_Army_during_World_War_I">Indian Army in World War I</a> · <a href="https://encyclopedia.ushmm.org/content/en/article/the-armenian-genocide-1915-16-overview">USHMM · Armenian genocide</a></p>
+    </article>
+
+    <article id="world-war-two" class="world-war" aria-labelledby="world-war-two-title">
+      <h3 id="world-war-two-title">World War II</h3>
+      <figure>
+        <img src="assets/world-war-two.webp" alt="Archival photographs of the USS Arizona burning at Pearl Harbor and troops approaching Omaha Beach" width="1280" height="480" loading="lazy" decoding="async">
+        <figcaption>Cropped archival photos. From left: USS <i>Arizona</i> at Pearl Harbor, 1941, and U.S. troops approaching Omaha Beach, 1944. <a href="https://commons.wikimedia.org/wiki/File:The_USS_Arizona_(BB-39)_burning_after_the_Japanese_attack_on_Pearl_Harbor_-_NARA_195617_-_Edit.jpg">Pearl Harbor photo credit</a> · <a href="https://commons.wikimedia.org/wiki/File:Approaching_Omaha.jpg">Omaha Beach photo credit</a></figcaption>
+      </figure>
+      <h4>Origins and alliances</h4>
+      <p>The Great Depression and the rise of fascist regimes weakened international cooperation. Nazi Germany pursued expansion and racial persecution, Fascist Italy invaded Ethiopia, and Imperial Japan occupied Manchuria in 1931 and launched a wider war in China in 1937. Japan's war in China preceded the usual European start date of September 1939. The Axis powers included Germany, Italy and Japan. The main Allied powers included Britain and its empire, China, the Soviet Union and the United States, with France and many others fighting alongside them.</p>
+
+      <h4>Timeline</h4>
+      <ol class="world-war-timeline">
+        <li><strong>1937–1939 · War in China and Europe</strong><p>Japan expanded its invasion of China and committed mass atrocities in Nanjing. Germany invaded Poland on 1 September 1939. Britain and France declared war on Germany, and the Soviet Union invaded eastern Poland later that month under the arrangements of the German–Soviet pact.</p></li>
+        <li><strong>1940 · France falls and Britain holds</strong><p>Germany conquered much of western Europe, including France. The evacuation at Dunkirk brought hundreds of thousands of Allied troops to Britain. The Battle of Britain thwarted Germany's effort to gain air superiority, while the Blitz hit British cities. Fighting expanded in North Africa.</p></li>
+        <li><strong>1941 · War expands</strong><p>Germany invaded the Soviet Union in June. On 7 December, Japan attacked Pearl Harbor and struck other targets across the Pacific and Southeast Asia. The United States entered the war, and Japan's rapid advances brought large parts of Asia under occupation.</p></li>
+        <li><strong>1942–1943 · Turning points</strong><p>Midway checked Japanese naval expansion. Allied victories at El Alamein and in Tunisia ended Axis control of North Africa. The Soviet victory at Stalingrad shifted momentum on the Eastern Front. The Allies invaded Italy in 1943, and fighting continued after Italy's armistice.</p></li>
+        <li><strong>1944 · Allied offensives</strong><p>Allied forces landed in Normandy on 6 June and later liberated Paris. The Soviet Operation Bagration shattered Germany's Army Group Centre. In northeast India, the battles of Imphal and Kohima stopped a Japanese offensive from Burma.</p></li>
+        <li><strong>1945 · Surrender</strong><p>Soviet troops took Berlin and Germany surrendered in May. The United States dropped atomic bombs on Hiroshima and Nagasaki in August, and the Soviet Union entered the war against Japan. Japan announced surrender on 15 August and signed the formal instrument on 2 September.</p></li>
+      </ol>
+
+      <h4>Genocide, occupation and civilian life</h4>
+      <p>Nazi Germany and its collaborators murdered six million Jews in the Holocaust. The regime also persecuted and killed millions of other people, including Roma, disabled people and Soviet prisoners of war. Occupation, forced labor, strategic bombing, displacement and famine devastated civilians across Europe and Asia. Resistance movements operated under occupation, and civilians often faced severe reprisals.</p>
+      <h4>India and the war in Asia</h4>
+      <p>British India entered the war without consulting elected Indian leaders. The Indian Army expanded to roughly 2.5 million personnel and fought in Africa, Italy and Burma. The Quit India movement challenged British rule in 1942. Subhas Chandra Bose led the Indian National Army in alliance with Japan. In 1943, famine in Bengal killed millions amid wartime disruption, inflation and policy failures.</p>
+      <h4>What changed after 1945</h4>
+      <p>The United Nations was established in 1945. War-crimes tribunals in Nuremberg and Tokyo prosecuted senior leaders. The United States and Soviet Union emerged as rival powers as the Cold War took shape. The war weakened European empires and reshaped independence movements, including the struggle that led to Indian independence and Partition in 1947.</p>
+      <p class="world-war-sources"><a href="https://www.britannica.com/event/World-War-II">Britannica · Global chronology</a> · <a href="https://encyclopedia.ushmm.org/content/en/article/introduction-to-the-holocaust">USHMM · Holocaust history</a> · <a href="https://www.nam.ac.uk/explore/battle-imphal">National Army Museum · Imphal</a> · <a href="https://www.britannica.com/event/Bengal-famine-of-1943">Britannica · Bengal famine</a> · <a href="https://www.britannica.com/topic/United-Nations">Britannica · United Nations</a></p>
+    </article>
+  </section>
+</main>
+<footer><div class="shell">Earth Explorer · Source links are included with each entry.</div></footer>
+
+</body>
+</html>

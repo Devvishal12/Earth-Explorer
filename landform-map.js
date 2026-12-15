@@ -113,4 +113,16 @@ export function addLandformLayers(L, map) {
       map.getContainer().scrollIntoView({block:'center'});
     });
   }
+
+  const requested = new URLSearchParams(location.search).get('landform');
+  if (requested === 'ganga') {
+    ganga.checked = true;
+    showGanga().then(() => {
+      if (ganga.checked) map.fitBounds(riverLayer.getBounds(), {padding:[48,48], animate:false});
+    });
+  } else if (requested === 'mountains') {
+    peaks.checked = true;
+    mountainLayer.addTo(map);
+    map.setView([28,80], 4, {animate:false});
+  }
 }

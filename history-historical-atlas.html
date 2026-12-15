@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Historical atlas | History | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><link rel="stylesheet" href="history-atlas.css"><link rel="stylesheet" href="vendor/leaflet.css"><script type="module" src="earth.js"></script><script type="module" src="history-atlas.js"></script><script defer src="vendor/leaflet.js"></script><style>
+
+  .world-wars{margin-block:32px 48px}
+  .world-wars>p,.world-war>p{max-width:78ch}
+  .world-war{padding:clamp(16px,3vw,34px);margin-top:20px;border:1px solid var(--field-line);border-radius:16px;background:var(--surface)}
+  .world-war h3{margin:0 0 14px;font-size:clamp(1.6rem,3vw,2.6rem)}
+  .world-war h4{margin:24px 0 8px}
+  .world-war figure{margin:0}
+  .world-war img{display:block;width:100%;height:auto;border-radius:10px;background:var(--surface-alt)}
+  .world-war figcaption,.world-war-sources{margin-top:8px;font-size:.875rem;color:var(--muted)}
+  .world-war-timeline{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .world-war-timeline li{padding:12px 14px;border-inline-start:2px solid var(--accent);background:var(--surface-alt);border-radius:0 8px 8px 0}
+  .world-war-timeline p{margin:6px 0 0}
+  @media(max-width:700px){.world-war-timeline{grid-template-columns:1fr}}
+  .war-map-controls,.war-map-legend{display:flex;flex-wrap:wrap;gap:8px 16px}
+  .war-map-controls label{display:grid;gap:4px;min-width:0}
+  .war-map-controls select,.war-map-detail button{max-width:100%;border:1px solid var(--field-line);border-radius:7px;background:var(--surface-alt);color:var(--ink);padding:6px 9px}
+  .war-map-legend{list-style:none;padding:0;margin:0 0 12px;font-size:.82rem}
+  .war-map-legend li{display:flex;align-items:center;gap:6px}
+  .war-map-legend i{display:inline-block;width:13px;height:13px;background:var(--key);border-radius:3px}
+  .war-map-legend .war-map-front-key{width:16px;height:0;border-top:3px dashed #b46f00;border-radius:0}
+  .war-map-legend .war-map-event-key{border:2px solid #a05f00;border-radius:50%}
+  .war-map-context{font-size:.875rem;color:var(--muted)}
+  #world-war-map{height:clamp(280px,50vw,490px);border-radius:10px;background:#101d31;z-index:0}
+  .war-map-pin{box-sizing:border-box;border:2px solid #fff6da;border-radius:50%;background:#ba6f00;box-shadow:0 0 0 2px #3b210d}
+  .war-map-pin:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  .war-map-detail:not([hidden]){display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px;border-top:1px solid var(--field-line);padding-top:14px}
+  .war-map-detail h4{margin:0}
+  .war-map-detail button{float:right;margin-left:8px}
+  #war-map-photo{aspect-ratio:3/2;border-radius:8px;background-image:url(assets/world-war-battles.webp);background-size:400% 400%}
+  @media(max-width:620px){.war-map-detail:not([hidden]){grid-template-columns:1fr}}
+
+</style></head>
+<body data-topic="history" data-section="historical-atlas">
+<header><div class="shell"><div class="bar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a><div class="atlas-header-actions"><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a class="topic-globe" href="globe.html">3D Globe</a></div></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>
+<main class="shell"><div class="page-head"><a class="back" href="history.html">← History</a><h1>Historical atlas</h1><p>Eras, regions, empires and boundaries, with map tools for comparing them.</p></div>
+<nav class="section-nav" id="section-nav" aria-label="History sections"></nav>
+<section id="historical-atlas" class="history-atlas" aria-labelledby="atlas-title">
+    <div class="history-heading">
+      <div><h2 id="atlas-title">Historical atlas</h2><p>Choose an era or region, then move through the timeline.</p></div>
+      <button type="button" id="history-india" aria-pressed="false">India focus</button>
+    </div>
+    <div class="history-filters">
+      <label for="history-era">Era<select id="history-era"><option value="">All eras</option></select></label>
+      <label for="history-region">Region<select id="history-region"><option value="">All regions</option></select></label>
+    </div>
+    <div class="history-timeline">
+      <label for="history-time">Event timeline <output id="history-date" for="history-time"></output></label>
+      <input id="history-time" type="range" min="0" max="0" value="0" step="1" disabled="">
+      <div class="history-timeline-extents" aria-hidden="true"><span id="history-first"></span><span id="history-last"></span></div>
+    </div>
+    <form id="history-boundary-form" class="history-boundary-form">
+      <label for="history-boundary-year">Boundary year</label>
+      <div class="history-boundary-inputs">
+        <input id="history-boundary-year" type="number" min="1" max="9000" step="1" required="">
+        <select id="history-boundary-era" aria-label="Calendar era"><option value="bce">BCE</option><option value="ce">CE</option></select>
+        <button type="submit">Show boundaries</button>
+      </div>
+      <div class="history-boundary-jumps" aria-label="Featured years">
+        <button type="button" data-boundary-year="-250">250 BCE · Maurya Empire</button>
+        <button type="button" data-boundary-year="1200">1200 CE</button>
+        <button type="button" data-boundary-year="1500">1500 CE</button>
+      </div>
+    </form>
+    <details class="history-playback" id="history-playback">
+      <summary>Boundary time-lapse</summary>
+      <form id="history-playback-form">
+        <label for="history-playback-empire">Empire</label>
+        <select id="history-playback-empire" required=""><option value="37">Maurya Empire</option></select>
+        <div class="history-filters">
+          <label>Start year <input id="history-playback-start" type="number" min="1" max="4500" required="" value="322"></label>
+          <label>Start era <select id="history-playback-start-era"><option value="-1">BCE</option><option value="1">CE</option></select></label>
+          <label>End year <input id="history-playback-end" type="number" min="1" max="4500" required="" value="185"></label>
+          <label>End era <select id="history-playback-end-era"><option value="-1">BCE</option><option value="1">CE</option></select></label>
+        </div>
+        <div class="history-boundary-jumps">
+          <button type="submit">Load years</button>
+          <button id="history-playback-full-period" type="button">Play full empire timeline</button>
+          <button id="history-playback-maurya" type="button">Maurya rise and fall</button>
+          <button id="history-playback-play" type="button" disabled="">Play</button>
+        </div>
+      </form>
+      <div class="history-timeline">
+        <label for="history-playback-slider">Playback year <output id="history-playback-year" for="history-playback-slider"></output></label>
+        <input id="history-playback-slider" type="range" min="0" max="0" value="0" step="1" disabled="">
+      </div>
+      <p id="history-playback-status" class="history-note" role="status"></p>
+      <p class="history-note">Boundaries fade between sampled years. Some years reuse an approximate outline.</p>
+      <div class="history-playback-view">
+      <div class="history-playback-cards" id="history-playback-cards" hidden="">
+        <article class="history-detail">
+          <h3>Empire history</h3>
+          <p id="history-playback-history"></p>
+          <a id="history-playback-source">AtlasPI empire record</a> · <a id="history-playback-reading">Further reading</a>
+        </article>
+        <article class="history-detail">
+          <h3 id="history-playback-ruler-title">Ruler at this point</h3>
+          <p id="history-playback-ruler-name" class="history-current-ruler"></p>
+          <label for="history-playback-rulers">Browse rulers</label>
+          <select id="history-playback-rulers" disabled=""></select>
+          <p id="history-playback-reign"></p>
+          <p id="history-playback-ruler-attestation" class="history-note" hidden=""></p>
+          <a id="history-playback-ruler-source" hidden=""></a>
+          <p id="history-playback-coverage" class="history-note"></p>
+          <a id="history-playback-roster-source" hidden="">Succession source</a>
+          <ul id="history-playback-roster-references" class="history-note" aria-label="Additional ruler sources" hidden=""></ul>
+        </article>
+      </div>
+      <div id="history-playback-map-slot" hidden=""></div>
+      </div>
+    </details>
+    <p id="history-status" class="history-note" role="status"></p>
+    <div class="history-workspace">
+      <div id="history-event-list" class="history-event-list" aria-label="Historical events"></div>
+      <div>
+        <div id="history-map" aria-label="Map of historical event locations"></div>
+        <label id="history-reference-outlines" class="history-note" hidden="">
+          <input type="checkbox"> Show the AtlasPI reference outline (dashed)
+        </label>
+        <p id="history-map-fallback" class="history-note" hidden="">Map unavailable. Choose an event in the timeline to read its profile.</p>
+        <p id="history-boundary-status" class="history-note" role="status"></p>
+        <label id="history-boundary-picker" class="history-boundary-picker" hidden="">
+          Inspect a polity <select id="history-boundary-select"></select>
+        </label>
+        <p class="history-note">Markers show events on modern geography. Colored areas show approximate historical extents from <a href="https://atlaspi.it/">AtlasPI</a>. An extent may represent a polity's wider period.</p>
+        <article id="history-polity" class="history-detail" aria-label="Selected historical polity" aria-live="polite" hidden=""></article>
+        <article id="history-detail" class="history-detail" aria-label="Selected event profile" hidden=""></article>
+      </div>
+    </div>
+    <section id="empire-sources" class="history-tools" aria-labelledby="empire-sources-title">
+      <h3 id="empire-sources-title">Empire sources</h3>
+      <p class="history-note">Find articles, historical references, maps, and images for every empire in the atlas.</p>
+      <div class="history-filters">
+        <label>Search by name <input type="search" placeholder="e.g. Maurya or Aksum" aria-controls="empire-sources-record" disabled=""></label>
+        <label>Choose an atlas record <select id="empire-sources-record" disabled=""></select></label>
+      </div>
+      <p class="history-note" role="status">Loading the empire source library…</p>
+      <article class="history-detail" hidden=""></article>
+    </section>
+    <div id="history-tools" class="history-tools">
+      <h3>Map tools</h3>
+      <details id="history-network">
+        <summary>Historical cities &amp; trade routes</summary>
+        <div class="history-filters">
+          <label><input type="checkbox" id="history-network-layer"> Show cities and routes on the atlas</label>
+          <label>Find a city or route <select id="history-network-select"><option value="">Choose a place or route</option></select></label>
+        </div>
+        <p class="history-note">Routes connect representative stops across different periods. The lines show approximate corridors.</p>
+        <article class="history-detail" id="history-network-detail" aria-live="polite" hidden=""></article>
+        <p><a href="#history-map">View atlas map ↑</a></p>
+      </details>
+      <details id="history-stories">
+        <summary>Rise &amp; fall stories</summary>
+        <div class="history-filters">
+          <label>Choose an empire <select id="history-story-select"></select></label>
+        </div>
+        <div id="history-story-chapters" class="history-boundary-jumps" aria-label="Story chapters"></div>
+        <article class="history-detail" id="history-story-detail" aria-live="polite"></article>
+        <p><a href="#history-map">View this chapter on the atlas ↑</a></p>
+      </details>
+      <details id="history-before-after">
+        <summary>Before &amp; after map</summary>
+        <form id="history-compare-years">
+          <div class="history-filters">
+            <label>Before year <input type="number" name="before" min="1" max="4500" value="300" required=""></label>
+            <label>Before era <select name="beforeEra"><option value="-1">BCE</option><option value="1">CE</option></select></label>
+            <label>After year <input type="number" name="after" min="1" max="4500" value="200" required=""></label>
+            <label>After era <select name="afterEra"><option value="-1">BCE</option><option value="1">CE</option></select></label>
+          </div>
+          <div class="history-boundary-jumps">
+            <button type="submit">Compare years</button>
+            <button type="button" data-history-years="-300,-250">Expansion to Ashoka</button>
+            <button type="button" data-history-years="-250,-180">Ashoka to after the Mauryas</button>
+          </div>
+        </form>
+        <p class="history-note">Pan or zoom either map to move both. Green marks records first shown in the later snapshot. Pink marks records last shown in the earlier snapshot. Blue marks records present in both; borders can differ.</p>
+        <p id="history-year-comparison-status" class="history-note" role="status"></p>
+        <div class="history-map-pair">
+          <section><h4 id="history-before-title">Before</h4><div id="history-before-map" aria-labelledby="history-before-title"></div></section>
+          <section><h4 id="history-after-title">After</h4><div id="history-after-map" aria-labelledby="history-after-title"></div></section>
+        </div>
+        <p id="history-compare-selection" class="history-note" aria-live="polite"></p>
+        <p class="history-note">Record differences can reflect catalog coverage as well as historical change. Outlines are approximate.</p>
+      </details>
+      <details id="history-empire-comparison">
+        <summary>Compare empires</summary>
+        <div class="history-filters">
+          <div class="history-empire-picker">
+            <label for="history-empire-first-search">Search first empire</label>
+            <input type="search" id="history-empire-first-search" placeholder="Name or alternate name" aria-controls="history-empire-first">
+            <select id="history-empire-first" aria-label="First empire"></select>
+            <p id="history-empire-first-status" class="history-note" role="status"></p>
+            <form id="history-empire-first-date" class="history-empire-date">
+              <label for="history-empire-first-year">Boundary year</label>
+              <div class="history-boundary-inputs">
+                <input id="history-empire-first-year" name="year" type="number" min="1" max="4500" step="1" placeholder="Reference">
+                <select name="era" aria-label="First empire calendar era"><option value="-1">BCE</option><option value="1">CE</option></select>
+                <button type="submit">Apply year</button>
+                <button type="button" data-play-empire="">Open time-lapse</button>
+              </div>
+            </form>
+          </div>
+          <div class="history-empire-picker">
+            <label for="history-empire-second-search">Search second empire</label>
+            <input type="search" id="history-empire-second-search" placeholder="Name or alternate name" aria-controls="history-empire-second">
+            <select id="history-empire-second" aria-label="Second empire"></select>
+            <p id="history-empire-second-status" class="history-note" role="status"></p>
+            <form id="history-empire-second-date" class="history-empire-date">
+              <label for="history-empire-second-year">Boundary year</label>
+              <div class="history-boundary-inputs">
+                <input id="history-empire-second-year" name="year" type="number" min="1" max="4500" step="1" placeholder="Reference">
+                <select name="era" aria-label="Second empire calendar era"><option value="-1">BCE</option><option value="1">CE</option></select>
+                <button type="submit">Apply year</button>
+                <button type="button" data-play-empire="">Open time-lapse</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        <p id="history-empire-catalog-status" class="history-note" role="status"></p>
+        <section id="history-empire-map-panel" aria-labelledby="history-empire-map-title">
+          <h4 id="history-empire-map-title">Territory comparison</h4>
+          <ul id="history-empire-map-legend" aria-live="polite"></ul>
+          <div id="history-empire-map" aria-labelledby="history-empire-map-title"></div>
+          <p class="history-note">Choose a year for either empire. Clear the field and apply to return to the reference outline. AtlasPI can reuse a single outline across multiple years. Mapped area is estimated from the displayed polygon.</p>
+          <button id="history-empire-map-retry" type="button" hidden="">Retry boundary loading</button>
+        </section>
+        <div class="history-table-scroll" id="history-empire-table" aria-live="polite"></div>
+      </details>
+      <details id="history-sources">
+        <summary>Historical maps &amp; sources</summary>
+        <p>AtlasPI supplies the general historical boundaries. Where the atlas also has a dated Historical Basemaps reconstruction, the map offers a dashed AtlasPI reference outline for comparison. Differences can reflect the date or source used for the reconstruction.</p>
+        <ul>
+          <li><a href="https://atlaspi.it/docs">AtlasPI catalog and API documentation</a></li>
+          <li><a href="https://github.com/aourednik/historical-basemaps">Historical Basemaps · Maps and GeoJSON</a></li>
+        </ul>
+        <div class="history-source-grid" id="history-evidence"></div>
+      </details>
+    </div>
+  </section>
+</main>
+<footer><div class="shell">Earth Explorer · Source links are included with each entry.</div></footer>
+
+</body>
+</html>

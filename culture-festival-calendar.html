@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 festival calendar | Culture | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><script type="module" src="earth.js"></script><script type="module" src="culture-festivals.js"></script><style>
+
+  .culture-atlas{margin-block:24px 36px}
+  .culture-atlas h2,.culture-atlas h3{margin:0 0 10px}
+  .culture-map-controls{display:flex;flex-wrap:wrap;align-items:end;gap:10px 14px;margin:12px 0}
+  .culture-map-controls label{display:grid;gap:4px;min-width:0;max-width:100%}
+  .culture-map-controls label[hidden]{display:none}
+  .culture-map-controls select,.culture-map-controls button{max-width:100%;border:1px solid var(--field-line);border-radius:8px;padding:8px 10px;background:var(--surface-alt);color:var(--ink)}
+  #culture-map{height:clamp(300px,52vw,520px);background:#10263a;border-radius:12px;z-index:0}
+  #culture-map path:focus-visible{stroke:#ffe3a5;stroke-width:3}
+  #culture-status{font-size:.9rem;color:var(--muted)}
+  .culture-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:12px}
+  .culture-cards article{min-width:0;padding:14px;border:1px solid var(--field-line);border-radius:12px;background:var(--surface-alt);overflow-wrap:anywhere}
+  .culture-cards h4,.culture-cards h5{margin:0 0 6px}
+  .culture-cards h5{font-size:1.08rem}
+  .culture-cards p{margin:6px 0 12px}
+  .culture-atlas figure{margin:0 0 12px}
+  .culture-atlas figure img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:8px;background:var(--surface)}
+  .culture-atlas figure figcaption{font-size:.75rem;margin-top:4px}
+  .culture-reference-photo{max-width:360px;margin-top:14px}
+  #culture-reading{margin-top:12px}
+  .festival-calendar{margin-block:32px}
+  .festival-filter{display:flex;align-items:center;gap:8px}
+  .festival-filter select,.festival-filter input{padding:7px 10px;border:1px solid var(--field-line);border-radius:8px;background:var(--surface-alt);color:var(--ink)}
+  .festival-list{display:grid;gap:10px}
+  .festival-list details{border:1px solid var(--field-line);border-radius:12px;background:var(--surface-alt)}
+  .festival-list summary{padding:12px 16px;font-weight:650;cursor:pointer}
+  .festival-list summary small{display:inline-block;margin-inline-start:8px;color:var(--muted);font-weight:400}
+  .festival-details{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px;padding:4px 16px 16px}
+  .festival-details figure,.festival-details dl{margin:0}
+  .festival-details dt{font-weight:650}
+  .festival-details dd{margin:0 0 10px}
+  .festival-month-nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .festival-month-nav h3{margin:0;font-size:1.08rem}
+  .festival-month-nav button,#festival-clear-date{padding:6px 8px;border:1px solid var(--field-line);border-radius:8px;color:var(--ink);background:var(--surface-alt)}
+  .festival-month-nav button:disabled{opacity:.42}
+  .festival-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-block:10px}
+  .festival-weekday{text-align:center;font-size:.8rem;color:var(--muted)}
+  .festival-day{display:flex;flex-direction:column;align-items:start;gap:3px;min-height:64px;min-width:0;padding:5px;border:1px solid var(--field-line);border-radius:6px;color:var(--ink);background:var(--surface);text-align:start}
+  button.festival-day{cursor:pointer;border-color:var(--accent-2,var(--accent));background:var(--surface-alt)}
+  button.festival-day[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:-2px}
+  .festival-day-name{font-size:.7rem;line-height:1.2;overflow-wrap:anywhere}
+  .festival-day-total{display:none;font-size:.75rem;font-weight:650}
+  .festival-date-note{font-size:.87rem;color:var(--muted)}
+  @media(max-width:650px){
+    .festival-day{min-height:48px;padding:3px}
+    .festival-day-name{display:none}
+    .festival-day-total{display:block}
+  }
+  .festival-details img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:8px}
+  .festival-details figcaption{margin-top:4px;font-size:.78rem}
+  .festival-photo{aspect-ratio:3/2;border-radius:8px;background:url(assets/bihar-festivals.webp) top / 100% 300%}
+  .festival-photo-sama{background-position:center}
+  .festival-photo-sonepur{background-position:bottom}
+  @media(max-width:650px){.festival-details{grid-template-columns:1fr}}
+  #food-map-canvas{height:clamp(290px,50vw,490px);background:#112232;border-radius:12px;z-index:0}
+  #food-map-canvas path:focus-visible{stroke:#ffe39f;stroke-width:3}
+  #food-region-status:empty{display:none}
+  #food-status,#food-region-status{font-size:.9rem;color:var(--muted)}
+  .culture-jumps{display:flex;flex-wrap:wrap;gap:8px 16px}
+  .dish-profile-trigger{padding:0;border:0;background:none;color:var(--accent);font:inherit;text-align:start;text-decoration:underline;cursor:pointer}
+  #food-cards article:has(.dish-profile-trigger) img{cursor:pointer}
+  .dish-profile-dialog{width:min(760px,calc(100% - 24px));max-height:calc(100dvh - 24px);box-sizing:border-box;overflow:auto;padding:clamp(14px,4vw,26px);color:var(--ink);background:var(--surface);border:1px solid var(--field-line);border-radius:14px}
+  .dish-profile-dialog::backdrop{background:#0a1324ad}
+  .dish-profile-heading{display:flex;align-items:start;justify-content:space-between;gap:12px}
+  .dish-profile-heading h2{margin:0}
+  .dish-profile-heading button{border:1px solid var(--field-line);border-radius:7px;padding:6px 9px;background:var(--surface-alt);color:var(--ink);cursor:pointer}
+  #dish-profile-place{margin-top:5px;color:var(--muted)}
+  #dish-profile-photo figure{margin:0}
+  #dish-profile-photo img{display:block;width:100%;max-height:300px;object-fit:contain;border-radius:8px;background:var(--surface-alt)}
+  #dish-profile-photo figcaption{font-size:.78rem;color:var(--muted)}
+  #dish-profile-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin:14px 0}
+  #dish-profile-details section{padding:12px;background:var(--surface-alt);border:1px solid var(--field-line);border-radius:8px}
+  #dish-profile-details h3,#dish-profile-details p{margin:0 0 6px}
+  #dish-profile-details ol{padding-inline-start:20px;margin:0}
+  #dish-profile-sources{display:flex;flex-wrap:wrap;gap:6px 14px}
+  .local-art-grid,.local-art-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .local-art-grid>article{padding:clamp(14px,3vw,24px);border:1px solid var(--field-line);border-radius:14px;background:var(--surface-alt)}
+  .local-art-grid figcaption,.local-art-region{color:var(--muted)}
+  .local-art-photo{aspect-ratio:4/3;border-radius:8px;background:url(assets/local-art-mithila.webp) 0 0 / 200% 200%}
+  .local-art-detail{background-position:100% 0}
+  .local-art-dulari{background-position:0 100%}
+  .local-art-mahasundari{background-position:100% 100%}
+  .local-art-stamp,.local-art-stamp-detail{background-image:url(assets/local-art-sujani.webp);background-size:200% 100%}
+  .local-art-stamp-detail{background-position:100% 0}
+  .local-art-grid details{border-top:1px solid var(--field-line);padding-block:10px}
+  .local-art-grid summary{cursor:pointer;font-weight:650}
+  .local-art-grid details li+li{margin-top:5px}
+  .local-art-grid[hidden],#local-art-filters[hidden]{display:none}
+  #local-art-results img{height:auto}
+  #local-art-results img[hidden]{display:none}
+  #local-art-bihar:not([hidden])+#local-art-results:not(:empty){margin-top:12px}
+  #local-art-status{color:var(--muted)}
+  @media(max-width:760px){.local-art-grid{grid-template-columns:1fr}}
+
+</style></head>
+<body data-topic="culture" data-section="festival-calendar">
+<header><div class="shell"><div class="bar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Earth Explorer</a><div class="atlas-header-actions"><button class="theme-toggle" data-theme-toggle type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true"></span></button><a class="topic-globe" href="globe.html">3D Globe</a></div></div><nav id="earth-nav" aria-label="Earth topics"></nav></div></header>
+<main class="shell"><div class="page-head"><a class="back" href="culture.html">← Culture</a><h1>2027 festival calendar</h1><p>Festival dates by country and Indian state, with monthly and daily views.</p></div>
+<nav class="section-nav" id="section-nav" aria-label="Culture sections"></nav>
+<section id="festival-calendar" class="festival-calendar" aria-labelledby="festival-calendar-title">
+  <h2 id="festival-calendar-title">2027 Festival Calendar</h2>
+  <p>Choose a country to view its festivals, or select an Indian state. Marked dates use published 2027 schedules or customary calendar dates. Festival cards also show seasonal timing where a date is unavailable.</p>
+  <div class="culture-map-controls">
+  <label class="festival-filter">Festival or puja <input id="festival-search" type="search" placeholder="Holi, Sawan, Durga Puja…"></label>
+  <label class="festival-filter">Country <select id="festival-country" disabled=""><option value="">All countries</option></select></label>
+  <label class="festival-filter" id="festival-state-control">State <select id="festival-state" disabled=""><option value="">All states</option></select></label>
+  <label class="festival-filter">Month <select id="festival-month" disabled="">
+    <option value="">All months</option>
+  </select></label>
+  </div>
+  <div id="festival-month-view" hidden="">
+    <div class="festival-month-nav">
+      <button id="festival-prev-month" type="button" aria-label="Previous month">←</button>
+      <h3 id="festival-grid-title" aria-live="polite"></h3>
+      <button id="festival-next-month" type="button" aria-label="Next month">→</button>
+    </div>
+    <div id="festival-grid" class="festival-grid" aria-labelledby="festival-grid-title"></div>
+    <p id="festival-grid-note" class="festival-date-note">Dated events appear on the grid. The festival list also includes entries with seasonal timing.</p>
+    <button id="festival-clear-date" type="button" hidden="">Show all festivals for this month</button>
+  </div>
+  <p id="festival-count" role="status" tabindex="-1">3 festivals</p>
+  <div class="festival-list">
+    <details data-country="IND" data-state="34" data-months="11" data-dates="2027-11-04 2027-11-05" data-search="छठ छठ पूजा chhat chhath pooja patna ganga">
+      <summary>Chhath Puja <small>Bihar · 4–5 November 2027</small></summary>
+      <div class="festival-details">
+        <figure>
+          <div class="festival-photo" role="img" aria-label="Chhath Puja at Basuki Bihari North"></div>
+          <figcaption>Chhath Puja at Basuki Bihari North. Cropped photo by <a href="https://commons.wikimedia.org/wiki/File:Chhath_Puja_at_Basuki_Bihari_North.jpg">Sntshkumar750</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></figcaption>
+        </figure>
+        <div>
+          <dl>
+            <dt>2027 dates</dt><dd>4–5 November are the listed Bihar holidays. <a href="https://www.officeholidays.com/countries/india/2027">2027 holiday listings</a></dd>
+            <dt>Traditional date</dt><dd>Kartik Chhath lasts four days, from the fourth to the seventh day of Kartik’s waxing fortnight. The main sunset offering falls on the sixth day.</dd>
+            <dt>Where</dt><dd>Riverbanks and ponds across Bihar, including the Ganga ghats in Patna.</dd>
+          </dl>
+          <p>Chhath honours the Sun. Families fast and bring fruit and homemade offerings to the water, first for the setting Sun and then for the rising Sun. Stories about the festival’s origins vary across communities.</p>
+          <a href="https://en.wikipedia.org/wiki/Chhath">Chhath dates, rituals and references</a>
+        </div>
+      </div>
+    </details>
+    <details data-country="IND" data-state="34" data-months="10 11">
+      <summary>Sama Chakeva <small>October–November</small></summary>
+      <div class="festival-details">
+        <figure>
+          <div class="festival-photo festival-photo-sama" role="img" aria-label="Tharu participants celebrating Sama Chakeva in Mithila"></div>
+          <figcaption>Sama Chakeva in Mithila. Cropped photo by <a href="https://commons.wikimedia.org/wiki/File:Sama_Chakeba_celebrated_by_tharu_peoples_of_Mithila.jpg">Maithil hoon</a> · CC0</figcaption>
+        </figure>
+        <div>
+          <dl>
+            <dt>When</dt><dd>Celebrated after Chhath in Kartik. The closing ritual is on Kartik Purnima, the full moon.</dd>
+            <dt>Where</dt><dd>Mithila in northern Bihar, including communities in Madhubani and Darbhanga, and neighbouring areas of Nepal.</dd>
+          </dl>
+          <p>Songs and clay figures tell the folk story of Sama and her brother. The celebration centres on sibling bonds and uses bird imagery associated with the season.</p>
+          <a href="https://timesofindia.indiatimes.com/blogs/mithila-note/sama-chakeva-festival-and-its-connection-to-maithili-identity/">Sama Chakeva and Maithili identity</a> · <a href="https://en.wikipedia.org/wiki/Sama_Chakeva">Dates and references</a>
+        </div>
+      </div>
+    </details>
+    <details data-country="IND" data-state="34" data-months="10 11 12">
+      <summary>Sonepur Mela <small>October–December</small></summary>
+      <div class="festival-details">
+        <figure>
+          <div class="festival-photo festival-photo-sonepur" role="img" aria-label="A scene at Sonepur Mela"></div>
+          <figcaption>Sonepur Mela. Cropped photo by <a href="https://commons.wikimedia.org/wiki/File:Sonepur_Famous_Fair.jpeg">Abhifrm.masaurhi</a> · CC0</figcaption>
+        </figure>
+        <div>
+          <dl>
+            <dt>When</dt><dd>Traditionally opens around Kartik Purnima in October or November. Some editions continue into December. Check the district schedule for the current edition.</dd>
+            <dt>Where</dt><dd>Sonepur, Saran district, near the confluence of the Ganga and Gandak rivers.</dd>
+          </dl>
+          <p>Also known as Harihar Kshetra Mela, the gathering grew around pilgrimage and a historic livestock market. The fair brings together religious observances, stalls and cultural performances.</p>
+          <a href="https://saran.nic.in/sonpur-mela/">Saran District · Sonepur Mela</a> · <a href="https://en.wikipedia.org/wiki/Sonepur_Cattle_Fair">Fair history and references</a>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+</main>
+<footer><div class="shell">Earth Explorer · Source links are included with each entry.</div></footer>
+
+</body>
+</html>
