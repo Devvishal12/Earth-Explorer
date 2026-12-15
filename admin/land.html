@@ -23,7 +23,6 @@
     <nav class="admin-nav" aria-label="Admin sections">
       <a href="#topic-files">Land &amp; Geology pages</a>
       <a href="#topic-articles">Articles</a>
-      <a href="#media">Media library</a>
       <a href="#open">Open a file</a>
     </nav>
     <section id="topic-files" aria-labelledby="topic-files-heading">
@@ -44,14 +43,6 @@
       <div class="admin-files">
         <button data-file="topics.js">Edit Land &amp; Geology articles</button>
       </div>
-      <div class="admin-files">
-        <button id="media-toggle" type="button">Media library</button>
-      </div>
-    </section>
-    <section id="media" hidden aria-label="Media library">
-      <h2>Media library</h2>
-      <p class="muted">Images stored in the repository. Click one to copy its path into the open content form, or to fill the file search box.</p>
-      <div id="media-grid" class="media-grid"></div>
     </section>
     <form id="open" class="admin-row" aria-label="Open a repository file"><label>Map data, media or site file<input id="path" list="files" required placeholder="Search repository files"></label><datalist id="files"></datalist><button>Open file</button></form>
     <section id="editor" hidden aria-label="File editor">
