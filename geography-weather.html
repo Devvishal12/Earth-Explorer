@@ -14,7 +14,10 @@
     <form id="weather-search" class="weather-search" role="search">
       <label for="weather-city">Find a city</label>
       <div class="weather-search-row">
-        <input id="weather-city" name="city" type="search" placeholder="Delhi, London, Tokyo…" autocomplete="off" required>
+        <div class="weather-combo">
+          <input id="weather-city" name="city" type="search" placeholder="Delhi, London, Tokyo…" autocomplete="off" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="weather-suggestions">
+          <div id="weather-suggestions" class="weather-suggestions" role="listbox" aria-label="City suggestions" hidden></div>
+        </div>
         <button type="submit">Show weather</button>
       </div>
     </form>

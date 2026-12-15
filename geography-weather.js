@@ -4,6 +4,8 @@ const result = $('#weather-result');
 const matches = $('#weather-matches');
 const form = $('#weather-search');
 const input = $('#weather-city');
+const comboSuggestions = $('#weather-suggestions');
+const combo = input.closest('.weather-combo');
 const quickButtons = [...document.querySelectorAll('[data-weather-city]')];
 const unitButtons = [...document.querySelectorAll('[data-unit]')];
 const unitKey = 'earth-weather-unit';
@@ -159,6 +161,175 @@ for (const button of unitButtons) {
 }
 setUnit(unit, false);
 
+let suggestionResults = [];
+let activeSuggestion = -1;
+let suggestTimer;
+let suggestRequest;
+let justSelected = false;
+
+function highlightMatch(text, query) {
+  const fragment = document.createDocumentFragment();
+  const lower = text.toLowerCase();
+  const needle = query.trim().toLowerCase();
+  let start = 0;
+  let index = needle ? lower.indexOf(needle) : -1;
+  while (index !== -1) {
+    if (index > start) fragment.append(text.slice(start, index));
+    const mark = document.createElement('mark');
+    mark.textContent = text.slice(index, index + needle.length);
+    fragment.append(mark);
+    start = index + needle.length;
+    index = lower.indexOf(needle, start);
+  }
+  if (start < text.length) fragment.append(text.slice(start));
+  return fragment;
+}
+
+function setActiveSuggestion(index) {
+  activeSuggestion = index;
+  const items = [...comboSuggestions.querySelectorAll('[role=option]')];
+  for (const item of items) item.setAttribute('aria-selected', 'false');
+  if (index < 0 || !items[index]) {
+    input.removeAttribute('aria-activedescendant');
+    return;
+  }
+  items[index].setAttribute('aria-selected', 'true');
+  input.setAttribute('aria-activedescendant', items[index].id);
+  items[index].scrollIntoView({block: 'nearest'});
+}
+
+function openSuggestions() {
+  comboSuggestions.hidden = false;
+  input.setAttribute('aria-expanded', 'true');
+}
+
+function closeSuggestions() {
+  comboSuggestions.hidden = true;
+  comboSuggestions.replaceChildren();
+  suggestionResults = [];
+  setActiveSuggestion(-1);
+  input.setAttribute('aria-expanded', 'false');
+}
+
+function showSuggestionNote(text) {
+  const note = document.createElement('p');
+  note.className = 'weather-suggestion-note';
+  note.textContent = text;
+  comboSuggestions.replaceChildren(note);
+  suggestionResults = [];
+  setActiveSuggestion(-1);
+  openSuggestions();
+}
+
+function selectSuggestion(place) {
+  input.value = place.name;
+  justSelected = true;
+  closeSuggestions();
+  matches.hidden = true;
+  matches.replaceChildren();
+  loadWeather(place);
+}
+
+function renderSuggestions(results, query) {
+  suggestionResults = results;
+  if (!results.length) {
+    showSuggestionNote('No cities found for “' + query + '”.');
+    return;
+  }
+  const items = results.map((place, index) => {
+    const item = document.createElement('div');
+    item.className = 'weather-suggestion';
+    item.id = 'weather-suggestion-' + index;
+    item.setAttribute('role', 'option');
+    item.setAttribute('aria-selected', 'false');
+    const icon = document.createElement('span');
+    icon.className = 'weather-suggestion-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.1 7 13 7 13s7-7.9 7-13a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z"/></svg>';
+    const text = document.createElement('span');
+    text.className = 'weather-suggestion-text';
+    const name = document.createElement('span');
+    name.className = 'weather-suggestion-name';
+    name.append(highlightMatch(place.name, query));
+    const area = [place.admin1, place.country].filter(Boolean).join(', ');
+    const sub = document.createElement('span');
+    sub.className = 'weather-suggestion-sub';
+    sub.textContent = area;
+    text.append(name);
+    if (area) text.append(sub);
+    item.append(icon, text);
+    item.addEventListener('click', () => selectSuggestion(place));
+    item.addEventListener('mousemove', () => {
+      if (activeSuggestion !== index) setActiveSuggestion(index);
+    });
+    return item;
+  });
+  comboSuggestions.replaceChildren(...items);
+  setActiveSuggestion(-1);
+  openSuggestions();
+}
+
+async function loadSuggestions(query) {
+  suggestRequest?.abort();
+  suggestRequest = new AbortController();
+  if (!suggestionResults.length && comboSuggestions.hidden) showSuggestionNote('Searching…');
+  try {
+    const params = new URLSearchParams({name: query, count: '6', language: 'en', format: 'json'});
+    const data = await getJSON('https://geocoding-api.open-meteo.com/v1/search?' + params, suggestRequest.signal);
+    if (input.value.trim() !== query) return;
+    renderSuggestions(data.results || [], query);
+  } catch (error) {
+    if (error.name === 'AbortError') return;
+    closeSuggestions();
+  }
+}
+
+input.addEventListener('input', () => {
+  justSelected = false;
+  clearTimeout(suggestTimer);
+  suggestRequest?.abort();
+  const query = input.value.trim();
+  if (query.length < 2) {
+    closeSuggestions();
+    return;
+  }
+  suggestTimer = setTimeout(() => loadSuggestions(query), 180);
+});
+
+input.addEventListener('focus', () => {
+  if (justSelected) {
+    justSelected = false;
+    return;
+  }
+  const query = input.value.trim();
+  if (query.length >= 2 && comboSuggestions.hidden) loadSuggestions(query);
+});
+
+input.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    closeSuggestions();
+    return;
+  }
+  if (comboSuggestions.hidden) return;
+  const count = suggestionResults.length;
+  if (event.key === 'ArrowDown') {
+    if (!count) return;
+    event.preventDefault();
+    setActiveSuggestion((activeSuggestion + 1) % count);
+  } else if (event.key === 'ArrowUp') {
+    if (!count) return;
+    event.preventDefault();
+    setActiveSuggestion((activeSuggestion - 1 + count) % count);
+  } else if (event.key === 'Enter' && activeSuggestion >= 0) {
+    event.preventDefault();
+    selectSuggestion(suggestionResults[activeSuggestion]);
+  }
+});
+
+document.addEventListener('pointerdown', event => {
+  if (!combo.contains(event.target)) closeSuggestions();
+});
+
 function showMatches(results) {
   matches.replaceChildren(...results.map(place => {
     const button = document.createElement('button');
@@ -195,6 +366,7 @@ async function searchCity(name) {
 
 form.addEventListener('submit', event => {
   event.preventDefault();
+  closeSuggestions();
   const name = input.value.trim();
   if (name) searchCity(name);
 });
