@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weather | Geography | Earth Explorer</title><script src="theme.js"></script><link rel="stylesheet" href="earth.css"><link rel="stylesheet" href="geography.css"><script type="module" src="site-chrome.js"></script><script type="module" src="earth.js"></script><script type="module" src="geography-weather.js"></script>
+</head>
+<body data-topic="geography" data-section="weather">
+<header data-site-header></header>
+<main class="shell"><div class="page-head"><a class="back" href="geography.html">← Geography</a><h1>Weather</h1><p>Live conditions and a 7-day forecast for cities around the world.</p></div>
+<nav class="section-nav" id="section-nav" aria-label="Geography sections"></nav>
+
+<section class="weather-panel" aria-labelledby="weather-title">
+  <div class="weather-heading">
+    <div><h2 id="weather-title">City weather</h2><p>Search for a city, or choose a quick destination.</p></div>
+    <form id="weather-search" class="weather-search" role="search">
+      <label for="weather-city">Find a city</label>
+      <div class="weather-search-row">
+        <input id="weather-city" name="city" type="search" placeholder="Delhi, London, Tokyo…" autocomplete="off" required>
+        <button type="submit">Show weather</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="weather-toolbar">
+    <div class="weather-chips" aria-label="Quick cities">
+      <button type="button" data-weather-city="Delhi" data-country="India" data-lat="28.6139" data-lon="77.2090">Delhi</button>
+      <button type="button" data-weather-city="Mumbai" data-country="India" data-lat="19.0760" data-lon="72.8777">Mumbai</button>
+      <button type="button" data-weather-city="London" data-country="United Kingdom" data-lat="51.5072" data-lon="-0.1276">London</button>
+      <button type="button" data-weather-city="New York" data-country="United States" data-lat="40.7128" data-lon="-74.0060">New York</button>
+      <button type="button" data-weather-city="Tokyo" data-country="Japan" data-lat="35.6762" data-lon="139.6503">Tokyo</button>
+      <button type="button" data-weather-city="Sydney" data-country="Australia" data-lat="-33.8688" data-lon="151.2093">Sydney</button>
+      <button type="button" data-weather-city="Cairo" data-country="Egypt" data-lat="30.0444" data-lon="31.2357">Cairo</button>
+      <button type="button" data-weather-city="Rio de Janeiro" data-country="Brazil" data-lat="-22.9068" data-lon="-43.1729">Rio de Janeiro</button>
+    </div>
+    <div class="weather-units" role="group" aria-label="Temperature unit">
+      <button type="button" data-unit="c" aria-pressed="true">°C</button>
+      <button type="button" data-unit="f" aria-pressed="false">°F</button>
+    </div>
+  </div>
+
+  <div id="weather-matches" class="weather-matches" aria-label="City search results" hidden></div>
+  <p id="weather-status" role="status">Loading weather for Delhi…</p>
+
+  <div id="weather-result" hidden>
+    <article class="weather-now" aria-labelledby="weather-place">
+      <div class="weather-now-main">
+        <p class="kicker" id="weather-place"></p>
+        <p class="weather-temp"><span id="weather-temp">--</span><span class="weather-unit">°C</span></p>
+        <p class="weather-condition" id="weather-condition"></p>
+        <p class="weather-local" id="weather-local"></p>
+      </div>
+      <dl class="weather-facts">
+        <div><dt>Feels like</dt><dd id="weather-feels">—</dd></div>
+        <div><dt>Humidity</dt><dd id="weather-humidity">—</dd></div>
+        <div><dt>Wind</dt><dd id="weather-wind">—</dd></div>
+        <div><dt>Rain now</dt><dd id="weather-rain">—</dd></div>
+        <div><dt>Sunrise</dt><dd id="weather-sunrise">—</dd></div>
+        <div><dt>Sunset</dt><dd id="weather-sunset">—</dd></div>
+      </dl>
+    </article>
+
+    <section class="weather-forecast" aria-labelledby="weather-forecast-title">
+      <h3 id="weather-forecast-title">7-day forecast</h3>
+      <ol id="weather-days"></ol>
+    </section>
+  </div>
+
+  <p class="weather-credit">Weather data: <a href="https://open-meteo.com/">Open-Meteo</a>. Times are local to the selected city.</p>
+</section>
+</main>
+<footer data-site-footer></footer>
+</body>
+</html>

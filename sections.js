@@ -2,6 +2,7 @@ export const topicSections = {
   geography:[
     {slug:'earth-history',title:'Earth history',summary:'How Earth formed, how plate tectonics works and the five mass extinctions.'},
     {slug:'world-atlas',title:'World atlas',summary:'An interactive world map with borders, rivers, mountains, plates, earthquakes and volcanoes.'},
+    {slug:'weather',title:'Weather',summary:'Live conditions and a 7-day forecast for cities around the world.'},
     {slug:'rivers-and-mountains',title:'Rivers and mountains',summary:'The Ganga from the Gangotri Glacier to the Bay of Bengal, and the great mountain ranges.'},
     {slug:'world-rivers',title:'Major world rivers',summary:'The Nile, Amazon, Yangtze and Mississippi, with their routes and sources.'},
     {slug:'landscapes-and-people',title:'Landscapes and people',summary:'The Himalayas, the Indo-Gangetic Plain and the Deccan Plateau, and the people who live on them.'},

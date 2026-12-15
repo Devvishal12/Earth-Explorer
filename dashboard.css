@@ -353,6 +353,24 @@
   border-color:var(--accent);
   background:color-mix(in srgb,var(--accent) 14%,var(--surface));
 }
+.dashboard-weather {
+  display:flex;align-items:center;gap:12px;max-width:440px;margin-top:16px;padding:10px 14px;
+  border:1px solid var(--site-card-border);border-radius:var(--site-radius);
+  background:var(--surface);color:var(--ink);text-decoration:none;
+  box-shadow:calc(var(--site-shadow-size) * var(--site-shadow-x,1)) calc(var(--site-shadow-size) * var(--site-shadow-y,1)) var(--site-shadow-blur,0px) var(--site-shadow-color);
+  transition:border-color .18s,background-color .18s,translate .18s;
+}
+.dashboard-weather:is(:hover,:focus-visible) {
+  border-color:var(--accent);background:var(--active-surface);translate:-1px -1px;
+}
+.dashboard-weather-icon {
+  display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;
+  background:color-mix(in srgb,var(--accent) 14%,var(--surface));font-size:1.1rem;
+}
+.dashboard-weather-copy {display:grid;gap:1px;line-height:1.25}
+.dashboard-weather-copy strong {font-size:.9rem}
+.dashboard-weather-copy small {color:var(--muted);font-size:.78rem}
+.dashboard-weather-arrow {margin-left:auto;color:var(--accent);font-size:1rem}
 .atlas-home .hero-visual.earth-rendered #dashboard-earth {
   pointer-events:auto;
   cursor:grab;
