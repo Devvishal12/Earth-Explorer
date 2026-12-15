@@ -367,10 +367,12 @@
   display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;
   background:color-mix(in srgb,var(--accent) 14%,var(--surface));font-size:1.1rem;
 }
-.dashboard-weather-copy {display:grid;gap:1px;line-height:1.25}
+.dashboard-weather-copy {display:grid;gap:1px;min-width:0;line-height:1.25}
 .dashboard-weather-copy strong {font-size:.9rem}
-.dashboard-weather-copy small {color:var(--muted);font-size:.78rem}
-.dashboard-weather-arrow {margin-left:auto;color:var(--accent);font-size:1rem}
+.dashboard-weather-copy small {overflow:hidden;color:var(--muted);font-size:.78rem;text-overflow:ellipsis;white-space:nowrap}
+.dashboard-weather-temp {margin-left:auto;color:var(--accent);font-size:1.05rem;font-weight:700;white-space:nowrap}
+.dashboard-weather-temp[hidden] + .dashboard-weather-arrow {margin-left:auto}
+.dashboard-weather-arrow {margin-left:2px;color:var(--accent);font-size:1rem}
 .atlas-home .hero-visual.earth-rendered #dashboard-earth {
   pointer-events:auto;
   cursor:grab;

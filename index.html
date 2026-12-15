@@ -11,6 +11,7 @@
 <script type="module" src="site-chrome.js"></script><script type="module" src="earth.js"></script>
 <script type="module" src="country-search.js"></script>
 <script type="module" src="dashboard.js"></script>
+<script type="module" src="dashboard-weather.js"></script>
 </head>
 <body class="atlas-home" data-chrome="masthead" data-nav-topics="#atlas" data-nav-cities="places.html" data-nav-globe-label="Open 3D globe" data-footer="home">
 <a class="skip" href="#main">Skip to content</a>
@@ -33,7 +34,8 @@
         </div>
         <a class="dashboard-weather" href="geography-weather.html">
           <span class="dashboard-weather-icon" aria-hidden="true">☀</span>
-          <span class="dashboard-weather-copy"><strong>Weather</strong><small>Live conditions and 7-day forecast</small></span>
+          <span class="dashboard-weather-copy"><strong>Weather</strong><small id="dashboard-weather-text">Delhi · Live conditions and 7-day forecast</small></span>
+          <span class="dashboard-weather-temp" id="dashboard-weather-temp" hidden></span>
           <span class="dashboard-weather-arrow" aria-hidden="true">↗</span>
         </a>
         <p class="sr-only" id="destination-status" role="status"></p>
