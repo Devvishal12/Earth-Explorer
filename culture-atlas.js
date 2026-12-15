@@ -1,7 +1,8 @@
 import {getPlaceData} from './place-data.js';
 import {query} from './city-data.js';
+import {leafletReady} from './leaflet-ready.js';
 
-const L = window.L;
+const L = await leafletReady();
 const atlas = document.getElementById('culture-atlas');
 const status = document.getElementById('culture-status');
 const countryPicker = document.getElementById('culture-country');

@@ -1,6 +1,7 @@
 import {landforms, photos, rockSamples} from './land-geology-data.js';
 import {getPlaceData} from './place-data.js';
 import {isPlaceBlocked} from './site-blocks.js';
+import {leafletReady} from './leaflet-ready.js';
 
 const visibleLandforms = landforms.filter(place => !isPlaceBlocked(place.name));
 const visibleRocks = rockSamples.filter(rock => !isPlaceBlocked(rock.name));
@@ -13,7 +14,7 @@ const picker = byId('land-place');
 const profile = byId('land-profile');
 const status = byId('land-map-status');
 const photo = byId('land-photo');
-const L = window.L;
+const L = await leafletReady();
 const animate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 const map = L?.map('land-map', {minZoom:0, maxZoom:12, scrollWheelZoom:false});
 const layer = map && L.layerGroup().addTo(map);

@@ -3,6 +3,7 @@ import {addRelief,mountHistoryExplorer} from './history-explorer.js';
 import {eras, events} from './history-events.js';
 
 import {mountEmpireReading} from './history-reading.js';
+import {leafletReady} from './leaflet-ready.js';
 
 mountEmpireReading();
 
@@ -17,7 +18,7 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 era.append(...Object.entries(eras).map(([value,label]) => new Option(label,value)));
 region.append(...[...new Set(events.map(event => event.region))].sort().map(label => new Option(label)));
 
-const L = window.L;
+const L = await leafletReady();
 let map;
 let markerLayer;
 let indiaOnly = false;

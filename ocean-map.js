@@ -3,12 +3,13 @@ import {getPlaceData} from './place-data.js';
 import {addMonsoonCurrents} from './monsoon-currents.js';
 import {addMarineLife} from './marine-life.js';
 import {isPlaceBlocked} from './site-blocks.js';
+import {leafletReady} from './leaflet-ready.js';
 
 const byId = id => document.getElementById('ocean-' + id);
 const picker = byId('place');
 const profile = byId('profile');
 const status = byId('status');
-const L = window.L;
+const L = await leafletReady();
 const animate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 const map = L?.map(byId('map'), {minZoom:1, maxZoom:10, scrollWheelZoom:false});
 const markers = new Map();

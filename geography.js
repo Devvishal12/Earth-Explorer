@@ -3,6 +3,7 @@ import {addContinentalDrift} from './continental-drift.js';
 import {addVolcanoLayer} from './volcano-map.js';
 import {addEarthquakeLayer} from './earthquake-map.js';
 import {addTectonicLayer} from './tectonic-map.js';
+import {leafletReady} from './leaflet-ready.js';
 import {getPlaceData, normalizePlaceName} from './place-data.js';
 import {countryCatalog, populationCatalog, display, density} from './geography-data.js';
 
@@ -21,7 +22,7 @@ const places = [
 ];
 
 async function initializeAtlas() {
-  const L = window.L;
+  const L = await leafletReady();
   if (!L) throw new Error('Map library unavailable');
 
   const map = L.map(byId('map'), {minZoom:2, maxZoom:11, scrollWheelZoom:false}).setView([21, 8], 2);
