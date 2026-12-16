@@ -273,6 +273,13 @@ const themeDesignDefaults = {
   'site-shadow-y': '1',
   'site-font-body': 'Geist,system-ui,sans-serif',
   'site-font-heading': '"Playfair Display",Georgia,serif',
+  'site-pattern-kind': 'auto',
+  'site-pattern-dark': 'auto',
+  'site-pattern-night-image': 'none',
+  'site-pattern-night-size': 'auto',
+  'site-pattern-opacity': '16',
+  'site-pattern-night-opacity': '21',
+  'site-pattern-speed': '1',
   'site-pattern-image': 'none',
   'site-pattern-size': 'auto',
 };
@@ -427,6 +434,7 @@ function refreshThemePreview() {
     document.head.append(custom);
   }
   custom.textContent = getThemeCustomCss();
+  window.dispatchEvent(new Event('atlas-pattern-preview'));
 }
 
 function renderThemeSetting(container) {
@@ -601,20 +609,63 @@ function renderThemeSetting(container) {
     const image = themeVar(designBlock(), 'site-pattern-image') || 'none';
     return Object.keys(themePatterns).find(name => themePatterns[name]['site-pattern-image'] === image) || 'None';
   };
-  const patternField = document.createElement('label');
-  patternField.textContent = 'Background pattern';
-  const patternSelect = document.createElement('select');
-  for (const name of Object.keys(themePatterns)) patternSelect.add(new Option(name, name));
-  patternSelect.value = currentPattern();
-  patternSelect.addEventListener('change', () => {
-    const pattern = themePatterns[patternSelect.value];
-    setThemeVar('light', 'site-pattern-image', pattern['site-pattern-image']);
-    setThemeVar('light', 'site-pattern-size', pattern['site-pattern-size']);
-    refreshThemePreview();
-  });
-  patternField.append(patternSelect);
-  designGrid.append(patternField);
-  controls.set('design:site-pattern', {update: () => { patternSelect.value = currentPattern(); }});
+  const patternNames = [...Object.keys(themePatterns), ...Object.keys(window.atlasPatterns)];
+  function patternPicker(dark) {
+    const field = document.createElement('label');
+    field.textContent = dark ? 'Dark background pattern' : 'Background pattern';
+    const select = document.createElement('select');
+    if (dark) select.add(new Option('Same as light', 'auto'));
+    for (const name of patternNames) select.add(new Option(name, name));
+    const key = dark ? 'site-pattern-dark' : 'site-pattern-kind';
+    const update = () => {
+      const saved = themeVar(designBlock(), key);
+      select.value = patternNames.includes(saved) ? saved : dark ? 'auto' : currentPattern();
+    };
+    update();
+    select.onchange = () => {
+      setThemeVar('light', key, select.value);
+      if (!dark) {
+        const pattern = themePatterns[select.value] || themePatterns.None;
+        for (const [name,value] of Object.entries(pattern)) setThemeVar('light',name,value);
+      } else {
+        setThemeVar('light','site-pattern-night-image',themePatterns[select.value]?.['site-pattern-image'] || 'none');
+        setThemeVar('light','site-pattern-night-size',themePatterns[select.value]?.['site-pattern-size'] || 'auto');
+      }
+      refreshThemePreview();
+    };
+    field.append(select);
+    designGrid.append(field);
+    controls.set(dark ? 'design:site-pattern-dark' : 'design:site-pattern', {update});
+  }
+  patternPicker(false);
+  patternPicker(true);
+  function patternSlider(key,label,max,step,unit) {
+    const field = document.createElement('label');
+    const input = Object.assign(document.createElement('input'), {type:'range',min:0,max,step});
+    const value = document.createElement('span');
+    const display = () => { value.textContent = input.value + unit; };
+    const update = () => {
+      input.value = themeVar(designBlock(),key) || themeDesignDefaults[key];
+      display();
+    };
+    update();
+    input.oninput = () => {
+      display();
+      setThemeVar('light',key,input.value);
+      refreshThemePreview();
+    };
+    field.append(label+' ',value,input);
+    designGrid.append(field);
+    controls.set('design:'+key,{update});
+  }
+  patternSlider('site-pattern-opacity','Light opacity',100,1,'%');
+  patternSlider('site-pattern-night-opacity','Dark opacity',100,1,'%');
+  patternSlider('site-pattern-speed','Motion speed',3,.25,'×');
+  const sample = document.createElement('div');
+  sample.id = 'atlas-pattern-sample';
+  sample.setAttribute('aria-label','Background preview');
+  sample.style.cssText = 'position:relative;overflow:hidden;grid-column:1/-1;height:220px;background:var(--paper);border:1px solid var(--site-card-border)';
+  designGrid.append(sample);
   designSection.append(designGrid);
   container.append(designSection);
 
