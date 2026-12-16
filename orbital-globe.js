@@ -5,19 +5,12 @@ import {sunPositionAt} from './globe-clock.js';
 import * as THREE from './vendor/three.module.min.js';
 
 const radians = Math.PI / 180;
-const axialTilt = 23.44 * radians;
+const cameraRoll = 12 * radians;
 
-// Frame the evening limb at lower right without moving the actual solar terminator.
+// Keep northern latitudes visible through both solstices while facing the evening limb.
 function solarViewAt(utcMs){
   const {lon,lat}=sunPositionAt(utcMs);
-  const angle=54*radians, diagonal=46*radians-axialTilt;
-  const east=-Math.sin(angle)*Math.cos(diagonal);
-  const north=Math.sin(angle)*Math.sin(diagonal);
-  const front=Math.cos(angle);
-  const declination=lat*radians;
-  const longitude=lon-Math.asin(east/Math.cos(declination))/radians;
-  const latitude=Math.asin(Math.sin(declination)/Math.hypot(north,front))-Math.atan2(north,front);
-  return {lon:(longitude+540)%360-180,lat:latitude/radians};
+  return {lon:(lon+52+540)%360-180,lat:8+lat*.24};
 }
 const clamp = THREE.MathUtils.clamp;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -603,7 +596,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       camera.position.copy(target).addScaledVector(offset,radius-target.length());
       camera.up.copy(north).lerp(normal,tilt/56*.72).normalize();
       camera.lookAt(target);
-      camera.rotateZ(axialTilt*Math.max(0,1-tilt/42));
+      camera.rotateZ(cameraRoll*Math.max(0,1-tilt/42));
       camera.updateMatrixWorld();
       return;
     }
@@ -611,7 +604,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     camera.position.copy(surfacePoint(view.lon,view.lat,radius));
     camera.lookAt(0,0,0);
     // Tilt the view while keeping sunlight and geographic coordinates in the same frame.
-    camera.rotateZ(axialTilt);
+    camera.rotateZ(cameraRoll);
     camera.updateMatrixWorld();
   }
 
