@@ -50,6 +50,20 @@ const rotationButtons = new Map([
 ]);
 const rotationStatus = document.querySelector('#globe-rotation-status');
 rotationButtons.get('real').title = 'Return to the live globe position and resume its 24-hour rotation';
+const coreTunnelButton = document.querySelector('#core-tunnel-toggle');
+let tunnel;
+if (!globe) coreTunnelButton.disabled = true;
+else coreTunnelButton.addEventListener('click', async () => {
+  coreTunnelButton.disabled = true;
+  try {
+    tunnel ??= await import('./core-tunnel.js').then(module => module.createCoreTunnel({globe, utcNow: clock.now, host, button: coreTunnelButton}));
+    tunnel.setActive(!tunnel.active);
+  } catch {
+    coreTunnelButton.textContent = 'Core Tunnel: Off';
+  } finally {
+    coreTunnelButton.disabled = false;
+  }
+});
 const controlsToggle = document.querySelector('#globe-controls-toggle');
 const controlsContent = document.querySelector('#globe-controls-content');
 controlsToggle.addEventListener('click', () => {
@@ -403,7 +417,7 @@ try {
   });
   host.addEventListener('pointermove', event => {
     if (pointer && Math.hypot(event.clientX-pointer[0],event.clientY-pointer[1]) > 6) pointer = undefined;
-    if (dragging || event.pointerType !== 'mouse') return;
+    if (dragging || event.pointerType !== 'mouse' || tunnel?.active) return;
     const point = globe?.pointAt(event.clientX,event.clientY);
     const region = subdivisionAt(point);
     const country = region ? active : countryAt(point);
@@ -422,6 +436,7 @@ try {
     dragging = false;
     if (!pointer || !event.isPrimary) return;
     pointer = undefined;
+    if (tunnel?.active) { clearHover(); return; }
     const point = globe?.pointAt(event.clientX,event.clientY);
     const region = subdivisionAt(point);
     if (region) {
