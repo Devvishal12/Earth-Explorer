@@ -1,3 +1,5 @@
+import {createEarthLayersSystem} from './globe-cutaway.js';
+import {mountOverlays} from './globe-overlays.js';
 import * as T from './vendor/three.module.min.js';
 
 const layers = [
@@ -7,57 +9,32 @@ const layers = [
   ['Inner core','5,150–6,371 km','5,000–6,000 °C',.192,'#fff3ac']
 ];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-function interior(material) {
-  const scene = new T.Scene(), camera = new T.PerspectiveCamera(36,1,.01,50);
-  scene.background = new T.Color(0x040913);
-  scene.add(new T.HemisphereLight(0xffffff,0x75839a,1.4));
-  const sun = new T.DirectionalLight(0xfff4df,2);
-  sun.position.set(-3,4,5);
-  scene.add(sun);
-  const pieces = [], caps = [];
-  for(const sign of [-1,1]) {
-    layers.forEach(([, , ,radius,color],i)=>{
-      const group = new T.Group();
-      const skin = new T.MeshStandardMaterial({color:i?color:0xffffff,roughness:.78});
-      const shell = new T.Mesh(new T.SphereGeometry(radius,96,64,0,Math.PI),skin);
-      const cap = new T.Mesh(new T.RingGeometry(layers[i+1]?.[3]||0,radius,160),new T.ShaderMaterial({
-        side:T.DoubleSide, uniforms:{base:{value:new T.Color(color)},selected:{value:0}},
-        vertexShader:`varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-        fragmentShader:`varying vec2 p;uniform vec3 base;uniform float selected;
-        void main(){
-          float r=length(p), a=atan(p.y,p.x);
-          float flow=sin(17.*a+7.*sin(22.*r))+sin(61.*p.x+21.*p.y);
-          float bands=sin(160.*r+flow*2.)*.09+sin(48.*r+flow)*.14;
-          float grain=fract(sin(dot(p,vec2(353.,197.)))*4375.);
-          gl_FragColor=vec4(base*(.94+bands+.12*grain+selected*.3)+.04*(1.-r),1.);
-          #include <colorspace_fragment>
-        }`
-      }));
-      cap.userData.layer=i;
-      group.add(shell,cap);
-      scene.add(group);
-      pieces.push({group,skin,i,sign});
-      caps.push(cap);
-    });
-  }
-  return {scene,camera,caps,draw(t,aspect,selected,renderer){
-    camera.aspect=aspect;
-    camera.position.z=.8+Math.max(1.18, (1.2+t*.96)/aspect)/Math.tan(Math.PI/10);
-    camera.updateProjectionMatrix();
-    for(const {group,skin,i,sign} of pieces){
-      if(!i && skin.map!==material.map){skin.map=material.map;skin.needsUpdate=true;}
-      const k=T.MathUtils.smoothstep(t,i*.085,.74+i*.085);
-      group.position.x=sign*k*(1.08-i*.115);
-      group.position.z=i*.135*k;
-      group.rotation.y=sign*(Math.PI/2+1.32*k);
+const ids=['crust','mantle','outer-core','inner-core'];
+function interior(host,inspect){
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.01,50);
+  scene.background=new T.Color(0x040913);
+  scene.add(new T.HemisphereLight(0xffffff,0x75839a,1));
+  const system=createEarthLayersSystem(4,id=>inspect(ids.indexOf(id)));
+  scene.add(system.rootGroup);
+  host.append(system.labelLayer);
+  let day,cloud;
+  return {system,camera,draw(dt,aspect,renderer,lon,dayMap,cloudMap){
+    if(day!==dayMap||cloud!==cloudMap){
+      day=dayMap;cloud=cloudMap;
+      system.setCrustTexture(day,cloud);
     }
-    caps.forEach(c=>c.material.uniforms.selected.value=Number(c.userData.layer===selected));
+    camera.aspect=aspect;
+    const radius=.65+Math.max(1.18,1.9/aspect)/Math.tan(Math.PI/10);
+    camera.position.set(Math.sin(lon)*radius,.25,Math.cos(lon)*radius);
+    camera.lookAt(0,0,0);camera.updateProjectionMatrix();camera.updateMatrixWorld();
+    system.update(performance.now()/1000,reduced.matches?2:dt/1000,camera,host.clientWidth,host.clientHeight);
     renderer.render(scene,camera);
   }};
 }
 
-export function mountInstruments({host,scene,material,signal,utcNow,pointAt,surfacePoint,invalidate}){
-  if(host.id!=='orbital-globe'||!document.querySelector('#core-tunnel-toggle'))return {section:()=>false,tick:()=>false};
+export function mountInstruments(options){
+  const {host,scene,signal,utcNow,pointAt,surfacePoint,invalidate,view,getDay,getCloud}=options;
+  if(host.id!=='orbital-globe'||!document.querySelector('#core-tunnel-toggle'))return {borders:true,section:()=>false,tick:()=>false};
   const box=document.createElement('section');
   box.id='orbit-tools';
   box.innerHTML=`<style>
@@ -71,35 +48,53 @@ export function mountInstruments({host,scene,material,signal,utcNow,pointAt,surf
   #globe:has(#orbit-tools[data-cut]) :is(.globe-country-labels,.globe-state-labels,#orbit-label){display:none}
   @media(max-width:760px){#globe:has(#orbit-tools[data-cut]) #orbital-globe{height:50%;top:4%}
   #globe:has(#orbit-tools[data-cut]) .globe-controls-body{max-height:calc(46dvh - 76px)}}
-  </style><div class="tool-row">${['Earth layers','Measure','Sunrise / set','Rain radar','Wind · RH'].map((name,i)=>`<button type="button" data-mode="${i}" aria-pressed="false">${name}</button>`).join('')}</div><div class="tool-detail"></div>`;
+  .orbit-camera{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:6px 0}
+  .earth-overlays{margin-bottom:8px}
+  .earth-overlays summary{cursor:pointer;font-weight:600;padding:8px 0}
+  .earth-overlays select{width:100%;margin:5px 0 9px;background:var(--surface);color:inherit;padding:7px;border:1px solid var(--site-card-border);border-radius:7px}
+  .earth-overlays small,.earth-overlays span{display:block;line-height:1.5;margin-top:6px}
+  .earth-cutaway-label-layer{position:absolute;inset:0;pointer-events:none;z-index:3}
+  #globe .earth-cutaway-callout{position:absolute;top:0;left:0;translate:-50% -50%;pointer-events:auto;display:flex;align-items:center;gap:4px;font-size:11px;color:white;background:#071322de;border:1px solid #ffffff55;border-radius:6px;padding:5px;box-shadow:none}
+  .earth-cutaway-dot{width:6px;height:6px;border-radius:50%}
+  @media(max-width:600px){#globe .earth-cutaway-callout{font-size:9px;padding:3px}}
+  </style><div class="tool-row">${['Earth layers','Great-circle arc','Sunrise / set','Weather radar','Wind · RH'].map((name,i)=>`<button type="button" data-mode="${i}" aria-pressed="false">${name}</button>`).join('')}</div><div class="tool-detail"></div>`;
   document.querySelector('#core-tunnel-toggle').after(box);
   const detail=box.lastElementChild;
+  const overlays=mountOverlays(box,options);
+  let arc,traveler,longitude=0;
   let mode=-1, open=0, cut, selected=1, solarTime=null, cleanup, measure, wind, start;
   const buttons=[...box.querySelectorAll('[data-mode]')];
   function inspect(i){
+    if(mode!==0||i<0)return;
     selected=i;
+    cut.system.setSelectedLayer(ids[i]);
     detail.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
     detail.querySelector('output').textContent=layers[i].slice(0,3).join(' · ')+' · Approximate ranges. Crust exaggerated.';
   }
   function select(i){
     cleanup?.(); cleanup=null; wind=null; solarTime=null; start=null;
     if(!open)delete box.dataset.cut;
+    if(mode===0)cut.system.setOpen(false,longitude);
     mode=i;
     buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
     detail.replaceChildren();
     if(i===0){
-      cut??=interior(material);
+      cut??=interior(host,inspect);
+      longitude=view.lon;
+      cut.system.setOpen(true,longitude);
       box.dataset.cut='';
-      detail.innerHTML='<output></output><div class="tool-row">'+layers.map(([name])=>`<button type="button">${name}</button>`).join('')+'</div>';
+      detail.innerHTML='<label>Split Earth<input type="range" min="1" max="100" value="100"></label><output></output><div class="tool-row">'+layers.map(([name])=>`<button type="button">${name}</button>`).join('')+'</div>';
       detail.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>inspect(j));
+      const slider=detail.querySelector('input');
+      slider.oninput=()=>cut.system.setManualProgress(slider.value/100,longitude);
       inspect(selected);
     }else if(i===1){
       detail.innerHTML='<output>Tap two points for great-circle distance.</output>';
       measure=new T.Group(); scene.add(measure);
-      cleanup=()=>{scene.remove(measure);dispose(measure);};
+      cleanup=()=>{arc=traveler=null;scene.remove(measure);dispose(measure);};
     }else if(i>=2){
       const controller=new AbortController();
-      const timeline=mountTimeline(detail,i,controller.signal,utcNow,scene,invalidate,t=>solarTime=t);
+      const timeline=mountTimeline(detail,i,controller.signal,utcNow,scene,invalidate,t=>solarTime=t,overlays.weather);
       wind=timeline.tick;
       cleanup=()=>{controller.abort();timeline.destroy();};
     }
@@ -112,27 +107,33 @@ export function mountInstruments({host,scene,material,signal,utcNow,pointAt,surf
   }
   function pick(e){
     if(mode!==0 && mode!==1)return;
+    if(e.target.closest('button')){e.stopImmediatePropagation();return;}
     if(mode===1 && e.type==='pointerdown')host.setPointerCapture(e.pointerId);
     e.stopImmediatePropagation();
     if(e.type!=='pointerup')return;
     if(mode===0){
       const rect=host.getBoundingClientRect(), ray=new T.Raycaster();
       ray.setFromCamera(new T.Vector2((e.clientX-rect.left)*2/rect.width-1,1-(e.clientY-rect.top)*2/rect.height),cut.camera);
-      const hit=ray.intersectObjects(cut.caps)[0];
-      if(hit)inspect(hit.object.userData.layer);
+      const hit=cut.system.raycastLayer(ray);
+      if(hit)inspect(ids.indexOf(hit));
       return;
     }
     const coords=pointAt(e.clientX,e.clientY);
     if(!coords)return;
     const p=surfacePoint(...coords), output=detail.querySelector('output');
-    if(!start){dispose(measure);measure.clear();start=p;output.textContent='Select the endpoint.';}
+    if(!start){arc=traveler=null;dispose(measure);measure.clear();start=p;output.textContent='Select the endpoint.';}
     else{
       const angle=start.angleTo(p);
       const axis=new T.Vector3().crossVectors(start,p);
       if(axis.lengthSq()<1e-14)axis.crossVectors(start,Math.abs(start.y)<.9?new T.Vector3(0,1,0):new T.Vector3(1,0,0));
       axis.normalize();
-      const points=Array.from({length:129},(_,j)=>start.clone().applyAxisAngle(axis,angle*j/128).multiplyScalar(1.015+.11*Math.sin(Math.PI*j/128)));
-      measure.add(new T.Line(new T.BufferGeometry().setFromPoints(points),new T.LineBasicMaterial({color:0xffce62})));
+      if(angle>1e-7){
+        const points=Array.from({length:129},(_,j)=>start.clone().applyAxisAngle(axis,angle*j/128)
+          .multiplyScalar(1.015+.34*Math.sin(angle/2)*Math.sin(Math.PI*j/128)));
+        arc=new T.CatmullRomCurve3(points);
+        traveler=new T.Mesh(new T.SphereGeometry(.012,12,10),new T.MeshBasicMaterial({color:0xffffff}));
+        measure.add(new T.Mesh(new T.TubeGeometry(arc,96,.0036,6,false),new T.MeshBasicMaterial({color:0x34d399})),traveler);
+      }
       output.textContent=(angle*6371).toLocaleString(undefined,{maximumFractionDigits:1})+' km · Tap to start again';
       start=null;
     }
@@ -140,20 +141,26 @@ export function mountInstruments({host,scene,material,signal,utcNow,pointAt,surf
     pin.position.copy(p).multiplyScalar(1.015);measure.add(pin);invalidate();
   }
   for(const type of ['pointerdown','pointermove','pointerup'])host.addEventListener(type,pick,{capture:true,signal});
-  signal.addEventListener('abort',()=>{cleanup?.();if(cut)dispose(cut.scene);box.remove();});
-  return {get solarTime(){return solarTime;},tick:t=>wind?.(t),
+  signal.addEventListener('abort',()=>{cleanup?.();cut?.system.dispose();box.remove();});
+  return {get solarTime(){return solarTime;},get borders(){return overlays.borders;},
+    tick(t){
+      if(arc)arc.getPointAt(reduced.matches ? .5 : (t%4000)/4000,traveler.position);
+      const moving=overlays.tick(t);
+      return wind?.(t)||moving||Boolean(arc&&!reduced.matches);
+    },
     section(dt,camera,renderer){
       if(!open && mode!==0)return false;
-      open=T.MathUtils.clamp(open+(mode===0?1:-1)*(reduced.matches?1:dt/950),0,1);
-      if(!open){delete box.dataset.cut;return false;}
-      cut.draw(open,camera.aspect,selected,renderer);return true;
+      cut.draw(dt,camera.aspect,renderer,longitude*Math.PI/180,getDay(),getCloud());
+      open=cut.system.getProgress();
+      if(mode!==0&&open<=.002){open=0;delete box.dataset.cut;return false;}
+      return true;
     }};
 }
 function dispose(root){
   root.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});
 }
 
-function mountTimeline(panel,mode,signal,now,scene,invalidate,setSun){
+function mountTimeline(panel,mode,signal,now,scene,invalidate,setSun,weather){
   panel.innerHTML=`<output>Loading…</output><input aria-label="Playback time" type="range" min="0" disabled><div class="tool-row"><button type="button" disabled>Play</button><button type="button">Latest</button></div><small></small>`;
   const [label,slider,play,latest,note]=panel.querySelectorAll('output,input,button,small');
   let frames=[],timer,revision=0,overlay,ctx,texture,field,last=0,request=0;
@@ -162,6 +169,7 @@ function mountTimeline(panel,mode,signal,now,scene,invalidate,setSun){
   if(mode!==2){
     const canvas=document.createElement('canvas');
     canvas.width=1024;canvas.height=512;ctx=canvas.getContext('2d');
+    if(mode===4){
     texture=new T.CanvasTexture(canvas);
     texture.colorSpace=T.SRGBColorSpace;
     texture.generateMipmaps=false;texture.minFilter=T.LinearFilter;
@@ -170,6 +178,7 @@ function mountTimeline(panel,mode,signal,now,scene,invalidate,setSun){
     overlay=new T.Mesh(geometry,new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,opacity:.94}));
     overlay.renderOrder=5;
     scene.add(overlay);
+    }
   }
   function pause(){clearInterval(timer);timer=null;play.textContent='Play';}
   function render(){
@@ -184,7 +193,7 @@ function mountTimeline(panel,mode,signal,now,scene,invalidate,setSun){
         const row=512*(1-Math.asinh(Math.tan(lat))/Math.PI);
         ctx.drawImage(frame.canvas,0,row,1024,1,0,y,1024,1);
       }
-      texture.needsUpdate=true;
+      weather.setRadarCanvas(ctx.canvas);
     }
     if(mode===4){
       field=frame.data;ctx.clearRect(0,0,1024,512);last=0;
@@ -276,5 +285,5 @@ function mountTimeline(panel,mode,signal,now,scene,invalidate,setSun){
   latest.onclick=()=>{pause();load();};
   load();
   if(mode!==2)request=setInterval(()=>{if(!timer&&!document.hidden&&+slider.value===+slider.max)load();},mode===3?600000:3600000);
-  return {tick,destroy(){pause();clearInterval(request);if(overlay){scene.remove(overlay);dispose(overlay);texture.dispose();}invalidate();}};
+  return {tick,destroy(){pause();clearInterval(request);if(mode===3)weather.setRadarCanvas(null);if(overlay){scene.remove(overlay);dispose(overlay);texture.dispose();}invalidate();}};
 }

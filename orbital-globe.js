@@ -1,3 +1,4 @@
+import {createEarthCoreGroup} from './globe-core.js';
 import {mountInstruments} from './globe-instruments.js';
 import {solarViewAt, sunPositionAt} from './globe-clock.js';
 import * as THREE from './vendor/three.module.min.js';
@@ -248,22 +249,42 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
         totalEmissiveRadiance *= smoothstep(-0.26, 0.16, cloudEmissiveSun);`,
       );
   };
+  const visualMode={value:0};
   function enhanceEarth(mat) {
   mat.onBeforeCompile = shader => {
+    shader.uniforms.uVisualMode=visualMode;
     shader.uniforms.citySunDirection = {value:sun.position};
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 citySurface;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\ncitySurface = mat3(modelMatrix) * position;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform vec3 citySunDirection;\nvarying vec3 citySurface;')
+      .replace('#include <common>', '#include <common>\nuniform float uVisualMode; uniform vec3 citySunDirection;\nvarying vec3 citySurface;')
       .replace('#include <map_fragment>', `#include <map_fragment>
         vec3 ground = diffuseColor.rgb;
         float water = smoothstep(0.025, 0.16, ground.b - ground.r) *
           (1.0 - smoothstep(0.12, 0.34, ground.r));
-        diffuseColor.rgb = mix(ground, ground * vec3(0.48, 0.49, 0.77), water);`)
+        vec3 naturalColor = mix(ground, ground * vec3(0.48, 0.49, 0.77), water);
+
+        // Mode 1: Black Marble (Night Lights)
+        vec3 nightBase = mix(ground * vec3(0.12, 0.15, 0.24), ground * vec3(0.05, 0.08, 0.18), water);
+
+        // Mode 2: NOAA / Topographic Relief
+        float luma = dot(ground, vec3(0.299, 0.587, 0.114));
+        vec3 reliefLand = mix(vec3(0.18, 0.30, 0.24), vec3(0.86, 0.78, 0.66), smoothstep(0.15, 0.72, luma));
+        vec3 reliefOcean = ground * vec3(0.26, 0.36, 0.64);
+        vec3 reliefColor = mix(reliefLand, reliefOcean, water);
+
+        float isNightMode = 1.0 - step(0.5, abs(uVisualMode - 1.0));
+        float isReliefMode = 1.0 - step(0.5, abs(uVisualMode - 2.0));
+
+        diffuseColor.rgb = mix(naturalColor, nightBase, isNightMode);
+        diffuseColor.rgb = mix(diffuseColor.rgb, reliefColor, isReliefMode);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         float solarAltitude = dot(normalize(citySurface), normalize(citySunDirection));
-        totalEmissiveRadiance *= 1.0 - smoothstep(-0.16, 0.0, solarAltitude);
+        float nightMask = 1.0 - smoothstep(-0.16, 0.0, solarAltitude);
+        float isNightPreset = 1.0 - step(0.5, abs(uVisualMode - 1.0));
+        float activeNight = mix(nightMask, max(nightMask, 0.85), isNightPreset);
+        totalEmissiveRadiance *= activeNight * mix(1.0, 1.45, isNightPreset);
         // Scattered light softens the transition before direct sunlight reaches the surface.
         float twilight = smoothstep(-0.20, 0.17, solarAltitude) *
           (1.0 - smoothstep(0.12, 0.52, solarAltitude));
@@ -501,7 +522,21 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     dirty = true;
   }
 
+  let tilt=0, tiltTarget=0;
   function aim() {
+    if(tilt>0){
+      const normal=surfacePoint(view.lon,view.lat);
+      const north=surfacePoint(view.lon,view.lat+90);
+      const target=normal.clone().multiplyScalar(.94*tilt/56);
+      const offset=normal.clone().multiplyScalar(Math.cos(tilt*radians)).addScaledVector(north,-Math.sin(tilt*radians));
+      camera.position.copy(target).addScaledVector(offset,view.radius-target.length());
+      camera.up.copy(north).lerp(normal,tilt/56*.72).normalize();
+      camera.lookAt(target);
+      camera.rotateZ(axialTilt*Math.max(0,1-tilt/42));
+      camera.updateMatrixWorld();
+      return;
+    }
+    camera.up.set(0,1,0);
     camera.position.copy(surfacePoint(view.lon,view.lat,view.radius));
     camera.lookAt(0,0,0);
     // Tilt the view while keeping sunlight and geographic coordinates in the same frame.
@@ -565,7 +600,35 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     });
   }
 
-  const instruments = mountInstruments({host,scene,material,signal,utcNow,pointAt,surfacePoint,
+  const earthCore=createEarthCoreGroup();
+  scene.add(earthCore.group);
+  function applySurface(){
+    const on=translucent||visualMode.value===3;
+    earthCore.group.visible=on;
+    detailEarth.visible = baseReady && !on;
+    material.transparent = on;
+    material.opacity = on ? .35 : 1;
+    material.depthWrite = !on;
+    material.needsUpdate = true;
+    clouds.visible = visualMode.value<2 && cloudsEnabled && Boolean(cloudMaterial.alphaMap) && !on;
+    atmosphere.material.uniforms.uIntensity.value = on ? .3 : visualMode.value===1 ? .65 : 1;
+    dirty = true;
+  }
+  const instruments = mountInstruments({host,scene,material,signal,utcNow,pointAt,surfacePoint,view,
+    getDay:()=>detailTexture||material.map,getCloud:()=>cloudsEnabled?cloudMaterial.alphaMap:null,
+    appearance(mode){
+      visualMode.value=mode;
+      applySurface();
+    },
+    navigate(action){
+      if(action==='Tilt')tiltTarget=tiltTarget?0:42;
+      else if(action==='Reset'){
+        tiltTarget=0;
+        fly([view.lon,view.lat],fitDistance(),550,undefined,true);
+      }else{
+        fly([view.lon,view.lat],clamp(view.radius+(action==='+'?-.35:.35),1.08,Math.max(6,fitDistance()*1.5)),230);
+      }
+    },
     invalidate:()=>{dirty=true;sunlightSecond=undefined;}});
   function frame(time) {
     if (disposed) return;
@@ -578,6 +641,11 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     countryLabelLayer.hidden = stateLabelLayer.hidden = section;
     if (section) { dirty = true; return; }
     if (instruments.tick(time)) dirty = true;
+    if(earthCore.group.visible){earthCore.update(time/1000);dirty=true;}
+    if(tilt!==tiltTarget){
+      tilt=reducedMotion.matches||Math.abs(tiltTarget-tilt)<.05?tiltTarget:THREE.MathUtils.damp(tilt,tiltTarget,7.5,dt/1000);
+      dirty=true;
+    }
     const spinning = (rotationMode === 'real' || rotationMode === 'auto') && !pointers.size;
     if (animation?.signal?.aborted) stop();
     if (animation) {
@@ -671,7 +739,8 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       ? 1 - THREE.MathUtils.smoothstep(view.radius,2,2.9)
       : nearIndia() ? 1 - THREE.MathUtils.smoothstep(view.radius,1.2,1.65) : 0;
     const stateOpacity = stateReveal > .001 ? .18 + .82 * stateReveal * stateReveal * stateReveal : 0;
-    stateBorders.visible = stateOpacity > .001 && Boolean(stateBorders.geometry.getAttribute('position')?.count);
+    worldBorders.visible = instruments.borders && Boolean(worldBorders.geometry.getAttribute("position")?.count);
+    stateBorders.visible = instruments.borders && stateOpacity > .001 && Boolean(stateBorders.geometry.getAttribute('position')?.count);
     stateBorders.material.opacity = stateOpacity * .82;
     updateStateLabels(stateOpacity);
     const countryOpacity = .34 + .24 * (1 - THREE.MathUtils.smoothstep(view.radius,1.5,4));
@@ -820,7 +889,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     },
     setCloudVisibility(enabled) {
       cloudsEnabled = enabled;
-      clouds.visible = enabled && Boolean(cloudMaterial.alphaMap) && !translucent;
+      clouds.visible = visualMode.value<2 && enabled && Boolean(cloudMaterial.alphaMap) && !translucent;
       dirty = true;
     },
     setCloudTexture(canvas) {
@@ -831,19 +900,12 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       clouds.rotation.y = 0;
       cloudMaterial.alphaMap = texture;
       cloudMaterial.needsUpdate = true;
-      clouds.visible = cloudsEnabled && !translucent;
+      clouds.visible = visualMode.value<2 && cloudsEnabled && !translucent;
       dirty = true;
     },
     setTranslucent(on) {
       translucent = on;
-      detailEarth.visible = baseReady && !on;
-      material.transparent = on;
-      material.opacity = on ? .35 : 1;
-      material.depthWrite = !on;
-      material.needsUpdate = true;
-      clouds.visible = cloudsEnabled && Boolean(cloudMaterial.alphaMap) && !on;
-      atmosphere.material.uniforms.uIntensity.value = on ? .3 : 1;
-      dirty = true;
+      applySurface();
     },
     destroy() {
       if (disposed) return;
