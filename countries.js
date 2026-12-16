@@ -140,7 +140,25 @@ function contains(country, x, y) {
 }
 
 let subdivisions = [];
+let indiaSubdivisions = [];
+let countryCatalog = [];
 let regionCatalog;
+
+function buildSubdivisions(rows, country) {
+  return rows.map(([region,name,,polygons]) => ({
+    code:region,name,country,
+    polygons:polygons.filter(polygon => polygon[0]?.length).map(polygon => {
+      const bounds = [Infinity,Infinity,-Infinity,-Infinity];
+      for (const [lon,lat] of polygon[0]) {
+        bounds[0] = Math.min(bounds[0],lon);
+        bounds[1] = Math.min(bounds[1],lat);
+        bounds[2] = Math.max(bounds[2],lon);
+        bounds[3] = Math.max(bounds[3],lat);
+      }
+      return [bounds,polygon];
+    }),
+  }));
+}
 
 function subdivisionAt(point) {
   if (!point || !globe?.stateBoundariesVisible) return undefined;
@@ -148,8 +166,9 @@ function subdivisionAt(point) {
 }
 
 function flyToSubdivision(region, point) {
-  const country = active;
-  const signal = pending.signal;
+  const country = active || countryCatalog.find(item => item.id === region.country);
+  if (!country) return;
+  const signal = pending?.signal || new AbortController().signal;
   const profileURL = 'state.html?' + new URLSearchParams({country:region.country,region:region.code});
   regionCatalog ??= getCountryRegions(region.country,signal).catch(() => {
     if (!signal.aborted) regionCatalog = undefined;
@@ -286,19 +305,7 @@ async function showCountry(country) {
     try {
       const rows = await getPlaceData('state-boundaries/' + code + '.json',request.signal);
       if (request.signal.aborted) return;
-      subdivisions = rows.map(([region,name,,polygons]) => ({
-        code:region,name,country:code,
-        polygons:polygons.filter(polygon => polygon[0]?.length).map(polygon => {
-          const bounds = [Infinity,Infinity,-Infinity,-Infinity];
-          for (const [lon,lat] of polygon[0]) {
-            bounds[0] = Math.min(bounds[0],lon);
-            bounds[1] = Math.min(bounds[1],lat);
-            bounds[2] = Math.max(bounds[2],lon);
-            bounds[3] = Math.max(bounds[3],lat);
-          }
-          return [bounds,polygon];
-        }),
-      }));
+      subdivisions = buildSubdivisions(rows,code);
       globe.setStateBoundaries(rows);
     } catch { /* The country remains explorable when its subdivision data is unavailable. */ }
   });
@@ -363,7 +370,7 @@ reset.addEventListener('click', () => {
   pending?.abort();
   pending = undefined;
   showCapitalTime();
-  subdivisions = [];
+  subdivisions = indiaSubdivisions;
   regionCatalog = undefined;
   globe?.setActiveCountry();
   globe?.setStateBoundaries();
@@ -396,8 +403,13 @@ async function loadCountryBoundaries() {
 
 try {
   const countries = await loadCountryBoundaries();
+  countryCatalog = countries;
   globe?.setWorldBorders(countries);
   countries.sort((a,b) => a.name.localeCompare(b.name));
+  if (globe) getPlaceData('state-boundaries/IN.json').then(rows => {
+    indiaSubdivisions = buildSubdivisions(rows,'IN');
+    if (!active) subdivisions = indiaSubdivisions;
+  }).catch(() => {});
   picker.append(...countries.map(country => new Option(country.name, country.id)));
   picker.disabled = false;
   picker.addEventListener('change', () => {
