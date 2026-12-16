@@ -131,6 +131,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   const clouds = new THREE.Mesh(cloudGeometry,cloudMaterial);
   let cloudsEnabled = false;
   let translucent = false;
+  const overlayFrames = new Map();
   clouds.visible = false;
   scene.add(clouds);
   scene.add(new THREE.AmbientLight('#829cc9', .055));
@@ -312,6 +313,10 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       dirty = true;
     }
     if ((!spinPreview && !manualPreview) || dirty) updateSunlight(utcMs);
+    if (overlayFrames.size) {
+      for (const fn of overlayFrames.values()) fn(time);
+      dirty = true;
+    }
     if (!dirty) return;
     aim();
     const stateOpacity = .78 * (1 - THREE.MathUtils.smoothstep(view.radius,2.3,2.65));
@@ -444,8 +449,8 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       clouds.visible = cloudsEnabled && Boolean(cloudMaterial.alphaMap) && !on;
       dirty = true;
     },
-    addOverlay(object) { scene.add(object); dirty = true; },
-    removeOverlay(object) { scene.remove(object); dirty = true; },
+    addOverlay(object, onFrame) { scene.add(object); if (onFrame) overlayFrames.set(object, onFrame); dirty = true; },
+    removeOverlay(object) { scene.remove(object); overlayFrames.delete(object); dirty = true; },
     setRotation(mode) {
       if (mode === rotationMode) return;
       rotationMode = mode;
