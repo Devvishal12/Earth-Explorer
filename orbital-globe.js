@@ -162,7 +162,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     material.needsUpdate = true;
     detailMaterial.needsUpdate = true;
     baseReady = true;
-    detailEarth.visible = true;
+    detailEarth.visible = !translucent;
     dirty = true;
     scheduleDetails();
   }, undefined, scheduleDetails);
@@ -222,6 +222,32 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   scene.add(new THREE.AmbientLight('#829cc9', .055));
   const sun = new THREE.DirectionalLight('#fffaf2', 2.2);
   scene.add(sun);
+  cloudMaterial.onBeforeCompile = (shader) => {
+    shader.uniforms.cloudSunDir = { value: sun.position };
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vCloudWorldPos;')
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvCloudWorldPos = mat3(modelMatrix) * position;',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        '#include <common>\nuniform vec3 cloudSunDir;\nvarying vec3 vCloudWorldPos;',
+      )
+      .replace(
+        '#include <alphamap_fragment>',
+        `#include <alphamap_fragment>
+        float cloudSun = dot(normalize(vCloudWorldPos), normalize(cloudSunDir));
+        diffuseColor.a *= mix(0.28, 1.0, smoothstep(-0.24, 0.18, cloudSun));`,
+      )
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+        float cloudEmissiveSun = dot(normalize(vCloudWorldPos), normalize(cloudSunDir));
+        totalEmissiveRadiance *= smoothstep(-0.26, 0.16, cloudEmissiveSun);`,
+      );
+  };
   function enhanceEarth(mat) {
   mat.onBeforeCompile = shader => {
     shader.uniforms.citySunDirection = {value:sun.position};
@@ -246,12 +272,12 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
         vec3 terrain = diffuseColor.rgb;
         float oceanMask = smoothstep(0.025, 0.16, terrain.b - terrain.r) *
           (1.0 - smoothstep(0.12, 0.34, terrain.r));
-        roughnessFactor = mix(0.94, 0.22, oceanMask);`)
+        roughnessFactor = mix(0.94, 0.16, oceanMask);`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
         vec3 sea = diffuseColor.rgb;
         float seaMask = smoothstep(0.025, 0.16, sea.b - sea.r) *
           (1.0 - smoothstep(0.12, 0.34, sea.r));
-        metalnessFactor = mix(0.0, 0.06, seaMask);`);
+        metalnessFactor = mix(0.0, 0.08, seaMask);`);
   };
   }
   enhanceEarth(material);
@@ -810,6 +836,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     },
     setTranslucent(on) {
       translucent = on;
+      detailEarth.visible = baseReady && !on;
       material.transparent = on;
       material.opacity = on ? .35 : 1;
       material.depthWrite = !on;
