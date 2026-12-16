@@ -312,6 +312,13 @@ function setThemeCustomCss(text) {
     source.value = source.value.replace(/\s*$/, '') + '\n' + block + '\n';
   }
 }
+function colorPair(accent, pastel, bright, deep, hover) {
+  return {
+    light: {accent, 'site-button': pastel, 'site-button-hover': bright, 'site-button-text': '#111827', 'site-shadow-color': deep, 'site-shadow-size': '3px'},
+    dark: {accent: pastel, 'site-button': deep, 'site-button-hover': hover, 'site-button-text': '#ffffff', 'site-shadow-color': bright, 'site-shadow-size': '3px'},
+  };
+}
+
 const themePresets = {
   'Default': {
     light: {'accent': '#294fba', 'site-button': '#ffd3e8', 'site-button-hover': '#ffc4df', 'site-button-text': '#211820', 'site-shadow-color': '#182019', 'site-shadow-size': '3px'},
@@ -353,6 +360,16 @@ const themePresets = {
     light: {'accent': '#4338ca', 'site-button': '#c7d2fe', 'site-button-hover': '#a5b4fc', 'site-button-text': '#1e1b4b', 'site-shadow-color': '#312e81', 'site-shadow-size': '3px'},
     dark: {'accent': '#a5b4fc', 'site-button': '#1e1b4b', 'site-button-hover': '#312e81', 'site-button-text': '#eef2ff', 'site-shadow-color': '#818cf8', 'site-shadow-size': '3px'},
   },
+  'Glacier Blue': colorPair('#1558a0', '#cae7ff', '#83c6ff', '#102f56', '#1b4e85'),
+  'Saffron & Ink': colorPair('#92400e', '#ffe49a', '#ffc04a', '#172339', '#324563'),
+  'Sage & Clay': colorPair('#3e6039', '#d5e7bb', '#b0cc8b', '#482f28', '#674539'),
+  'Orchid': colorPair('#94257d', '#f6cff2', '#ed9be3', '#481440', '#702465'),
+  'Stone & Copper': colorPair('#8a4024', '#e9d7c7', '#dbab8d', '#382b26', '#674334'),
+  'Polar Aurora': colorPair('#116355', '#aef9dc', '#57e2be', '#25224c', '#443778'),
+  'Coral Reef': colorPair('#a73531', '#ffd0bb', '#ff9886', '#083e46', '#125c64'),
+  'Lemon & Olive': colorPair('#53600c', '#f4f5a8', '#d9e66f', '#303913', '#4c581e'),
+  'Graphite': colorPair('#374151', '#e2e6ec', '#bcc5d0', '#222731', '#414957'),
+  'Periwinkle & Plum': colorPair('#4c429e', '#d8d6ff', '#aba7ff', '#381939', '#61305e'),
 };
 
 function themeBlock(pattern) {
@@ -463,7 +480,7 @@ function renderThemeSetting(container) {
   presets.className = 'theme-presets';
   const presetLabel = document.createElement('p');
   presetLabel.className = 'muted';
-  presetLabel.textContent = '10 color combinations (light and dark)'; 
+  presetLabel.textContent = Object.keys(themePresets).length + ' color combinations (light and dark)';
   presets.append(presetLabel);
   for (const [presetName, preset] of Object.entries(themePresets)) {
     const button = document.createElement('button');
