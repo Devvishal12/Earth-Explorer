@@ -150,6 +150,7 @@ export async function flyToSurface(country, globe, destination, signal) {
   stage.hidden = false;
   canvas.hidden = true;
   if (target.landmark) outlineLandmark(target,request);
+  map.setView([Math.max(-85,Math.min(85,countryLat)),countryLon],5,{animate:false});
   map.invalidateSize({pan:false});
   if (marker) map.removeLayer(marker);
   if (target.landmark || target.capitalOf) {
@@ -164,7 +165,6 @@ export async function flyToSurface(country, globe, destination, signal) {
     mapCenter = bounds.getCenter();
     mapZoom = Math.min(finalZoom,map.getBoundsZoom(bounds,false,[72,110]));
   }
-  map.setView([Math.max(-85,Math.min(85,countryLat)),countryLon],5,{animate:false});
   if (reducedMotion.matches) map.setView(mapCenter,mapZoom,{animate:false});
   else map.flyTo(mapCenter,mapZoom,{duration:3.1});
 }
