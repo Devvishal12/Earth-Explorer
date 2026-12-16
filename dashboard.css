@@ -475,7 +475,7 @@
 
 /* Orbital cover */
 .atlas-home .photo-hero {
-  background:radial-gradient(ellipse at 75% 48%,#143355 0%,#071526 36%,#030912 75%);
+  background:radial-gradient(ellipse at 75% 48%,var(--hero-glow,#143355) 0%,color-mix(in srgb,var(--hero-base,#030912) 70%,var(--hero-glow,#143355)) 36%,var(--hero-base,#030912) 75%);
   position:relative;isolation:isolate;color:#f6f8fd;border:0;
 }
 #sky-field {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
@@ -483,12 +483,12 @@
 .atlas-home .orbit-kicker,.field-section small,#now-clock,.epoch-stage figcaption {
   font:600 .7rem/1.5 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase
 }
-.atlas-home .orbit-kicker {color:#93d9cb;margin:0 0 24px}
-.atlas-home #home-title {color:white;font-size:clamp(3rem,5.6vw,6.1rem);line-height:1.06;text-wrap:balance}
-.atlas-home #home-title span {color:#b0decf;display:block;font-style:italic;font-size:.82em;letter-spacing:-.055em}
-.atlas-home .hero-summary {color:#c8d6e4;font-size:1rem;line-height:1.6;margin:18px 0}
+.atlas-home .orbit-kicker {color:var(--hero-accent,#93d9cb);margin:0 0 24px}
+.atlas-home #home-title {color:var(--hero-title,white);font-size:clamp(3rem,5.6vw,6.1rem);line-height:1.06;text-wrap:balance}
+.atlas-home #home-title span {color:var(--hero-accent,#b0decf);display:block;font-style:italic;font-size:.82em;letter-spacing:-.055em}
+.atlas-home .hero-summary {color:var(--hero-copy,#c8d6e4);font-size:1rem;line-height:1.6;margin:18px 0}
 .atlas-home .hero-visual {aspect-ratio:1;box-shadow:none;background:none;border:0;border-radius:0;overflow:visible}
-.atlas-home .dashboard-caption {border:0;background:none;color:#bdcfe2;gap:5px;padding:0;justify-content:center}
+.atlas-home .dashboard-caption {border:0;background:none;color:var(--hero-copy,#bdcfe2);gap:5px;padding:0;justify-content:center}
 .atlas-home .dashboard-caption a,.atlas-home .country-search label,.atlas-home .topics-jump {color:#d9e4f0}
 .atlas-home .topics-jump {font-size:.85rem;align-self:center;text-decoration:underline;text-underline-offset:4px}
 .atlas-home .photo-hero :is(.dashboard-globe-controls button,.destination-chips button,.dashboard-weather,.dashboard-secondary) {
@@ -514,14 +514,14 @@
 .field-readings span,#sample-note {font-size:.8rem;line-height:1.5}
 #sample-note {margin:.9rem 0 0}
 #time-machine {padding-top:0}
-.epoch-stage {display:grid;grid-template-columns:1.45fr 1fr;align-items:center;background:#081525;color:white;border-radius:18px;overflow:hidden}
+.epoch-stage {display:grid;grid-template-columns:1.45fr 1fr;align-items:center;background:var(--epoch-panel,#081525);color:white;border-radius:18px;overflow:hidden}
 .epoch-stage figure {margin:0;padding:18px}
 #epoch-art {width:100%;display:block}
-.epoch-stage figcaption {color:#a7bfd0;text-align:center;font-size:.63rem}
+.epoch-stage figcaption {color:var(--epoch-copy,#a7bfd0);text-align:center;font-size:.63rem}
 .epoch-stage article {padding:clamp(24px,4vw,56px);padding-left:24px}
-.epoch-stage :is(small,a) {color:#abe3cd}
-.atlas-home .epoch-stage h3 {font-size:clamp(1.8rem,3vw,3.3rem);color:white;margin-top:12px}
-.epoch-stage p {color:#cfdeeb;line-height:1.6;margin:18px 0}
+.epoch-stage :is(small,a) {color:var(--epoch-link,#abe3cd)}
+.atlas-home .epoch-stage h3 {font-size:clamp(1.8rem,3vw,3.3rem);color:var(--epoch-title,white);margin-top:12px}
+.epoch-stage p {color:var(--epoch-copy,#cfdeeb);line-height:1.6;margin:18px 0}
 .epoch-stage a {text-underline-offset:4px}
 #epoch {display:block;width:calc(100% - 16.666% + 14px);margin:22px auto 4px;accent-color:var(--accent);cursor:pointer}
 #epoch-ticks {display:grid;grid-template-columns:repeat(6,1fr)}
@@ -552,21 +552,26 @@
 
 :root:not([data-theme=dark]) .atlas-home {
   & .photo-hero {
-    background:radial-gradient(ellipse at 74% 46%,color-mix(in srgb,var(--site-button) 55%,var(--paper)),transparent 60%),var(--paper);
+    background:radial-gradient(ellipse at 74% 46%,color-mix(in srgb,var(--hero-glow,var(--site-button)) 55%,var(--hero-base,var(--paper))),transparent 60%),var(--hero-base,var(--paper));
     color:var(--ink);
     border-bottom:1px solid var(--site-card-border);
   }
-  & #sky-field {filter:brightness(.4) sepia(.3);opacity:.32}
+  & #sky-field {opacity:.32}
   & .dashboard-poster {mix-blend-mode:normal}
-  & #home-title, & .photo-hero :is(.country-search label,.topics-jump,.dashboard-weather strong,.dashboard-weather-temp),
-  & .epoch-stage h3 {color:var(--ink)}
-  & #home-title span, & .orbit-kicker, & .epoch-stage :is(a,small), & .dashboard-weather .dashboard-weather-arrow {color:var(--accent)}
-  & :is(.hero-summary,.dashboard-caption,.dashboard-caption a,.dashboard-weather small,.epoch-stage p,.epoch-stage figcaption) {color:var(--muted)}
+  & #home-title {color:var(--hero-title,var(--ink))}
+  & .photo-hero :is(.country-search label,.topics-jump,.dashboard-weather strong,.dashboard-weather-temp) {color:var(--ink)}
+  & .epoch-stage h3 {color:var(--epoch-title,var(--ink))}
+  & #home-title span, & .orbit-kicker {color:var(--hero-accent,var(--accent))}
+  & .epoch-stage :is(a,small) {color:var(--epoch-link,var(--accent))}
+  & .dashboard-weather .dashboard-weather-arrow {color:var(--accent)}
+  & :is(.hero-summary,.dashboard-caption,.dashboard-caption a) {color:var(--hero-copy,var(--muted))}
+  & .dashboard-weather small {color:var(--muted)}
+  & .epoch-stage :is(p,figcaption) {color:var(--epoch-copy,var(--muted))}
   & .photo-hero :is(.dashboard-globe-controls button,.destination-chips button,.dashboard-weather,.dashboard-secondary,.country-search-field) {
     color:var(--ink);background:var(--surface);border-color:var(--site-card-border)
   }
   & .photo-hero :is(.dashboard-globe-controls button,.destination-chips button,.dashboard-secondary,.dashboard-weather):hover,
   & .photo-hero .dashboard-primary {background:var(--site-button);color:var(--site-button-text);border-color:var(--site-card-border)}
   & .photo-hero .dashboard-primary:hover {background:var(--site-button-hover)}
-  & .epoch-stage {background:var(--surface);border:1px solid var(--site-card-border);color:var(--ink)}
+  & .epoch-stage {background:var(--epoch-panel,var(--surface));border:1px solid var(--site-card-border);color:var(--ink)}
 }

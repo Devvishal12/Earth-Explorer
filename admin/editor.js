@@ -236,6 +236,33 @@ const themeDefaults = {
   light: {'paper': '#f7f9fc', 'ink': '#111b2c', 'surface': '#ffffff', 'accent': '#294fba', 'site-header': '#ffffff', 'site-card-border': '#dbe3ee', 'site-button': '#ffd3e8', 'site-button-text': '#211820', 'site-button-hover': '#ffc4df', 'site-shadow-color': '#182019', 'site-shadow-size': '3px'},
   dark: {'paper': '#000000', 'ink': '#f5f5f5', 'surface': '#0d0d0d', 'accent': '#c2d4f5', 'site-header': '#0d0d0d', 'site-card-border': '#303030', 'site-button': '#000000', 'site-button-text': '#ffffff', 'site-button-hover': '#1c1c1c', 'site-shadow-color': '#ffffff', 'site-shadow-size': '3px'},
 };
+const dashboardColors = [
+  ['hero-base','Hero background','#f7f9fc','#030912'],
+  ['hero-glow','Hero glow','#c7d2fe','#143355'],
+  ['hero-title','Hero title','#111b2c','#ffffff'],
+  ['hero-accent','Hero highlight','#4338ca','#b0decf'],
+  ['hero-copy','Hero supporting text','#5b626e','#c8d6e4'],
+  ['sky-stars','Stars','#556275','#e2f6ff'],
+  ['globe-tint','Globe surface tint','#ffffff','#ffffff'],
+  ['globe-rim','Globe atmosphere','#39a6ff','#39a6ff'],
+  ['globe-sun','Globe sunlight','#fff3dc','#fff3dc'],
+  ['epoch-panel','Time Machine panel','#ffffff','#081525'],
+  ['epoch-title','Time Machine title','#111b2c','#ffffff'],
+  ['epoch-copy','Time Machine text','#5b626e','#cfdeeb'],
+  ['epoch-link','Time Machine accent','#4338ca','#abe3cd'],
+  ['epoch-sea','Map oceans','#e3ebfb','#102b40'],
+  ['epoch-land','Map continents','#6586ac','#84c7b6'],
+  ['epoch-grid','Map grid','#c1cde6','#325069'],
+  ['epoch-plates','Plate boundaries','#a43c14','#ffbc78'],
+  ['epoch-empire','Mauryan territory','#ffc678','#ffc678'],
+  ['epoch-pin','Map markers','#ff8739','#ff8739'],
+  ['epoch-lava','Early Earth glow','#ffad52','#ffad52']
+];
+for(const [name,label,light,dark] of dashboardColors){
+  themeFields.push([name,label]);
+  themeDefaults.light[name]=light;
+  themeDefaults.dark[name]=dark;
+}
 const themeDesignDefaults = {
   'site-radius': '12px',
   'site-button-radius': '7px',
@@ -349,6 +376,10 @@ function themePx(value, fallback = 3) {
 }
 
 function setThemeVar(scope, name, value) {
+  // Light variables live on :root, so give dark mode an independent fallback.
+  if (scope === 'light' && dashboardColors.some(([key])=>key===name) && !themeVar(themeBlock(themeDarkPattern),name)) {
+    setThemeVar('dark',name,themeDefaults.dark[name]);
+  }
   const pattern = scope === 'dark' ? themeDarkPattern : themeLightPattern;
   if (!pattern.test(source.value)) return;
   source.value = source.value.replace(pattern, block => {
@@ -578,6 +609,12 @@ function renderThemeSetting(container) {
     grid.className = 'theme-grid';
     const block = themeBlock(scope === 'dark' ? themeDarkPattern : themeLightPattern);
     for (const [name, label] of themeFields) {
+      if(name==='hero-base'){
+        const heading=document.createElement('h4');
+        heading.textContent='Dashboard · Hero, globe & Time Machine';
+        heading.style.gridColumn='1 / -1';
+        grid.append(heading);
+      }
       const field = document.createElement('label');
       field.textContent = label;
       const input = document.createElement('input');

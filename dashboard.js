@@ -154,6 +154,10 @@ function updateStickyHeader() {
 window.addEventListener('scroll', updateStickyHeader, {passive:true});
 updateStickyHeader();
 
+function dashboardColor(name,fallback){
+  return getComputedStyle(document.documentElement).getPropertyValue('--'+name).trim() || fallback;
+}
+
 async function startEarth() {
   const THREE = await import('./vendor/three.module.min.js');
   const renderer = new THREE.WebGLRenderer({alpha:true, antialias:true, powerPreference:'low-power'});
@@ -193,6 +197,7 @@ async function startEarth() {
       transparent:true,
       depthWrite:false,
       blending:THREE.AdditiveBlending,
+      uniforms:{rimColor:{value:new THREE.Vector3()}},
       vertexShader:`
         varying vec3 normalView;
         varying vec3 viewPosition;
@@ -204,11 +209,12 @@ async function startEarth() {
         }
       `,
       fragmentShader:`
+        uniform vec3 rimColor;
         varying vec3 normalView;
         varying vec3 viewPosition;
         void main() {
           float rim = pow(1.0 - clamp(dot(normalize(normalView), normalize(viewPosition)), 0.0, 1.0), 3.5);
-          gl_FragColor = vec4(0.22, 0.65, 1.0, rim * 0.55);
+          gl_FragColor = vec4(rimColor, rim * 0.55);
         }
       `,
     }),
@@ -460,6 +466,16 @@ async function startEarth() {
     dirty=true;
     updateMotion();
   });
+  function applyGlobeColors(){
+    planet.material.color.set(dashboardColor('globe-tint','#ffffff'));
+    sun.color.set(dashboardColor('globe-sun','#fff3dc'));
+    const rim=new THREE.Color(dashboardColor('globe-rim','#39a6ff')).convertLinearToSRGB();
+    atmosphere.material.uniforms.rimColor.value.set(rim.r,rim.g,rim.b);
+    dirty=true;
+    updateMotion();
+  }
+  window.addEventListener('earth-theme-change',applyGlobeColors);
+  applyGlobeColors();
   earth.append(renderer.domElement);
   earth.tabIndex = 0;
   coordinates.hidden = false;
@@ -511,11 +527,11 @@ const globeReady = startEarth().catch(() => null);
 function illuminateSky(){
   const sky=document.querySelector('#sky-field'), ctx=sky.getContext('2d');
   const stars=Array.from({length:740},()=>[Math.random(),Math.random(),Math.random()**4+.25,Math.random()*6]);
-  let active=false,frame;
+  let active=false,frame,starColor;
   function draw(t){
     const {width:w,height:h}=sky;
     ctx.clearRect(0,0,w,h);
-    ctx.fillStyle='#e2f6ff';
+    ctx.fillStyle=starColor;
     for(const [x,y,r,phase] of stars){
       ctx.globalAlpha=.42+.26*Math.sin(t*.001+phase);
       ctx.beginPath();ctx.arc(x*w,y*h,r,0,2*Math.PI);ctx.fill();
@@ -524,9 +540,11 @@ function illuminateSky(){
   }
   function refresh(){
     cancelAnimationFrame(frame);
+    starColor=dashboardColor('sky-stars',document.documentElement.dataset.theme==='dark'?'#e2f6ff':'#556275');
     sky.width=sky.clientWidth;sky.height=sky.clientHeight;
     draw(0);
   }
+  window.addEventListener('earth-theme-change',refresh);
   new ResizeObserver(refresh).observe(sky);
   new IntersectionObserver(([entry])=>{active=entry.isIntersecting;refresh();}).observe(sky);
   reducedMotion.addEventListener('change',refresh);
@@ -606,7 +624,7 @@ function timeMachine(){
   }
   function drawFormation(){
     const gradient=ctx.createRadialGradient(459,181,3,520,260,207);
-    gradient.addColorStop(0,'#fff6cd');gradient.addColorStop(.42,'#ffad52');gradient.addColorStop(.8,'#a7381a');gradient.addColorStop(1,'#331721');
+    gradient.addColorStop(0,'#fff6cd');gradient.addColorStop(.42,dashboardColor('epoch-lava','#ffad52'));gradient.addColorStop(.8,'#a7381a');gradient.addColorStop(1,'#331721');
     ctx.fillStyle=gradient;ctx.beginPath();ctx.arc(520,260,204,0,Math.PI*2);ctx.fill();
     ctx.save();ctx.translate(520,260);ctx.rotate(-.24);
     for(let i=0;i<1700;i++){
@@ -623,15 +641,15 @@ function timeMachine(){
     ctx.translate(520,260);ctx.scale(scale,scale);
     if(scale===9)ctx.translate(-78,23);
     const dark=document.documentElement.dataset.theme==='dark';
-    ctx.fillStyle=dark?'#102b40':'#e3ebfb';ctx.fillRect(-180,-90,360,180);
-    ctx.lineWidth=.8/scale;ctx.strokeStyle=dark?'#325069':'#c1cde6';ctx.beginPath();
+    ctx.fillStyle=dashboardColor('epoch-sea',dark?'#102b40':'#e3ebfb');ctx.fillRect(-180,-90,360,180);
+    ctx.lineWidth=.8/scale;ctx.strokeStyle=dashboardColor('epoch-grid',dark?'#325069':'#c1cde6');ctx.beginPath();
     for(let x=-180;x<=180;x+=15){ctx.moveTo(x,-90);ctx.lineTo(x,90);}
     for(let y=-90;y<=90;y+=15){ctx.moveTo(-180,y);ctx.lineTo(180,y);}
     ctx.stroke();
-    ctx.fillStyle=dark?'#84c7b6':'#6586ac';ctx.fill(new Path2D(frame[0]),'evenodd');
-    if(i===5){ctx.strokeStyle=dark?'#ffbc78':'#a43c14';ctx.lineWidth=1.5/scale;ctx.stroke(new Path2D(frame[1]));}
+    ctx.fillStyle=dashboardColor('epoch-land',dark?'#84c7b6':'#6586ac');ctx.fill(new Path2D(frame[0]),'evenodd');
+    if(i===5){ctx.strokeStyle=dashboardColor('epoch-plates',dark?'#ffbc78':'#a43c14');ctx.lineWidth=1.5/scale;ctx.stroke(new Path2D(frame[1]));}
     if(outline){
-      ctx.fillStyle='#ffc678';ctx.strokeStyle='#573312';
+      ctx.fillStyle=dashboardColor('epoch-empire','#ffc678');ctx.strokeStyle='#573312';
       for(const polygon of outline.type==="Polygon"?[outline.coordinates]:outline.coordinates){
         ctx.beginPath();
         for(const ring of polygon)ring.forEach(([x,y],j)=>j?ctx.lineTo(x,-y):ctx.moveTo(x,-y));
@@ -639,7 +657,7 @@ function timeMachine(){
       }
     }
     function mark(x,y,name,align){
-      ctx.beginPath();ctx.arc(x,-y,7/scale,0,Math.PI*2);ctx.fillStyle='#ff8739';ctx.fill();
+      ctx.beginPath();ctx.arc(x,-y,7/scale,0,Math.PI*2);ctx.fillStyle=dashboardColor('epoch-pin','#ff8739');ctx.fill();
       ctx.strokeStyle='#fff';ctx.lineWidth=2/scale;ctx.stroke();
       ctx.font='bold '+28/scale+'px sans-serif';ctx.textAlign=align;
       const tx=x+(align==='left'?15:-15)/scale;
