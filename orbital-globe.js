@@ -123,47 +123,86 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   const material = new THREE.MeshStandardMaterial({color:'#7298bd', roughness:.94, metalness:0});
   const earth = new THREE.Mesh(sphere, material);
   scene.add(earth);
+  const detailMaterial = new THREE.MeshStandardMaterial({
+    color:'#7298bd', roughness:.94, metalness:0, transparent:true, opacity:0, depthWrite:false,
+  });
+  const detailEarth = new THREE.Mesh(sphere, detailMaterial);
+  detailEarth.scale.setScalar(1.0006);
+  detailEarth.visible = false;
+  scene.add(detailEarth);
   const loader = new THREE.TextureLoader();
   let dirty = true;
   let baseReady = false;
   let detailStarted = false;
+  let detailTexture;
+  let detailBound = false;
+  let detailFade = 0;
+  let detailTimer;
+  const detailTasks = [];
 
-  function setDayTexture(texture, anisotropy) {
-    if (disposed) { texture.dispose(); return; }
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = Math.min(anisotropy,renderer.capabilities.getMaxAnisotropy());
-    material.map?.dispose();
-    material.color.set('#ffffff');
-    material.map = texture;
-    material.needsUpdate = true;
-    baseReady = true;
-    dirty = true;
+  function scheduleDetails() {
+    if (detailStarted || disposed) return;
+    clearTimeout(detailTimer);
+    detailTimer = setTimeout(() => {
+      if (disposed || detailStarted) return;
+      if (!baseReady || animation) { scheduleDetails(); return; }
+      loadDetails();
+    }, 400);
   }
 
-  loader.load('./assets/globe-day-preview.webp',texture => setDayTexture(texture,2),undefined,loadDetails);
+  loader.load('./assets/globe-day-preview.webp', texture => {
+    if (disposed) { texture.dispose(); return; }
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = Math.min(2, renderer.capabilities.getMaxAnisotropy());
+    material.color.set('#ffffff');
+    material.map = texture;
+    detailMaterial.color.set('#ffffff');
+    detailMaterial.map = texture;
+    material.needsUpdate = true;
+    detailMaterial.needsUpdate = true;
+    baseReady = true;
+    detailEarth.visible = true;
+    dirty = true;
+    scheduleDetails();
+  }, undefined, scheduleDetails);
 
   function loadDetails() {
     if (detailStarted || disposed) return;
     detailStarted = true;
-    loader.load('./assets/globe-day.webp',texture => setDayTexture(texture,8));
-    loader.load('./assets/globe-night.webp',texture => {
+    loader.load('./assets/globe-day.webp', texture => {
       if (disposed) { texture.dispose(); return; }
-      texture.anisotropy = Math.min(4,renderer.capabilities.getMaxAnisotropy());
-      material.emissiveMap = texture;
-      material.emissive.set('#ffdea4');
-      material.emissiveIntensity = 1.1;
-      material.needsUpdate = true;
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      detailTexture = texture;
       dirty = true;
     });
-    loader.load('./assets/globe-elevation.webp',texture => {
+    loader.load('./assets/globe-night.webp', texture => {
       if (disposed) { texture.dispose(); return; }
-      texture.anisotropy = Math.min(4,renderer.capabilities.getMaxAnisotropy());
-      material.bumpMap = texture;
-      material.bumpScale = .05;
-      material.needsUpdate = true;
+      detailTasks.push({texture, apply() {
+        texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+        for (const mat of [material, detailMaterial]) {
+          mat.emissiveMap = texture;
+          mat.emissive.set('#ffdea4');
+          mat.emissiveIntensity = 1.1;
+          mat.needsUpdate = true;
+        }
+        dirty = true;
+      }});
       dirty = true;
     });
-
+    loader.load('./assets/globe-elevation.webp', texture => {
+      if (disposed) { texture.dispose(); return; }
+      detailTasks.push({texture, apply() {
+        texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+        for (const mat of [material, detailMaterial]) {
+          mat.bumpMap = texture;
+          mat.bumpScale = .05;
+          mat.needsUpdate = true;
+        }
+        dirty = true;
+      }});
+      dirty = true;
+    });
   }
 
   const cloudGeometry = new THREE.SphereGeometry(1.012,64,48);
@@ -182,7 +221,8 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   scene.add(new THREE.AmbientLight('#829cc9', .055));
   const sun = new THREE.DirectionalLight('#fffaf2', 2.2);
   scene.add(sun);
-  material.onBeforeCompile = shader => {
+  function enhanceEarth(mat) {
+  mat.onBeforeCompile = shader => {
     shader.uniforms.citySunDirection = {value:sun.position};
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 citySurface;')
@@ -212,6 +252,9 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
           (1.0 - smoothstep(0.12, 0.34, sea.r));
         metalnessFactor = mix(0.0, 0.06, seaMask);`);
   };
+  }
+  enhanceEarth(material);
+  enhanceEarth(detailMaterial);
   const atmosphere = new THREE.Mesh(new THREE.SphereGeometry(1.02,64,48),new THREE.ShaderMaterial({
     side:THREE.BackSide,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,
     uniforms:{sunDirection:{value:sun.position},uIntensity:{value:1}},
@@ -245,6 +288,100 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   stateBorders.visible = false;
   stateBorders.renderOrder = 2;
   scene.add(stateBorders);
+  const stateLabelLayer = document.createElement('div');
+  stateLabelLayer.className = 'globe-state-labels';
+  stateLabelLayer.setAttribute('aria-hidden','true');
+  host.append(stateLabelLayer);
+  let stateLabels = [];
+  let externalStateRows = false;
+  let indiaRows;
+  let indiaTried = false;
+  const projected = new THREE.Vector3();
+  const cameraDirection = new THREE.Vector3();
+
+  function largestRing(polygons) {
+    let best;
+    for (const polygon of polygons) for (const ring of polygon) {
+      if (ring?.length && (!best || ring.length > best.length)) best = ring;
+    }
+    return best;
+  }
+
+  function ringCenter(ring) {
+    let area = 0, x = 0, y = 0;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [x0, y0] = ring[j], [x1, y1] = ring[i];
+      const f = x0 * y1 - x1 * y0;
+      area += f;
+      x += (x0 + x1) * f;
+      y += (y0 + y1) * f;
+    }
+    if (!area) return ring[0];
+    return [x / (3 * area), y / (3 * area)];
+  }
+
+  function applyStateRows(rows) {
+    stateBorders.geometry.dispose();
+    stateLabelLayer.replaceChildren();
+    stateLabels = [];
+    stateBorders.geometry = rows.length
+      ? boundaryGeometry(rows.flatMap(([, , , polygons]) => polygons), 1.0015)
+      : new THREE.BufferGeometry();
+    for (const [, name, , polygons] of rows) {
+      const ring = largestRing(polygons);
+      if (!ring) continue;
+      const [lon, lat] = ringCenter(ring);
+      if (!Number.isFinite(lon) || !Number.isFinite(lat)) continue;
+      const point = surfacePoint(lon, lat, 1.004);
+      const el = document.createElement('span');
+      el.className = 'globe-state-label';
+      el.textContent = name;
+      el.style.display = 'none';
+      stateLabelLayer.append(el);
+      stateLabels.push({el, point, normal: point.clone().normalize()});
+    }
+    stateLabelLayer.style.opacity = '0';
+    dirty = true;
+  }
+
+  function nearIndia() {
+    return view.lat > 4 && view.lat < 41 && view.lon > 63 && view.lon < 103;
+  }
+
+  function ensureIndiaStates() {
+    if (indiaTried || disposed) return;
+    indiaTried = true;
+    fetch('./assets/state-boundaries/IN.json', {signal})
+      .then(response => { if (!response.ok) throw new Error('India states unavailable'); return response.json(); })
+      .then(rows => {
+        indiaRows = rows;
+        if (!externalStateRows && nearIndia() && view.radius < 2.05) applyStateRows(rows);
+      })
+      .catch(() => {});
+  }
+
+  function updateStateLabels(opacity) {
+    if (opacity <= .001 || !stateLabels.length) {
+      if (stateLabelLayer.style.opacity !== '0') stateLabelLayer.style.opacity = '0';
+      return;
+    }
+    const width = renderer.domElement.clientWidth, height = renderer.domElement.clientHeight;
+    cameraDirection.copy(camera.position).normalize();
+    stateLabelLayer.style.opacity = String(opacity);
+    for (const label of stateLabels) {
+      if (label.normal.dot(cameraDirection) < .18) {
+        if (label.el.style.display !== 'none') label.el.style.display = 'none';
+        continue;
+      }
+      projected.copy(label.point).project(camera);
+      if (projected.z > 1 || Math.abs(projected.x) > 1.02 || Math.abs(projected.y) > 1.02) {
+        if (label.el.style.display !== 'none') label.el.style.display = 'none';
+        continue;
+      }
+      label.el.style.display = '';
+      label.el.style.transform = `translate(${((projected.x * .5 + .5) * width).toFixed(1)}px, ${((-projected.y * .5 + .5) * height).toFixed(1)}px) translate(-50%,-50%)`;
+    }
+  }
 
   const view = {...solarViewAt(utcNow()),radius:3.2};
   let framingOverview = true;
@@ -261,6 +398,11 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   const temp = new THREE.Vector3();
   let pinch = 0;
   let manualTravel = 0;
+  const dampingFactor = .07;
+  let zoomTarget = view.radius;
+  const dragVelocity = {lon:0, lat:0};
+  let lastDragTime = 0;
+  let lastFrameTime = 0;
 
   function fitDistance() {
     const halfAngle = Math.atan(Math.tan(camera.fov*radians/2)*Math.min(1,camera.aspect)*.85);
@@ -272,7 +414,10 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     renderer.setSize(host.clientWidth, host.clientHeight);
     camera.aspect = host.clientWidth / host.clientHeight;
     camera.updateProjectionMatrix();
-    if (framingOverview && !animation) view.radius = fitDistance();
+    if (framingOverview && !animation) {
+      view.radius = fitDistance();
+      zoomTarget = view.radius;
+    }
     dirty = true;
   }
 
@@ -311,6 +456,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   aim();
 
   function stop() {
+    dragVelocity.lon = dragVelocity.lat = 0;
     if (!animation) return;
     animation.done(false);
     animation = undefined;
@@ -322,6 +468,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     if (signal?.aborted) return Promise.resolve(false);
     const [lon,lat] = point;
     const target = {lon:view.lon + (((lon-view.lon+540)%360+360)%360)-180,lat:clamp(lat,-86,86),radius};
+    zoomTarget = radius;
     if (reducedMotion.matches) {
       Object.assign(view,target);
       dirty = true;
@@ -337,6 +484,8 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     if (disposed) return;
     raf = requestAnimationFrame(frame);
     if (host.hidden || document.hidden || !baseReady) return;
+    const dt = lastFrameTime ? Math.min(50, time - lastFrameTime) : 16.67;
+    lastFrameTime = time;
     const utcMs = utcNow();
     const spinning = (rotationMode === 'real' || rotationMode === 'auto') && !pointers.size;
     if (animation?.signal?.aborted) stop();
@@ -344,7 +493,8 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       rotationAnchor = undefined;
       const {start,from,target,duration,done} = animation;
       const t = clamp((time-start)/duration,0,1);
-      const eased = t*t*(3-2*t);
+      const eased = 1 - Math.pow(1 - t,3);
+      zoomTarget = target.radius;
       view.lon = THREE.MathUtils.lerp(from.lon,target.lon,eased);
       view.lat = THREE.MathUtils.lerp(from.lat,target.lat,eased);
       view.radius = Math.exp(THREE.MathUtils.lerp(Math.log(from.radius),Math.log(target.radius),eased));
@@ -372,6 +522,31 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       lastRotationFrame = time;
       dirty = true;
     }
+    if (!animation) {
+      if (pointers.size === 0 && !reducedMotion.matches && (dragVelocity.lon || dragVelocity.lat)) {
+        const frameScale = dt / 16.67;
+        if (Math.abs(dragVelocity.lon) > .01 || Math.abs(dragVelocity.lat) > .01) {
+          view.lon += dragVelocity.lon * frameScale;
+          view.lat = clamp(view.lat + dragVelocity.lat * frameScale,-86,86);
+          const decay = Math.pow(1 - dampingFactor,frameScale);
+          dragVelocity.lon *= decay;
+          dragVelocity.lat *= decay;
+          dirty = true;
+        } else {
+          dragVelocity.lon = dragVelocity.lat = 0;
+        }
+      }
+      if (Math.abs(zoomTarget - view.radius) > .0004) {
+        if (reducedMotion.matches) {
+          view.radius = zoomTarget;
+        } else {
+          const k = 1 - Math.pow(1 - dampingFactor,dt / 16.67);
+          view.radius += (zoomTarget - view.radius) * k;
+          if (Math.abs(zoomTarget - view.radius) <= .0004) view.radius = zoomTarget;
+        }
+        dirty = true;
+      }
+    }
     if ((!spinPreview && !manualPreview) || dirty) updateSunlight(utcMs);
     if (clouds.visible && !reducedMotion.matches) {
       clouds.rotation.y = (time * .000012) % (Math.PI * 2);
@@ -381,16 +556,35 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       for (const fn of overlayFrames.values()) fn(time);
       dirty = true;
     }
+    if (!animation) {
+      if (detailTasks.length) detailTasks.shift().apply();
+      if (detailTexture && detailFade < 1) {
+        if (!detailBound) {
+          detailMaterial.map = detailTexture;
+          detailBound = true;
+        }
+        detailFade = Math.min(1,detailFade + dt / 550);
+        detailMaterial.opacity = detailFade;
+        if (detailFade >= 1) {
+          detailMaterial.transparent = false;
+          detailMaterial.depthWrite = true;
+        }
+        dirty = true;
+      }
+    }
+    if (!externalStateRows && !indiaRows && !indiaTried && view.radius < 2.05 && nearIndia()) ensureIndiaStates();
+    if (!externalStateRows && indiaRows && !stateLabels.length && view.radius < 2.05 && nearIndia()) applyStateRows(indiaRows);
     if (!dirty) return;
     aim();
-    const stateOpacity = .78 * (1 - THREE.MathUtils.smoothstep(view.radius,2.3,2.65));
-    stateBorders.visible = stateOpacity > 0 && Boolean(stateBorders.geometry.getAttribute('position')?.count);
-    stateBorders.material.opacity = stateOpacity;
+    const stateOpacity = 1 - THREE.MathUtils.smoothstep(view.radius,1.8,1.95);
+    stateBorders.visible = stateOpacity > .001 && Boolean(stateBorders.geometry.getAttribute('position')?.count);
+    stateBorders.material.opacity = stateOpacity * .82;
+    updateStateLabels(stateOpacity);
     renderer.render(scene,camera);
     dirty = false;
     if (poster && !poster.hidden) {
       poster.hidden = true;
-      setTimeout(loadDetails,700);
+      scheduleDetails();
     }
   }
   raf = requestAnimationFrame(frame);
@@ -425,6 +619,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     rotationAnchor = undefined;
     manualTravel = 0;
     pinch = 0;
+    lastDragTime = performance.now();
   }, {signal});
   host.addEventListener('pointermove',event => {
     const old = pointers.get(event.pointerId);
@@ -436,7 +631,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       const next = Math.hypot(a[0]-b[0],a[1]-b[1]);
       if (pinch > 0 && next > 0) {
         framingOverview = false;
-        view.radius = clamp(1+(view.radius-1)*pinch/next,1.08,Math.max(6,fitDistance()*1.5));
+        zoomTarget = clamp(1+(zoomTarget-1)*pinch/next,1.08,Math.max(6,fitDistance()*1.5));
       }
       pinch = next;
       return;
@@ -452,10 +647,19 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     const sensitivity = .24 * Math.max(.2,(view.radius-1)/2);
     view.lon -= dx * sensitivity;
     view.lat = clamp(view.lat + dy * sensitivity,-86,86);
+    if (!reducedMotion.matches) {
+      const now = performance.now();
+      const moveDt = Math.max(8, now - lastDragTime);
+      lastDragTime = now;
+      const perFrame = Math.min(3,16.67 / moveDt);
+      dragVelocity.lon = -dx * sensitivity * perFrame;
+      dragVelocity.lat = dy * sensitivity * perFrame;
+    }
   }, {signal});
   function release(event) {
     pointers.delete(event.pointerId);
     pinch = 0;
+    if (performance.now() - lastDragTime > 90) dragVelocity.lon = dragVelocity.lat = 0;
   }
   host.addEventListener('pointerup',release,{signal});
   host.addEventListener('pointercancel',release,{signal});
@@ -465,7 +669,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     stop();
     framingOverview = false;
     dirty = true;
-    view.radius = clamp(1+(view.radius-1)*Math.exp(event.deltaY*.001),1.08,Math.max(6,fitDistance()*1.5));
+    zoomTarget = clamp(1+(zoomTarget-1)*Math.exp(event.deltaY*.001),1.08,Math.max(6,fitDistance()*1.5));
   },{passive:false,signal});
   host.addEventListener('keydown',event => {
     const moves = {ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,8],ArrowDown:[0,-8]};
@@ -484,11 +688,8 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     pointAt,outline,fly,
     get stateBoundariesVisible() { return stateBorders.visible; },
     setStateBoundaries(rows = []) {
-      stateBorders.geometry.dispose();
-      stateBorders.geometry = rows.length
-        ? boundaryGeometry(rows.flatMap(([, , , polygons]) => polygons),1.0015)
-        : new THREE.BufferGeometry();
-      dirty = true;
+      externalStateRows = rows.length > 0;
+      applyStateRows(rows.length ? rows : indiaRows && nearIndia() && view.radius < 2.05 ? indiaRows : []);
     },
     setCloudVisibility(enabled) {
       cloudsEnabled = enabled;
@@ -519,17 +720,31 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       if (disposed) return;
       disposed = true;
       cancelAnimationFrame(raf);
+      clearTimeout(detailTimer);
       lifecycle.abort();
       resizeObserver.disconnect();
       overlayFrames.clear();
       stop();
+      stateLabelLayer.remove();
+      stateLabels = [];
+      const seenGeometries = new Set(), seenMaterials = new Set(), seenTextures = new Set();
+      const disposeTexture = texture => {
+        if (texture && !seenTextures.has(texture)) { seenTextures.add(texture); texture.dispose(); }
+      };
       scene.traverse(object => {
-        object.geometry?.dispose();
+        if (object.geometry && !seenGeometries.has(object.geometry)) {
+          seenGeometries.add(object.geometry);
+          object.geometry.dispose();
+        }
         for (const mat of Array.isArray(object.material) ? object.material : object.material ? [object.material] : []) {
-          for (const key of ['map','emissiveMap','bumpMap','alphaMap']) mat[key]?.dispose();
+          if (seenMaterials.has(mat)) continue;
+          seenMaterials.add(mat);
+          for (const key of ['map','emissiveMap','bumpMap','alphaMap']) disposeTexture(mat[key]);
           mat.dispose();
         }
       });
+      disposeTexture(detailTexture);
+      for (const task of detailTasks.splice(0)) disposeTexture(task.texture);
       renderer.dispose();
       renderer.domElement.remove();
     },
