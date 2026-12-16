@@ -186,10 +186,11 @@ function radarDock(label,slider,play,latest,signal){
       #globe:has(.radar-dock) .globe-controls-body{max-height:max(60px,calc(100dvh - 270px))}
     }
     #globe .radar-dock select{background:#10283c;color:#fff;border:1px solid #78e4f550;border-radius:12px;padding:7px 3px;font:600 12px system-ui;width:76px}
+    .weather-scale{display:flex;justify-content:space-between;min-width:210px;background-size:100% 7px;background-repeat:no-repeat;padding-top:9px;font-size:11px;color:#e6f5ff;margin:4px 0}
     .radar-sample:not(:empty){position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);width:max-content;max-width:100%;padding:5px 10px;background:#071723f5;border-radius:10px;white-space:normal;text-align:center;font-size:12px}
     @media(max-width:1030px){
-      #globe:has(.radar-sample:not(:empty)) #globe-controls{bottom:calc(176px + env(safe-area-inset-bottom))}
-      #globe:has(.radar-sample:not(:empty)) .globe-controls-body{max-height:max(60px,calc(100dvh - 322px))}
+      #globe:has(.radar-sample:not(:empty)) #globe-controls{bottom:calc(209px + env(safe-area-inset-bottom))}
+      #globe:has(.radar-sample:not(:empty)) .globe-controls-body{max-height:max(60px,calc(100dvh - 355px))}
       .radar-key i{width:26px}
     }
   </style><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15a5 5 0 1 1 1-10 7 7 0 0 1 13 4 3 3 0 0 1-1 6M10 13l-2 6m7-6-2 7m5-2-1 4"/></svg>
@@ -259,32 +260,71 @@ function mountTimeline(panel,mode,signal,now,scene,invalidate,setSun,weather,vie
     model={data,lat,lon,loaded:Date.now()};
     return data;
   }
+  const palettes={
+    Temp:['#49207f','#3045ba','#197cdc','#45bbfa','#66e8e4','#95edb7','#e6ef88','#ffd45b','#ff9246','#ef4941','#ae1440'],
+    Cold:['#512296','#6554dc','#3079ed','#54d5ff','#dcffff'],
+    Fog:['#254881','#4887af','#77c4d2','#c5dde9','#ffffff']
+  };
+  const scales={Temp:['−50°C','0°C','50°C'],Cold:['−35°C','−15°C','5°C'],Fog:['≥20 km','5 km','≤1 km']};
+  const fieldCanvas=document.createElement('canvas');
+  fieldCanvas.width=256;fieldCanvas.height=128;
+  const fieldContext=fieldCanvas.getContext('2d');
+  const pixels=fieldContext.createImageData(256,128);
+  const radians=Math.PI/180;
+  function direction(lat,lon){
+    const radius=Math.cos(lat*radians);
+    return [radius*Math.sin(lon*radians),Math.sin(lat*radians),radius*Math.cos(lon*radians)];
+  }
+  let directions;
   function paintSamples(samples){
-    const fog=p=>p.code===45||p.code===48;
-    const cold=p=>Number.isFinite(p.temp)&&p.temp<=5;
     const focus=samples.at(-1);
-    const temp=p=>Number.isFinite(p.temp)?p.temp.toFixed(1)+' °C':'No reading';
-    let count=0;
-    for(const p of samples){
-      const x=(p.lon+180)/360*1024,y=(90-p.lat)/180*512;
-      const visible=layer==='Fog'?fog(p):layer==='Cold'?cold(p):Number.isFinite(p.temp);
-      if(visible){
-        count++;
-        ctx.fillStyle=layer==='Fog'?'#ffffff':p.temp<=0?'#9582ff':p.temp<=5?'#52dbff':p.temp<20?'#49e4ae':p.temp<30?'#ffcc55':'#ff6048';
-        ctx.beginPath();ctx.arc(x,y,p===focus?8:5,0,Math.PI*2);ctx.fill();
-        ctx.strokeStyle='#102244';ctx.lineWidth=1;ctx.stroke();
+    const fog=layer==='Fog';
+    const stops=palettes[layer];
+    const gradient='linear-gradient(90deg,'+stops.join(',')+')';
+    dock.key.querySelector('i').style.background=gradient;
+    const colors=stops.map(hex=>hex.slice(1).match(/../g).map(v=>parseInt(v,16)));
+    const values=samples.map(p=>{
+      const value=fog?p.visibility:p.temp;
+      if(!Number.isFinite(value))return null;
+      const [x,y,z]=direction(p.lat,p.lon);
+      return {x,y,z,value:fog?Math.log(Math.max(100,value)):value};
+    }).filter(Boolean);
+    // Chord distances keep the field continuous across the date line and poles.
+    directions??=Array.from({length:256*128},(_,i)=>direction(90-(Math.floor(i/256)+.5)*180/128,((i%256)+.5)*360/256-180));
+    const data=pixels.data;
+    data.fill(0);
+    for(let i=0;i<directions.length && values.length;i++){
+      const [x,y,z]=directions[i];
+      let sum=0,total=0;
+      for(const p of values){
+        const d=.0006+Math.max(0,1-x*p.x-y*p.y-z*p.z);
+        const weight=1/(d*d);
+        sum+=weight*p.value;
+        total+=weight;
       }
-      if(p===focus){
-        ctx.strokeStyle='white';ctx.lineWidth=2;
-        ctx.beginPath();ctx.arc(x,y,11,0,Math.PI*2);ctx.stroke();
-      }
+      const v=sum/total;
+      const t=fog?(v>=Math.log(5000)?(Math.log(20000)-v)/Math.log(4)*.5:.5+(Math.log(5000)-v)/Math.log(5)*.5):
+        layer==='Cold'?(v+35)/40:(v+50)/100;
+      const k=Math.min(1,Math.max(0,t))*(colors.length-1);
+      const j=Math.min(colors.length-2,Math.floor(k));
+      for(let c=0;c<3;c++)data[i*4+c]=colors[j][c]+(colors[j+1][c]-colors[j][c])*(k-j);
+      data[i*4+3]=fog?100+145*Math.min(1,Math.max(0,t)):layer==='Cold'?240*Math.min(1,Math.max(0,(5-v)/2)):232;
     }
-    const reading=layer==='Fog'?
-      (fog(focus)?'Fog':Number.isFinite(focus.code)?'No fog':'Unknown')+
-      (Number.isFinite(focus.visibility)?' · '+(focus.visibility/1000).toFixed(1)+' km visibility':''):temp(focus);
-    dock.info.textContent=focus.lat+'°, '+focus.lon+'° · '+reading+' · '+count+' matches';
-    dock.key.title=layer==='Fog'?'White · Fog or freezing fog':layer==='Cold'?'Purple ≤ 0°C, cyan ≤ 5°C':'Purple ≤ 0°C, cyan ≤ 5°C, green < 20°C, gold < 30°C, red ≥ 30°C';
-    note.innerHTML='<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · Hourly model samples · '+dock.key.title+' · ↻ samples the globe center';
+    fieldContext.putImageData(pixels,0,0);
+    ctx.drawImage(fieldCanvas,0,0,1024,512);
+    const reading=fog?(Number.isFinite(focus.visibility)?(focus.visibility/1000).toFixed(1)+' km visibility':'Visibility unavailable')+
+      ([45,48].includes(focus.code)?' · Fog':''):(Number.isFinite(focus.temp)?focus.temp.toFixed(1)+' °C':'No reading');
+    const scale=document.createElement('div');
+    scale.className='weather-scale';
+    scale.style.backgroundImage=gradient;
+    for(const text of scales[layer]){
+      const item=document.createElement('span');
+      item.textContent=text;
+      scale.append(item);
+    }
+    dock.info.replaceChildren(scale,focus.lat+'°, '+focus.lon+'° · '+reading);
+    dock.key.title=fog?'Visibility · White indicates low visibility, not necessarily fog':layer==='Cold'?'Cold areas up to 5°C':'Air temperature at 2 m';
+    note.innerHTML='<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · Interpolated from '+values.length+' points · '+dock.key.title+' · ↻ samples the globe center';
   }
   function playback(playing){
     if(mode!==3){play.textContent=playing?'Pause':'Play';return;}
@@ -303,7 +343,7 @@ function mountTimeline(panel,mode,signal,now,scene,invalidate,setSun,weather,vie
       invalidate();
       dock.info.textContent='';
       dock.key.title=layer==='Rain'?'Rain intensity · light to heavy':'';
-      dock.key.querySelector('i').style.background={Temp:'linear-gradient(90deg,#9582ff,#52dbff,#49e4ae,#ffcc55,#ff6048)',Cold:'linear-gradient(90deg,#9582ff,#52dbff)',Fog:'#fff'}[layer]||'';
+      dock.key.querySelector('i').style.background='';
       label.textContent='Loading…';
       note.textContent='';
       load();
