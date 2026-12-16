@@ -1,3 +1,4 @@
+import {mountInstruments} from './globe-instruments.js';
 import {solarViewAt, sunPositionAt} from './globe-clock.js';
 import * as THREE from './vendor/three.module.min.js';
 
@@ -483,6 +484,11 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   }
 
   function updateSunlight(utcMs) {
+    if (instruments.solarTime != null) {
+      const {lon,lat} = sunPositionAt(instruments.solarTime);
+      sun.position.copy(surfacePoint(lon,lat));
+      return;
+    }
     const second = Math.floor(utcMs / 1000);
     if (!spinPreview && !manualPreview && second === sunlightSecond) return;
     sunlightSecond = second;
@@ -533,6 +539,8 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     });
   }
 
+  const instruments = mountInstruments({host,scene,material,signal,utcNow,pointAt,surfacePoint,
+    invalidate:()=>{dirty=true;sunlightSecond=undefined;}});
   function frame(time) {
     if (disposed) return;
     raf = requestAnimationFrame(frame);
@@ -540,6 +548,10 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     const dt = lastFrameTime ? Math.min(50, time - lastFrameTime) : 16.67;
     lastFrameTime = time;
     const utcMs = utcNow();
+    const section = instruments.section(dt,camera,renderer);
+    countryLabelLayer.hidden = stateLabelLayer.hidden = section;
+    if (section) { dirty = true; return; }
+    if (instruments.tick(time)) dirty = true;
     const spinning = (rotationMode === 'real' || rotationMode === 'auto') && !pointers.size;
     if (animation?.signal?.aborted) stop();
     if (animation) {
@@ -601,7 +613,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       }
     }
     if ((!spinPreview && !manualPreview) || dirty) updateSunlight(utcMs);
-    if (clouds.visible && !reducedMotion.matches) {
+    if (clouds.visible && cloudMaterial.alphaMap === fallbackClouds && !reducedMotion.matches) {
       clouds.rotation.y = (time * .000012) % (Math.PI * 2);
       dirty = true;
     }
@@ -790,6 +802,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       const texture = new THREE.CanvasTexture(canvas);
       texture.anisotropy = Math.min(4,renderer.capabilities.getMaxAnisotropy());
       cloudMaterial.alphaMap?.dispose();
+      clouds.rotation.y = 0;
       cloudMaterial.alphaMap = texture;
       cloudMaterial.needsUpdate = true;
       clouds.visible = cloudsEnabled && !translucent;

@@ -108,6 +108,40 @@ function createMap() {
     maxZoom:20,maxNativeZoom:19,
     attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   });
+  const boundaries = L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{
+    maxZoom:20,maxNativeZoom:16,attribution:'Boundaries © Esri',opacity:.85,
+  }).addTo(map);
+  const plates = L.layerGroup(), volcanoes = L.layerGroup();
+  L.control.layers({}, {'Country & state labels':boundaries,'Plate boundaries':plates,'Volcanoes':volcanoes},
+    {position:'bottomleft'}).addTo(map);
+  function loadLayer(group,file,build) {
+    let pending = false;
+    group.on('add',async () => {
+      if (pending || group.getLayers().length) return;
+      pending = true;
+      try {
+        const response = await fetch('./assets/atlas-'+file+'.json');
+        if (!response.ok) throw Error();
+        build(await response.json());
+      } catch {
+        map.removeLayer(group);
+        L.popup().setLatLng(map.getCenter()).setContent('Layer unavailable. Select it again to retry.').openOn(map);
+      } finally { pending = false; }
+    });
+  }
+  loadLayer(plates,'tectonics',data => L.geoJSON(data.boundaries,{
+    style:{color:'#ffcf65',weight:2,dashArray:'6 4'},
+    onEachFeature:({properties:p},line)=>line.bindPopup(p.plates.join(' / ')+' · '+p.class),
+  }).addTo(plates));
+  loadLayer(volcanoes,'volcanoes',data => {
+    const renderer = L.canvas();
+    for (const v of data.volcanoes) {
+      const info = document.createElement('div');
+      info.textContent = v.name+' · '+v.type+' · Last eruption: '+(v.last || 'Unknown');
+      L.circleMarker([v.lat,v.lng],{renderer,radius:5,color:'#fff',weight:1,fillColor:'#e14c21',fillOpacity:.95})
+        .bindPopup(info).addTo(volcanoes);
+    }
+  });
   new ResizeObserver(() => {
     if (!stage.hidden) map.invalidateSize({pan:false});
   }).observe(stage);
