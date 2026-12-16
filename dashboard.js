@@ -1,3 +1,4 @@
+import {sunPositionAt} from "./globe-clock.js";
 import {topics} from './topics.js';
 import {getPlaceData} from './place-data.js';
 import {isArticleBlocked} from './site-blocks.js';
@@ -167,7 +168,7 @@ async function startEarth() {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(37, 1, .1, 30);
-  camera.position.z = 3.9;
+  camera.position.z = 3.55;
   const tilt = new THREE.Group();
   tilt.rotation.z = -.23;
   scene.add(tilt);
@@ -181,9 +182,9 @@ async function startEarth() {
   const initialYaw = Math.PI / 2 - 1.15;
   planet.rotation.y = initialYaw;
   tilt.add(planet);
-  scene.add(new THREE.AmbientLight(0xb6d5fb, .62));
+  scene.add(new THREE.AmbientLight(0xb6d5fb, .32));
   const sun = new THREE.DirectionalLight(0xfff3dc, 2.6);
-  sun.position.set(-3, 2, 3);
+  sun.position.set(-3, 2, 2);
   scene.add(sun);
 
   const atmosphere = new THREE.Mesh(
@@ -220,7 +221,7 @@ async function startEarth() {
   let lastTime = 0;
   let yaw = initialYaw;
   let pitch = 0;
-  let distance = 3.9;
+  let distance = 3.55;
   let autoRotate = !reducedMotion.matches;
   let pointer;
   let hovering;
@@ -433,6 +434,32 @@ async function startEarth() {
     updateMotion();
   });
 
+  function scrollZoom(){
+    const progress=reducedMotion.matches?0:clamp(-earth.getBoundingClientRect().top/earth.clientHeight,0,1);
+    if(camera.fov===37-progress*9)return;
+    camera.fov=37-progress*9;
+    camera.updateProjectionMatrix();
+    dirty=true;
+    updateMotion();
+  }
+  window.addEventListener('scroll',scrollZoom,{passive:true});
+  if(!navigator.connection?.saveData)new THREE.TextureLoader().load('assets/globe-day.webp',map=>{
+    map.colorSpace=THREE.SRGBColorSpace;
+    map.anisotropy=texture.anisotropy;
+    planet.material.map=map;
+    texture.dispose();
+    dirty=true;
+    updateMotion();
+  });
+  if(!navigator.connection?.saveData)new THREE.TextureLoader().load('assets/globe-clouds.webp',alphaMap=>{
+    const clouds=new THREE.Mesh(sphere,new THREE.MeshLambertMaterial({
+      alphaMap,transparent:true,depthWrite:false,opacity:.73
+    }));
+    clouds.scale.setScalar(1.008);
+    planet.add(clouds);
+    dirty=true;
+    updateMotion();
+  });
   earth.append(renderer.domElement);
   earth.tabIndex = 0;
   coordinates.hidden = false;
@@ -440,7 +467,7 @@ async function startEarth() {
   autoButton.addEventListener('click', () => setAutoRotate(!autoRotate));
   resetButton.addEventListener('click', () => {
     closePreview(false);
-    flyToView(initialYaw,0,3.9);
+    flyToView(initialYaw,0,3.55);
   });
   resize();
   earth.closest('.hero-visual').classList.add('earth-rendered');
@@ -480,3 +507,191 @@ async function startEarth() {
 }
 
 const globeReady = startEarth().catch(() => null);
+
+function illuminateSky(){
+  const sky=document.querySelector('#sky-field'), ctx=sky.getContext('2d');
+  const stars=Array.from({length:740},()=>[Math.random(),Math.random(),Math.random()**4+.25,Math.random()*6]);
+  let active=false,frame;
+  function draw(t){
+    const {width:w,height:h}=sky;
+    ctx.clearRect(0,0,w,h);
+    ctx.fillStyle='#e2f6ff';
+    for(const [x,y,r,phase] of stars){
+      ctx.globalAlpha=.42+.26*Math.sin(t*.001+phase);
+      ctx.beginPath();ctx.arc(x*w,y*h,r,0,2*Math.PI);ctx.fill();
+    }
+    if(active&&!reducedMotion.matches)frame=requestAnimationFrame(draw);
+  }
+  function refresh(){
+    cancelAnimationFrame(frame);
+    sky.width=sky.clientWidth;sky.height=sky.clientHeight;
+    draw(0);
+  }
+  new ResizeObserver(refresh).observe(sky);
+  new IntersectionObserver(([entry])=>{active=entry.isIntersecting;refresh();}).observe(sky);
+  reducedMotion.addEventListener('change',refresh);
+}
+
+const reportingCities=[
+  ['Delhi',28.61,77.21],['Patna',25.61,85.14],['Mumbai',19.08,72.88],['Tokyo',35.68,139.69],
+  ['Singapore',1.35,103.82],['Sydney',-33.87,151.21],['Jakarta',-6.2,106.82],['Dubai',25.2,55.27],
+  ['London',51.51,-.13],['Reykjavík',64.15,-21.94],['Paris',48.86,2.35],['Yakutsk',62.03,129.73],
+  ['Cairo',30.04,31.24],['Nairobi',-1.29,36.82],['Cape Town',-33.92,18.42],['Lagos',6.52,3.38],
+  ['New York',40.71,-74],['Vancouver',49.28,-123.12],['Mexico City',19.43,-99.13],['Anchorage',61.22,-149.9],
+  ['Lima',-12.05,-77.04],['Manaus',-3.12,-60.02],['Buenos Aires',-34.6,-58.38],['Santiago',-33.45,-70.67]
+];
+function reading(id,value,note){
+  const card=document.getElementById(id+'-now');
+  card.querySelector('strong').textContent=value;
+  card.querySelector('span').textContent=note;
+}
+const utc=t=>new Date(t).toISOString().slice(11,16)+' UTC';
+async function requestData(url){
+  const res=await fetch(url,{signal:AbortSignal.timeout(14000)});
+  if(!res.ok)throw Error('Data unavailable');
+  return res.json();
+}
+async function quakes(){
+  try{
+    const feed=await requestData('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_hour.geojson');
+    const quake=feed.features.map(f=>f.properties).filter(q=>Number.isFinite(q.mag)&&q.time>Date.now()-3600000).sort((a,b)=>b.time-a.time)[0];
+    reading('quake',quake?'M '+quake.mag.toFixed(1)+' · '+quake.place:'No recent reports',quake?'USGS · '+utc(quake.time):'USGS · Past hour');
+  }catch{reading('quake','Feed unavailable','Open the USGS map ↗');}
+}
+async function conditions(){
+  try{
+    const list=await requestData('https://api.open-meteo.com/v1/forecast?latitude='+reportingCities.map(c=>c[1])+'&longitude='+reportingCities.map(c=>c[2])+'&current=temperature_2m,rain,showers&timeformat=unixtime');
+    const rows=list.map(({current:c},i)=>({...c,name:reportingCities[i][0],wet:c.rain+c.showers}))
+      .filter(c=>Number.isFinite(c.temperature_2m)&&Number.isFinite(c.rain)&&Number.isFinite(c.showers)&&Math.abs(Date.now()-c.time*1000)<3600000)
+      .sort((a,b)=>a.temperature_2m-b.temperature_2m);
+    if(rows.length<2)throw Error();
+    const temp=c=>c.name+' '+Math.round(c.temperature_2m)+'°C';
+    const note=rows.length+' cities · '+utc(rows[0].time*1000);
+    reading('temp',temp(rows.at(-1))+'\n'+temp(rows[0]),note);
+    const rain=rows.sort((a,b)=>b.wet-a.wet)[0];
+    reading('rain',rain.wet>0?rain.name+' · '+rain.wet.toFixed(1)+' mm':'No rain reported',note);
+  }catch{
+    for(const id of ['temp','rain'])reading(id,'Weather unavailable','Open the weather map ↗');
+  }
+}
+function clock(){
+  const now=Date.now(),{lon,lat}=sunPositionAt(now);
+  document.querySelector('#now-clock').textContent=utc(now);
+  const dawn=(lon-90-0.833/Math.cos(lat*Math.PI/180)+540)%360-180;
+  reading('dawn',Math.abs(dawn).toFixed(1)+'° '+(dawn<0?'W':'E'),'At the equator · estimated');
+}
+function rightNow(){
+  clock();conditions();quakes();
+  for(const [fn,delay] of [[clock,15000],[quakes,300000],[conditions,900000]])setInterval(()=>{if(!document.hidden)fn();},delay);
+}
+
+const milestones=[
+  ['4.54B yr','4.54 billion years ago','Earth takes shape','Dust and rock orbiting the young Sun collided and grew into a planet. As Earth heated up, dense metal sank toward its center, forming the core.','Early Earth · illustration','geography-earth-history.html','Read Earth’s history'],
+  ['200M yr','200 million years ago','Pangaea breaks apart','North America and Africa were once neighbors. As the crust stretched and split, seawater entered the rift that would become the central Atlantic.','Reconstructed coastlines · 200 Ma','geography.html','Trace continental drift'],
+  ['66M yr','66 million years ago','The end of the dinosaurs','An asteroid struck near today’s Yucatán Peninsula. Dust and aerosols dimmed sunlight, disrupting food chains. Birds were the only dinosaurs to survive.','Nearest atlas reconstruction · 65 Ma','geography-earth-history.html','Explore mass extinctions'],
+  ['250 BCE','Around 250 BCE','Ashoka’s empire','From Pataliputra, near modern Patna, Ashoka ruled much of South Asia. Inscriptions on rocks and pillars carried his ideas across the Mauryan Empire.','Mauryan extent · approximate · modern coastlines','history-historical-atlas.html','Open the historical atlas'],
+  ['1947','August 1947','Independence and Partition','British India was partitioned into India and Pakistan. Millions moved across new borders, including families travelling between Lahore and Delhi.','Lahore and Delhi · modern coastlines','history.html','Visit the history atlas'],
+  ['Today','Present day','A moving planet','The Atlantic is still widening. At mid-ocean ridges, magma rises and cools into new crust. Follow the plate boundaries that continue to reshape our planet.','Modern coastlines and plate boundaries','globe.html','Open the 3D globe']
+];
+function timeMachine(){
+  const canvas=document.querySelector('#epoch-art'),ctx=canvas.getContext('2d');
+  const slider=document.querySelector('#epoch'),play=document.querySelector('#epoch-play');
+  const ticks=document.querySelector('#epoch-ticks'),caption=document.querySelector('#epoch-caption');
+  let loading,empire,version=0,timer;
+  async function drift(){
+    const res=await fetch('assets/atlas-continental-drift.json.gz');
+    const data=await res.arrayBuffer();
+    if(new Uint8Array(data)[0]!==31)return JSON.parse(new TextDecoder().decode(data));
+    return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+  }
+  function drawFormation(){
+    const gradient=ctx.createRadialGradient(459,181,3,520,260,207);
+    gradient.addColorStop(0,'#fff6cd');gradient.addColorStop(.42,'#ffad52');gradient.addColorStop(.8,'#a7381a');gradient.addColorStop(1,'#331721');
+    ctx.fillStyle=gradient;ctx.beginPath();ctx.arc(520,260,204,0,Math.PI*2);ctx.fill();
+    ctx.save();ctx.translate(520,260);ctx.rotate(-.24);
+    for(let i=0;i<1700;i++){
+      const angle=i*2.4,radius=235+245*Math.sin(i*54)**2;
+      if(Math.sin(angle)<0&&Math.abs(Math.cos(angle)*radius)<200)continue;
+      ctx.fillStyle=i%3?'#ed995897':'#ffe7b4cc';
+      ctx.fillRect(radius*Math.cos(angle),radius*.25*Math.sin(angle),i%6+1,i%4+1);
+    }
+    ctx.restore();
+  }
+  function drawMap(i,frame,outline){
+    ctx.save();
+    const scale=i===3||i===4?9:2.75;
+    ctx.translate(520,260);ctx.scale(scale,scale);
+    if(scale===9)ctx.translate(-78,23);
+    ctx.fillStyle='#102b40';ctx.fillRect(-180,-90,360,180);
+    ctx.lineWidth=.8/scale;ctx.strokeStyle='#325069';ctx.beginPath();
+    for(let x=-180;x<=180;x+=15){ctx.moveTo(x,-90);ctx.lineTo(x,90);}
+    for(let y=-90;y<=90;y+=15){ctx.moveTo(-180,y);ctx.lineTo(180,y);}
+    ctx.stroke();
+    ctx.fillStyle='#84c7b6';ctx.fill(new Path2D(frame[0]),'evenodd');
+    if(i===5){ctx.strokeStyle='#ffbc78';ctx.lineWidth=1.5/scale;ctx.stroke(new Path2D(frame[1]));}
+    if(outline){
+      ctx.fillStyle='#ffc678';ctx.strokeStyle='#573312';
+      for(const polygon of outline.type==="Polygon"?[outline.coordinates]:outline.coordinates){
+        ctx.beginPath();
+        for(const ring of polygon)ring.forEach(([x,y],j)=>j?ctx.lineTo(x,-y):ctx.moveTo(x,-y));
+        ctx.fill('evenodd');ctx.stroke();
+      }
+    }
+    function mark(x,y,name,align){
+      ctx.beginPath();ctx.arc(x,-y,7/scale,0,Math.PI*2);ctx.fillStyle='#ff8739';ctx.fill();
+      ctx.strokeStyle='#fff';ctx.lineWidth=2/scale;ctx.stroke();
+      ctx.font='bold '+28/scale+'px sans-serif';ctx.textAlign=align;
+      const tx=x+(align==='left'?15:-15)/scale;
+      ctx.strokeStyle='#081525';ctx.lineWidth=6/scale;ctx.strokeText(name,tx,-y+9/scale);
+      ctx.fillStyle='#fff';ctx.fillText(name,tx,-y+9/scale);
+    }
+    if(i===3)mark(85.1,25.6,'Pataliputra','left');
+    if(i===4){mark(74.34,31.55,'Lahore','right');mark(77.21,28.61,'Delhi','left');}
+    ctx.restore();
+  }
+  async function show(i){
+    const current=++version;
+    const [,date,name,copy,description,url,action]=milestones[i];
+    slider.value=i;slider.setAttribute('aria-valuetext',date);
+    [...ticks.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+    for(const [key,value] of Object.entries({date,name,copy,link:action+' ↗'}))document.querySelector('#epoch-'+key).textContent=value;
+    document.querySelector('#epoch-link').href=url;
+    canvas.setAttribute('aria-label',description);
+    ctx.clearRect(0,0,1040,520);
+    caption.textContent='Loading atlas…';
+    try{
+      if(i===0)drawFormation();
+      else{
+        loading??=drift();
+        const frame=(await loading)[i===1?40:i===2?13:0];
+        if(i===3)empire??=await requestData('assets/history-250-bce.geojson');
+        if(current!==version)return;
+        drawMap(i,frame,i===3?empire.features.find(f=>Number(f.id)===37).geometry:null);
+      }
+      caption.textContent=description;
+      if(!reducedMotion.matches)canvas.animate([{opacity:.3},{opacity:1}],{duration:220});
+    }catch{
+      loading=null;
+      if(current===version)caption.textContent='Map unavailable · Open the atlas below';
+    }
+  }
+  function pause(){clearInterval(timer);timer=null;play.textContent='▶ Play';play.setAttribute('aria-pressed','false');}
+  milestones.forEach(([label],i)=>{
+    const b=document.createElement('button');b.type='button';b.textContent=label;
+    b.onclick=()=>{pause();show(i);};ticks.append(b);
+  });
+  slider.oninput=()=>{pause();show(Number(slider.value));};
+  play.onclick=()=>{
+    if(timer)return pause();
+    if(slider.value==='5')show(0);
+    play.textContent='Ⅱ Pause';play.setAttribute('aria-pressed','true');
+    timer=setInterval(()=>{show(Number(slider.value)+1);if(slider.value==='5')pause();},6500);
+  };
+  show(1);
+}
+illuminateSky();
+rightNow();
+const historyObserver=new IntersectionObserver(([entry])=>{
+  if(entry.isIntersecting){historyObserver.disconnect();timeMachine();}
+},{rootMargin:'600px'});
+historyObserver.observe(document.querySelector('#time-machine'));

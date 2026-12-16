@@ -18,11 +18,13 @@
 <header class="atlas-masthead" data-site-header></header>
 <main id="main">
   <section class="photo-hero" aria-labelledby="home-title">
+    <canvas id="sky-field" aria-hidden="true"></canvas>
     <div class="shell photo-hero-inner">
       <div class="hero-editorial">
-        <h1 id="home-title">Planet <span>Earth.</span></h1>
-        <p class="hero-summary">From orbit to street level. Discover countries, cities and the stories that shape our planet.</p>
-        <div class="dashboard-actions"><a class="dashboard-primary" href="globe.html">Open 3D Globe <span aria-hidden="true">↗</span></a><a class="dashboard-secondary" href="#atlas">Browse topics <span aria-hidden="true">↓</span></a></div>
+        <p class="orbit-kicker">Earth Explorer &nbsp; / &nbsp; A planetary atlas</p>
+        <h1 id="home-title">One Planet.<span>A Billion Stories.</span></h1>
+        <p class="hero-summary">Spin the globe, follow a storm or travel back to the first days of Earth.</p>
+        <div class="dashboard-actions"><a class="dashboard-primary" href="globe.html">Open 3D Globe <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><path d="M3 13 13 3M4 3h9v9" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></a><a class="dashboard-secondary" href="#time-machine">Time Machine <span aria-hidden="true">↓</span></a><a class="topics-jump" href="#atlas">Browse topics ↓</a></div>
         <form class="country-search" id="country-search" role="search">
           <label for="country-query">Find a country <kbd class="search-shortcut" title="Press slash to focus search">/</kbd></label>
           <div class="country-search-field"><span class="search-symbol" aria-hidden="true"></span><input id="country-query" name="country" type="search" placeholder="India, Japan, Brazil…" autocomplete="off" aria-controls="country-results"><button type="submit" aria-label="Search countries">Search</button></div>
@@ -57,6 +59,25 @@
         </figcaption>
       </figure>
     </div>
+  </section>
+  <section id="right-now" class="shell field-section" aria-labelledby="now-title">
+    <div class="field-header"><h2 id="now-title">Earth Right Now</h2><span id="now-clock"></span></div>
+    <div class="field-readings">
+      <a href="https://earthquake.usgs.gov/earthquakes/map/" id="quake-now"><small>Latest earthquake ↗</small><strong>Checking USGS…</strong><span>USGS · Past hour</span></a>
+      <a href="geography-weather.html" id="rain-now"><small>Rainfall ↗</small><strong>Checking rainfall…</strong><span>Open-Meteo</span></a>
+      <a href="globe.html" id="dawn-now"><small>Sunrise ↗</small><strong>Locating dawn…</strong><span>Solar estimate</span></a>
+      <a href="geography-weather.html" id="temp-now"><small>Warmest / coldest ↗</small><strong>Comparing cities…</strong><span>Open-Meteo</span></a>
+    </div>
+    <p id="sample-note">Weather compares 24 selected cities. Rain and temperature are model estimates.</p>
+  </section>
+  <section id="time-machine" class="shell field-section" aria-labelledby="machine-title">
+    <div class="field-header"><h2 id="machine-title">Time Machine</h2><button type="button" id="epoch-play" aria-pressed="false">▶ Play</button></div>
+    <div class="epoch-stage">
+      <figure><canvas width="1040" height="520" id="epoch-art" role="img"></canvas><figcaption id="epoch-caption"></figcaption></figure>
+      <article aria-live="polite"><small id="epoch-date"></small><h3 id="epoch-name"></h3><p id="epoch-copy"></p><a id="epoch-link"></a></article>
+    </div>
+    <input type="range" id="epoch" min="0" max="5" step="1" value="1" aria-label="Select a chapter of Earth history">
+    <div id="epoch-ticks" aria-label="Historical milestones"></div>
   </section>
   <section class="shell featured-stories" aria-label="Featured stories">
     <div class="featured-stories-track" id="featured-stories-track" tabindex="0" aria-label="Featured story slides">
