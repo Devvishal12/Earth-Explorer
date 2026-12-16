@@ -89,7 +89,7 @@ export function mountInstruments(options){
       cleanup=()=>{arc=traveler=null;scene.remove(measure);dispose(measure);};
     }else if(i>=2){
       const controller=new AbortController();
-      const timeline=mountTimeline(detail,i,controller.signal,utcNow,scene,invalidate,t=>solarTime=t,overlays.weather);
+      const timeline=mountTimeline(detail,i,controller.signal,utcNow,scene,invalidate,t=>solarTime=t,overlays.weather,view);
       wind=timeline.tick;
       cleanup=()=>{controller.abort();timeline.destroy();};
     }
@@ -185,8 +185,15 @@ function radarDock(label,slider,play,latest,signal){
       #globe:has(.radar-dock):has(#surface-stage[hidden]) #globe-controls{bottom:calc(126px + env(safe-area-inset-bottom));max-height:calc(100dvh - 202px);box-sizing:border-box}
       #globe:has(.radar-dock) .globe-controls-body{max-height:max(60px,calc(100dvh - 270px))}
     }
+    #globe .radar-dock select{background:#10283c;color:#fff;border:1px solid #78e4f550;border-radius:12px;padding:7px 3px;font:600 12px system-ui;width:76px}
+    .radar-sample:not(:empty){position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);width:max-content;max-width:100%;padding:5px 10px;background:#071723f5;border-radius:10px;white-space:normal;text-align:center;font-size:12px}
+    @media(max-width:1030px){
+      #globe:has(.radar-sample:not(:empty)) #globe-controls{bottom:calc(176px + env(safe-area-inset-bottom))}
+      #globe:has(.radar-sample:not(:empty)) .globe-controls-body{max-height:max(60px,calc(100dvh - 322px))}
+      .radar-key i{width:26px}
+    }
   </style><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15a5 5 0 1 1 1-10 7 7 0 0 1 13 4 3 3 0 0 1-1 6M10 13l-2 6m7-6-2 7m5-2-1 4"/></svg>
-  <span class="radar-key" title="Rain intensity · light to heavy">Rain<i></i></span>
+  <span class="radar-key" title="Rain intensity · light to heavy"><select aria-label="Weather layer"><option>Rain</option><option value="Temp">Temp °C</option><option>Cold</option><option>Fog</option></select><i></i></span>
   <button type="button" class="radar-key" title="Live wind · blue to pink · 18, 35 and 55 km/h thresholds">Wind<i></i></button>
   <button type="button" aria-label="Close radar" title="Close radar">×</button>`;
   const rain=dock.querySelector('span'),wind=dock.querySelector('button');
@@ -204,11 +211,15 @@ function radarDock(label,slider,play,latest,signal){
   slider.setAttribute('aria-label','Recent radar frames');
   rain.before(label,play,slider);
   dock.insertBefore(latest,rain);
+  const info=document.createElement('div');
+  info.className='radar-sample';
+  dock.append(info);
   stage.append(dock);
   signal.addEventListener('abort',()=>{observer.disconnect();dock.remove();},{once:true});
+  return {select:rain.querySelector('select'),key:rain,info};
 }
 
-function mountTimeline(panel,mode,signal,now,scene,invalidate,setSun,weather){
+function mountTimeline(panel,mode,signal,now,scene,invalidate,setSun,weather,view){
   panel.innerHTML=`<output>Loading…</output><input aria-label="Playback time" type="range" min="0" disabled><div class="tool-row"><button type="button" disabled>Play</button><button type="button">Latest</button></div><small></small>`;
   const [label,slider,play,latest,note]=panel.querySelectorAll('output,input,button,small');
   let frames=[],timer,revision=0,overlay,ctx,texture,field,last=0,request=0;
@@ -228,6 +239,53 @@ function mountTimeline(panel,mode,signal,now,scene,invalidate,setSun,weather){
     scene.add(overlay);
     }
   }
+  let layer='Rain',dock,model;
+  async function modelFrames(){
+    const lat=+view.lat.toFixed(2),lon=+(((view.lon%360+540)%360)-180).toFixed(2);
+    if(model && Date.now()-model.loaded<600000 && Math.abs(model.lat-lat)<.1 && Math.abs(model.lon-lon)<.1)return model.data;
+    const points=Array.from({length:96},(_,i)=>[78.75-22.5*Math.floor(i/12),-165+30*(i%12)]);
+    points.push([lat,lon]);
+    const url=new URL('https://api.open-meteo.com/v1/forecast');
+    url.search=new URLSearchParams({latitude:points.map(p=>p[0]).join(','),longitude:points.map(p=>p[1]).join(','),
+      hourly:'temperature_2m,weather_code,visibility',timeformat:'unixtime',past_hours:6,forecast_hours:1});
+    const response=await fetch(url,{signal});
+    if(!response.ok)throw Error();
+    const rows=await response.json();
+    if(rows.length!==points.length)throw Error();
+    const data=rows[0].hourly.time.map((time,i)=>({time:time*1000,samples:points.map(([lat,lon],j)=>{
+      const h=rows[j].hourly;
+      return {lat,lon,temp:h.temperature_2m[i],code:h.weather_code[i],visibility:h.visibility[i]};
+    })}));
+    model={data,lat,lon,loaded:Date.now()};
+    return data;
+  }
+  function paintSamples(samples){
+    const fog=p=>p.code===45||p.code===48;
+    const cold=p=>Number.isFinite(p.temp)&&p.temp<=5;
+    const focus=samples.at(-1);
+    const temp=p=>Number.isFinite(p.temp)?p.temp.toFixed(1)+' °C':'No reading';
+    let count=0;
+    for(const p of samples){
+      const x=(p.lon+180)/360*1024,y=(90-p.lat)/180*512;
+      const visible=layer==='Fog'?fog(p):layer==='Cold'?cold(p):Number.isFinite(p.temp);
+      if(visible){
+        count++;
+        ctx.fillStyle=layer==='Fog'?'#ffffff':p.temp<=0?'#9582ff':p.temp<=5?'#52dbff':p.temp<20?'#49e4ae':p.temp<30?'#ffcc55':'#ff6048';
+        ctx.beginPath();ctx.arc(x,y,p===focus?8:5,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle='#102244';ctx.lineWidth=1;ctx.stroke();
+      }
+      if(p===focus){
+        ctx.strokeStyle='white';ctx.lineWidth=2;
+        ctx.beginPath();ctx.arc(x,y,11,0,Math.PI*2);ctx.stroke();
+      }
+    }
+    const reading=layer==='Fog'?
+      (fog(focus)?'Fog':Number.isFinite(focus.code)?'No fog':'Unknown')+
+      (Number.isFinite(focus.visibility)?' · '+(focus.visibility/1000).toFixed(1)+' km visibility':''):temp(focus);
+    dock.info.textContent=focus.lat+'°, '+focus.lon+'° · '+reading+' · '+count+' matches';
+    dock.key.title=layer==='Fog'?'White · Fog or freezing fog':layer==='Cold'?'Purple ≤ 0°C, cyan ≤ 5°C':'Purple ≤ 0°C, cyan ≤ 5°C, green < 20°C, gold < 30°C, red ≥ 30°C';
+    note.innerHTML='<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · Hourly model samples · '+dock.key.title+' · ↻ samples the globe center';
+  }
   function playback(playing){
     if(mode!==3){play.textContent=playing?'Pause':'Play';return;}
     play.textContent=playing?'Ⅱ':'▶';
@@ -235,7 +293,21 @@ function mountTimeline(panel,mode,signal,now,scene,invalidate,setSun,weather){
     play.setAttribute('aria-label',play.title);
   }
   if(mode===3){
-    radarDock(label,slider,play,latest,signal);
+    dock=radarDock(label,slider,play,latest,signal);
+    dock.select.onchange=()=>{
+      pause();
+      layer=dock.select.value;
+      frames=[];
+      slider.disabled=play.disabled=true;
+      weather.setRadarCanvas(null);
+      invalidate();
+      dock.info.textContent='';
+      dock.key.title=layer==='Rain'?'Rain intensity · light to heavy':'';
+      dock.key.querySelector('i').style.background={Temp:'linear-gradient(90deg,#9582ff,#52dbff,#49e4ae,#ffcc55,#ff6048)',Cold:'linear-gradient(90deg,#9582ff,#52dbff)',Fog:'#fff'}[layer]||'';
+      label.textContent='Loading…';
+      note.textContent='';
+      load();
+    };
     playback(false);
   }
   function pause(){clearInterval(timer);timer=null;playback(false);}
@@ -248,7 +320,8 @@ function mountTimeline(panel,mode,signal,now,scene,invalidate,setSun,weather){
     if(mode===2)setSun(frame.time);
     if(mode===3){
       ctx.clearRect(0,0,1024,512);
-      for(let y=14;y<498;y++){
+      if(frame.samples)paintSamples(frame.samples);
+      else for(let y=14;y<498;y++){
         const lat=(.5-(y+.5)/512)*Math.PI;
         const row=512*(1-Math.asinh(Math.tan(lat))/Math.PI);
         ctx.drawImage(frame.canvas,0,row,1024,1,0,y,1024,1);
@@ -295,6 +368,8 @@ function mountTimeline(panel,mode,signal,now,scene,invalidate,setSun,weather){
         const time=now();
         next=Array.from({length:145},(_,i)=>({time:time+i*600000}));
         note.textContent='Sunrise & sunset · Next 24 hours · Close to restore live lighting';
+      }else if(mode===3 && layer!=='Rain'){
+        next=await modelFrames();
       }else if(mode===3){
         note.innerHTML='<a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a> · Radar coverage varies by region';
         const radar=await json('https://api.rainviewer.com/public/weather-maps.json');
@@ -308,6 +383,7 @@ function mountTimeline(panel,mode,signal,now,scene,invalidate,setSun,weather){
             const image=await createImageBitmap(await res.blob());
             canvas.getContext('2d').drawImage(image,x*256,y*256);image.close();
           }));
+          if(signal.aborted||id!==revision)return;
           if(tiles.every(t=>t.status==='rejected'))break;
           if(tiles.some(t=>t.status==='rejected'))note.textContent='RainViewer · Incomplete radar coverage';
           next.unshift({time:f.time*1000,canvas});
@@ -342,7 +418,7 @@ function mountTimeline(panel,mode,signal,now,scene,invalidate,setSun,weather){
     playback(true);
     timer=setInterval(()=>{slider.value=(+slider.value+1)%frames.length;render();},mode===2?120:950);
   };
-  latest.onclick=()=>{pause();load();};
+  latest.onclick=()=>{pause();model=null;load();};
   load();
   if(mode!==2)request=setInterval(()=>{if(!timer&&!document.hidden&&+slider.value===+slider.max)load();},mode===3?600000:3600000);
   return {tick,destroy(){pause();clearInterval(request);if(mode===3)weather.setRadarCanvas(null);if(overlay){scene.remove(overlay);dispose(overlay);texture.dispose();}invalidate();}};
