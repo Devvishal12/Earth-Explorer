@@ -1,13 +1,8 @@
+import {mountLayerProfile} from './globe-layer-profile.js';
 import {createEarthLayersSystem} from './globe-cutaway.js';
 import {mountOverlays} from './globe-overlays.js';
 import * as T from './vendor/three.module.min.js';
 
-const layers = [
-  ['Crust','0–35 km','0–700 °C',1,'#9b6440'],
-  ['Mantle','35–2,890 km','500–4,000 °C',.968,'#d7501d'],
-  ['Outer core','2,890–5,150 km','4,000–5,500 °C',.546,'#ff9a19'],
-  ['Inner core','5,150–6,371 km','5,000–6,000 °C',.192,'#fff3ac']
-];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const ids=['crust','mantle','outer-core','inner-core'];
 function interior(host,inspect){
@@ -64,17 +59,20 @@ export function mountInstruments(options){
   let arc,traveler,longitude=0;
   let mode=-1, open=0, cut, selected=1, solarTime=null, cleanup, measure, wind, start;
   const buttons=[...box.querySelectorAll('[data-mode]')];
+  const profile=mountLayerProfile(host,inspect,()=>{
+    select(-1);
+    buttons[0].focus({preventScroll:true});
+  },signal);
   function inspect(i){
     if(mode!==0||i<0)return;
     selected=i;
     cut.system.setSelectedLayer(ids[i]);
-    detail.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
-    detail.querySelector('output').textContent=layers[i].slice(0,3).join(' · ')+' · Approximate ranges. Crust exaggerated.';
+    profile.show(i);
   }
   function select(i){
     cleanup?.(); cleanup=null; wind=null; solarTime=null; start=null;
     if(!open)delete box.dataset.cut;
-    if(mode===0)cut.system.setOpen(false,longitude);
+    if(mode===0){profile.hide();cut.system.setOpen(false,longitude);}
     mode=i;
     buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
     detail.replaceChildren();
@@ -83,10 +81,7 @@ export function mountInstruments(options){
       longitude=view.lon;
       cut.system.setOpen(true,longitude);
       box.dataset.cut='';
-      detail.innerHTML='<label>Split Earth<input type="range" min="1" max="100" value="100"></label><output></output><div class="tool-row">'+layers.map(([name])=>`<button type="button">${name}</button>`).join('')+'</div>';
-      detail.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>inspect(j));
-      const slider=detail.querySelector('input');
-      slider.oninput=()=>cut.system.setManualProgress(slider.value/100,longitude);
+      profile.open(value=>cut.system.setManualProgress(value,longitude));
       inspect(selected);
     }else if(i===1){
       detail.innerHTML='<output>Tap two points for great-circle distance.</output>';
@@ -99,7 +94,7 @@ export function mountInstruments(options){
       cleanup=()=>{controller.abort();timeline.destroy();};
     }
     invalidate();
-    if(i>=0)box.scrollIntoView({block:'nearest'});
+    if(i>0)box.scrollIntoView({block:'nearest'});
   }
   buttons.forEach((b,i)=>b.onclick=()=>select(i===mode?-1:i));
   for(const id of ['country-select','core-tunnel-toggle','spin','auto-spin']){
