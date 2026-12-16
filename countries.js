@@ -64,6 +64,7 @@ else coreTunnelButton.addEventListener('click', async () => {
     coreTunnelButton.disabled = false;
   }
 });
+addEventListener('pagehide', () => { tunnel?.destroy(); globe?.destroy(); }, {once: true});
 const controlsToggle = document.querySelector('#globe-controls-toggle');
 const controlsContent = document.querySelector('#globe-controls-content');
 controlsToggle.addEventListener('click', () => {

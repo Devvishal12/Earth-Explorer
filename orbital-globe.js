@@ -58,6 +58,43 @@ function boundaryGeometry(polygons, radius) {
   return geometry;
 }
 
+function cloudFallbackTexture() {
+  const width = 256, height = 128, canvas = document.createElement('canvas');
+  canvas.width = width; canvas.height = height;
+  const ctx = canvas.getContext('2d'), image = ctx.createImageData(width, height);
+  const hash = (x, y) => {
+    let n = (x * 374761393 + y * 668265263) | 0;
+    n = Math.imul(n ^ (n >>> 13), 1274126177);
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+  };
+  const wrap = (v, p) => ((v % p) + p) % p;
+  const noise = (x, y, px, py) => {
+    const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
+    const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+    const a = hash(wrap(x0, px), wrap(y0, py)), b = hash(wrap(x0 + 1, px), wrap(y0, py));
+    const c = hash(wrap(x0, px), wrap(y0 + 1, py)), d = hash(wrap(x0 + 1, px), wrap(y0 + 1, py));
+    return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+  };
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      let sum = 0, amp = .5;
+      for (let o = 0; o < 4; o++) {
+        const px = 4 << o, py = 2 << o;
+        sum += noise(x / width * px, y / height * py, px, py) * amp;
+        amp *= .5;
+      }
+      const t = clamp((sum / .9375 - .46) / .26, 0, 1), v = t * t * (3 - 2 * t);
+      const i = (y * width + x) * 4;
+      image.data[i] = image.data[i + 1] = image.data[i + 2] = Math.round(v * 255);
+      image.data[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(image, 0, 0);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.RepeatWrapping;
+  return texture;
+}
+
 export function createOrbitalGlobe(host, utcNow, onManualView) {
   const renderer = new THREE.WebGLRenderer({antialias: true, alpha: false});
   renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
@@ -67,20 +104,23 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   const poster = host.querySelector('#globe-poster');
   host.append(renderer.domElement);
 
+  const lifecycle = new AbortController();
+  const signal = lifecycle.signal;
+  let disposed = false, raf = 0;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color();
   function updateSpaceBackground() {
     scene.background.set(document.documentElement.dataset.theme === 'dark' ? '#000000' : '#030712');
   }
   updateSpaceBackground();
-  window.addEventListener('earth-theme-change', updateSpaceBackground);
+  window.addEventListener('earth-theme-change', updateSpaceBackground, {signal});
   scene.add(starField());
   const camera = new THREE.PerspectiveCamera(43, 1, .008, 100);
   const ray = new THREE.Raycaster();
   const surface = new THREE.Sphere(new THREE.Vector3(), 1);
   const sphere = new THREE.SphereGeometry(1, 128, 88);
   sphere.rotateY(-Math.PI / 2);
-  const material = new THREE.MeshStandardMaterial({color:'#7298bd', roughness:1});
+  const material = new THREE.MeshStandardMaterial({color:'#7298bd', roughness:.94, metalness:0});
   const earth = new THREE.Mesh(sphere, material);
   scene.add(earth);
   const loader = new THREE.TextureLoader();
@@ -89,6 +129,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   let detailStarted = false;
 
   function setDayTexture(texture, anisotropy) {
+    if (disposed) { texture.dispose(); return; }
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = Math.min(anisotropy,renderer.capabilities.getMaxAnisotropy());
     material.map?.dispose();
@@ -102,10 +143,11 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   loader.load('./assets/globe-day-preview.webp',texture => setDayTexture(texture,2),undefined,loadDetails);
 
   function loadDetails() {
-    if (detailStarted) return;
+    if (detailStarted || disposed) return;
     detailStarted = true;
     loader.load('./assets/globe-day.webp',texture => setDayTexture(texture,8));
     loader.load('./assets/globe-night.webp',texture => {
+      if (disposed) { texture.dispose(); return; }
       texture.anisotropy = Math.min(4,renderer.capabilities.getMaxAnisotropy());
       material.emissiveMap = texture;
       material.emissive.set('#ffdea4');
@@ -114,25 +156,28 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       dirty = true;
     });
     loader.load('./assets/globe-elevation.webp',texture => {
+      if (disposed) { texture.dispose(); return; }
       texture.anisotropy = Math.min(4,renderer.capabilities.getMaxAnisotropy());
       material.bumpMap = texture;
-      material.bumpScale = .022;
+      material.bumpScale = .05;
       material.needsUpdate = true;
       dirty = true;
     });
 
   }
 
-  const cloudGeometry = new THREE.SphereGeometry(1.008,128,88);
+  const cloudGeometry = new THREE.SphereGeometry(1.012,64,48);
   cloudGeometry.rotateY(-Math.PI/2);
+  const fallbackClouds = cloudFallbackTexture();
+  fallbackClouds.anisotropy = Math.min(4,renderer.capabilities.getMaxAnisotropy());
   const cloudMaterial = new THREE.MeshLambertMaterial({
-    color:'#ffffff',emissive:'#40516b',emissiveIntensity:.12,transparent:true,depthWrite:false,opacity:.94,
+    color:'#ffffff',alphaMap:fallbackClouds,emissive:'#40516b',emissiveIntensity:.12,transparent:true,depthWrite:false,opacity:.85,
   });
   const clouds = new THREE.Mesh(cloudGeometry,cloudMaterial);
-  let cloudsEnabled = false;
+  let cloudsEnabled = true;
   let translucent = false;
   const overlayFrames = new Map();
-  clouds.visible = false;
+  clouds.visible = true;
   scene.add(clouds);
   scene.add(new THREE.AmbientLight('#829cc9', .055));
   const sun = new THREE.DirectionalLight('#fffaf2', 2.2);
@@ -155,26 +200,39 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
         // Scattered light softens the transition before direct sunlight reaches the surface.
         float twilight = smoothstep(-0.20, 0.17, solarAltitude) *
           (1.0 - smoothstep(0.12, 0.52, solarAltitude));
-        totalEmissiveRadiance += diffuseColor.rgb * vec3(0.12, 0.077, 0.059) * twilight;`);
+        totalEmissiveRadiance += diffuseColor.rgb * vec3(0.12, 0.077, 0.059) * twilight;`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        vec3 terrain = diffuseColor.rgb;
+        float oceanMask = smoothstep(0.025, 0.16, terrain.b - terrain.r) *
+          (1.0 - smoothstep(0.12, 0.34, terrain.r));
+        roughnessFactor = mix(0.94, 0.22, oceanMask);`)
+      .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
+        vec3 sea = diffuseColor.rgb;
+        float seaMask = smoothstep(0.025, 0.16, sea.b - sea.r) *
+          (1.0 - smoothstep(0.12, 0.34, sea.r));
+        metalnessFactor = mix(0.0, 0.06, seaMask);`);
   };
-  const atmosphere = new THREE.Mesh(new THREE.SphereGeometry(1.018,96,64),new THREE.ShaderMaterial({
-    side:THREE.BackSide,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
-    uniforms:{sunDirection:{value:sun.position}},
+  const atmosphere = new THREE.Mesh(new THREE.SphereGeometry(1.02,64,48),new THREE.ShaderMaterial({
+    side:THREE.BackSide,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,
+    uniforms:{sunDirection:{value:sun.position},uIntensity:{value:1}},
     vertexShader:`uniform vec3 sunDirection;
-      varying vec3 n; varying vec3 v; varying vec3 light;
+      varying vec3 vNormal; varying vec3 vView; varying float vSun;
       void main(){
         vec4 p=modelViewMatrix*vec4(position,1.0);
-        n=normalize(normalMatrix*normal);
-        v=normalize(-p.xyz);
-        light=mat3(viewMatrix)*sunDirection;
+        vec3 worldNormal=normalize(mat3(modelMatrix)*normal);
+        vNormal=normalize(normalMatrix*normal);
+        vView=normalize(-p.xyz);
+        vSun=dot(worldNormal,normalize(sunDirection));
         gl_Position=projectionMatrix*p;
       }`,
-    fragmentShader:`varying vec3 n; varying vec3 v; varying vec3 light;
+    fragmentShader:`uniform float uIntensity;
+      varying vec3 vNormal; varying vec3 vView; varying float vSun;
       void main(){
-        vec3 normal=normalize(n);
-        float rim=pow(1.0-abs(dot(normal,normalize(v))),4.0);
-        float daylight=smoothstep(-0.16,0.25,dot(normal,normalize(light)));
-        gl_FragColor=vec4(0.16,0.34,0.62,rim*mix(0.05,0.39,daylight));
+        float fresnel=pow(clamp(1.0-abs(dot(normalize(vNormal),normalize(vView))),0.0,1.0),3.2);
+        float daylight=smoothstep(-0.28,0.42,vSun);
+        vec3 sky=mix(vec3(0.10,0.26,0.58),vec3(0.48,0.72,1.0),daylight);
+        float alpha=fresnel*mix(0.035,0.52,daylight)*uIntensity;
+        gl_FragColor=vec4(sky,alpha);
       }`,
   }));
   scene.add(atmosphere);
@@ -247,7 +305,8 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     dirty = true;
   }
 
-  new ResizeObserver(resize).observe(host);
+  const resizeObserver = new ResizeObserver(resize);
+  resizeObserver.observe(host);
   resize();
   aim();
 
@@ -275,7 +334,8 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   }
 
   function frame(time) {
-    requestAnimationFrame(frame);
+    if (disposed) return;
+    raf = requestAnimationFrame(frame);
     if (host.hidden || document.hidden || !baseReady) return;
     const utcMs = utcNow();
     const spinning = (rotationMode === 'real' || rotationMode === 'auto') && !pointers.size;
@@ -313,6 +373,10 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       dirty = true;
     }
     if ((!spinPreview && !manualPreview) || dirty) updateSunlight(utcMs);
+    if (clouds.visible && !reducedMotion.matches) {
+      clouds.rotation.y = (time * .000012) % (Math.PI * 2);
+      dirty = true;
+    }
     if (overlayFrames.size) {
       for (const fn of overlayFrames.values()) fn(time);
       dirty = true;
@@ -329,10 +393,10 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       setTimeout(loadDetails,700);
     }
   }
-  requestAnimationFrame(frame);
+  raf = requestAnimationFrame(frame);
   document.addEventListener('visibilitychange', () => {
     if (rotationMode === 'auto') rotationAnchor = undefined;
-  });
+  }, {signal});
 
   function pointAt(clientX,clientY) {
     const rect = renderer.domElement.getBoundingClientRect();
@@ -361,7 +425,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     rotationAnchor = undefined;
     manualTravel = 0;
     pinch = 0;
-  });
+  }, {signal});
   host.addEventListener('pointermove',event => {
     const old = pointers.get(event.pointerId);
     if (!old) return;
@@ -388,21 +452,21 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     const sensitivity = .24 * Math.max(.2,(view.radius-1)/2);
     view.lon -= dx * sensitivity;
     view.lat = clamp(view.lat + dy * sensitivity,-86,86);
-  });
+  }, {signal});
   function release(event) {
     pointers.delete(event.pointerId);
     pinch = 0;
   }
-  host.addEventListener('pointerup',release);
-  host.addEventListener('pointercancel',release);
-  host.addEventListener('lostpointercapture',release);
+  host.addEventListener('pointerup',release,{signal});
+  host.addEventListener('pointercancel',release,{signal});
+  host.addEventListener('lostpointercapture',release,{signal});
   host.addEventListener('wheel',event => {
     event.preventDefault();
     stop();
     framingOverview = false;
     dirty = true;
     view.radius = clamp(1+(view.radius-1)*Math.exp(event.deltaY*.001),1.08,Math.max(6,fitDistance()*1.5));
-  },{passive:false});
+  },{passive:false,signal});
   host.addEventListener('keydown',event => {
     const moves = {ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,8],ArrowDown:[0,-8]};
     const move = moves[event.key];
@@ -414,7 +478,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       event.preventDefault();
       fly([view.lon,view.lat],clamp(view.radius+(event.key === '-' ? .25 : -.25),1.08,Math.max(6,fitDistance()*1.5)),180);
     }
-  });
+  }, {signal});
 
   return {
     pointAt,outline,fly,
@@ -432,6 +496,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       dirty = true;
     },
     setCloudTexture(canvas) {
+      if (disposed) return;
       const texture = new THREE.CanvasTexture(canvas);
       texture.anisotropy = Math.min(4,renderer.capabilities.getMaxAnisotropy());
       cloudMaterial.alphaMap?.dispose();
@@ -447,7 +512,26 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       material.depthWrite = !on;
       material.needsUpdate = true;
       clouds.visible = cloudsEnabled && Boolean(cloudMaterial.alphaMap) && !on;
+      atmosphere.material.uniforms.uIntensity.value = on ? .3 : 1;
       dirty = true;
+    },
+    destroy() {
+      if (disposed) return;
+      disposed = true;
+      cancelAnimationFrame(raf);
+      lifecycle.abort();
+      resizeObserver.disconnect();
+      overlayFrames.clear();
+      stop();
+      scene.traverse(object => {
+        object.geometry?.dispose();
+        for (const mat of Array.isArray(object.material) ? object.material : object.material ? [object.material] : []) {
+          for (const key of ['map','emissiveMap','bumpMap','alphaMap']) mat[key]?.dispose();
+          mat.dispose();
+        }
+      });
+      renderer.dispose();
+      renderer.domElement.remove();
     },
     addOverlay(object, onFrame) { scene.add(object); if (onFrame) overlayFrames.set(object, onFrame); dirty = true; },
     removeOverlay(object) { scene.remove(object); overlayFrames.delete(object); dirty = true; },
