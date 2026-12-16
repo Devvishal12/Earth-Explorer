@@ -1,3 +1,4 @@
+import {mountQuakes} from './globe-quakes.js';
 import {createTerrain} from './globe-terrain.js';
 import {createEarthCoreGroup} from './globe-core.js';
 import {mountInstruments} from './globe-instruments.js';
@@ -665,19 +666,10 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       }
     };
   }
-  const arrival=makePulse(0xa6ffea,1800,.029),epicenter=makePulse(0xff925a,2300,.083);
-  let inViewport=true, nextReport=0;
-  async function refreshEpicenter(){
-    if(document.hidden||!inViewport||Date.now()<nextReport)return;
-    nextReport=Date.now()+300000;
-    try{
-      const response=await fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_hour.geojson',{signal});
-      const feed=await response.json();
-      const latest=feed.features.filter(f=>Number.isFinite(f.properties.mag)&&f.properties.time>Date.now()-3600000)
-        .sort((a,b)=>b.properties.time-a.properties.time)[0];
-      if(!disposed)epicenter.place(latest?.geometry?.coordinates);
-    }catch{if(!disposed)epicenter.place(null);}
-  }
+  const arrival=makePulse(0xa6ffea,1800,.029);
+  let inViewport=true;
+  const quakes=mountQuakes({host,scene,camera,renderer,signal,surfacePoint,surface,utcNow,invalidate:()=>{dirty=true;}});
+  function refreshEpicenter(){if(inViewport)quakes.refresh();}
   const viewport=new IntersectionObserver(([entry])=>{
     inViewport=entry.isIntersecting;
     if(inViewport){
@@ -859,7 +851,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     if (!cameraBusy() && !externalStateRows && indiaRows && !stateLabels.length) applyStateRows(indiaRows);
     if(!inViewport)return;
     arrival.tick(time);
-    epicenter.tick(time);
+    if(quakes.update(time,!translucent && !earthCore.group.visible,!reducedMotion.matches))dirty=true;
     if (!dirty) return;
     aim();
     const waiting=terrain.update(camera,view,!translucent && visualMode.value===0 && !earthCore.group.visible,time);
@@ -988,7 +980,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   }
 
   return {
-    pointAt,outline,fly,
+    pointAt,outline,fly,pickQuake:quakes.pick,
     get stateBoundariesVisible() { return stateBorders.visible; },
     setActiveCountry(id = '') {
       if(!id)arrival.place(null);

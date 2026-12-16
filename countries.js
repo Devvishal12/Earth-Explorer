@@ -453,6 +453,7 @@ try {
     if (!pointer || !event.isPrimary) return;
     pointer = undefined;
     if (tunnel?.active) { clearHover(); return; }
+    if (globe?.pickQuake(event.clientX,event.clientY,event.pointerType==='touch')) { clearHover(); return; }
     const point = globe?.pointAt(event.clientX,event.clientY);
     const region = subdivisionAt(point);
     if (region) {
