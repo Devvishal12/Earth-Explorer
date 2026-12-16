@@ -582,6 +582,59 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     animation = undefined;
   }
 
+  function makePulse(color,period,extent){
+    const ring=new THREE.Mesh(new THREE.RingGeometry(.86,1,64),
+      new THREE.MeshBasicMaterial({color,transparent:true,depthWrite:false,toneMapped:false}));
+    ring.visible=false;
+    ring.renderOrder=5;
+    scene.add(ring);
+    let start=0;
+    return {
+      place(point){
+        ring.visible=Boolean(point);
+        if(point){
+          ring.position.copy(surfacePoint(point[0],point[1]));
+          ring.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),ring.position);
+          ring.position.multiplyScalar(1.009);
+          start=performance.now();
+        }
+        dirty=true;
+      },
+      tick(time){
+        if(!ring.visible)return;
+        const t=reducedMotion.matches?0:Math.max(0,time-start)%period/period;
+        ring.scale.setScalar(.013+extent*t);
+        ring.material.opacity=.96*(1-t*t);
+        if(!reducedMotion.matches)dirty=true;
+      }
+    };
+  }
+  const arrival=makePulse(0xa6ffea,1800,.029),epicenter=makePulse(0xff925a,2300,.083);
+  let inViewport=true, nextReport=0;
+  async function refreshEpicenter(){
+    if(document.hidden||!inViewport||Date.now()<nextReport)return;
+    nextReport=Date.now()+300000;
+    try{
+      const response=await fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_hour.geojson',{signal});
+      const feed=await response.json();
+      const latest=feed.features.filter(f=>Number.isFinite(f.properties.mag)&&f.properties.time>Date.now()-3600000)
+        .sort((a,b)=>b.properties.time-a.properties.time)[0];
+      if(!disposed)epicenter.place(latest?.geometry?.coordinates);
+    }catch{if(!disposed)epicenter.place(null);}
+  }
+  const viewport=new IntersectionObserver(([entry])=>{
+    inViewport=entry.isIntersecting;
+    if(inViewport){
+      dirty=true;
+      rotationAnchor=undefined;
+      refreshEpicenter();
+    }
+  });
+  viewport.observe(host);
+  const reports=setInterval(refreshEpicenter,60000);
+  document.addEventListener('visibilitychange',refreshEpicenter,{signal});
+  reducedMotion.addEventListener('change',()=>{dirty=true;},{signal});
+
   function fly(point, radius, duration, signal, overview = false) {
     stop();
     framingOverview = overview;
@@ -589,14 +642,18 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     const [lon,lat] = point;
     const target = {lon:view.lon + (((lon-view.lon+540)%360+360)%360)-180,lat:clamp(lat,-86,86),radius};
     zoomTarget = radius;
-    if (reducedMotion.matches) {
+    const destination=signal && !overview && radius>2 ? point : null;
+    if(destination||overview||radius<1.2)arrival.place(null);
+    if (reducedMotion.matches || !inViewport) {
+      if(destination)arrival.place(destination);
       Object.assign(view,target);
       dirty = true;
       aim();
       return Promise.resolve(true);
     }
     return new Promise(done => {
-      animation = {start:performance.now(), from:{...view}, target,duration,done,signal};
+      const lift=destination ? .18+.8*Math.min(1,Math.hypot(target.lon-view.lon,target.lat-view.lat)/180) : 0;
+      animation = {start:performance.now(), from:{...view}, target,duration,done,signal,destination,lift};
     });
   }
 
@@ -633,7 +690,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   function frame(time) {
     if (disposed) return;
     raf = requestAnimationFrame(frame);
-    if (host.hidden || document.hidden || !baseReady) return;
+    if ((!inViewport && !animation) || host.hidden || document.hidden || !baseReady) return;
     const dt = lastFrameTime ? Math.min(50, time - lastFrameTime) : 16.67;
     lastFrameTime = time;
     const utcMs = utcNow();
@@ -651,16 +708,17 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     if (animation?.signal?.aborted) stop();
     if (animation) {
       rotationAnchor = undefined;
-      const {start,from,target,duration,done} = animation;
-      const t = clamp((time-start)/duration,0,1);
-      const eased = 1 - Math.pow(1 - t,3);
+      const {start,from,target,duration,done,destination,lift} = animation;
+      const t = !inViewport || reducedMotion.matches ? 1 : clamp((time-start)/duration,0,1);
+      const eased = destination ? t*t*(3-2*t) : 1 - Math.pow(1 - t,3);
       zoomTarget = target.radius;
       view.lon = THREE.MathUtils.lerp(from.lon,target.lon,eased);
       view.lat = THREE.MathUtils.lerp(from.lat,target.lat,eased);
-      view.radius = Math.exp(THREE.MathUtils.lerp(Math.log(from.radius),Math.log(target.radius),eased));
+      view.radius = Math.exp(THREE.MathUtils.lerp(Math.log(from.radius),Math.log(target.radius),eased))+lift*Math.sin(Math.PI*eased);
       dirty = true;
       if (t >= 1) {
         animation = undefined;
+        if(destination)arrival.place(destination);
         done(true);
       }
     } else if (!spinning) {
@@ -734,6 +792,9 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     }
     if (!externalStateRows && !indiaRows && !indiaTried) ensureIndiaStates();
     if (!externalStateRows && indiaRows && !stateLabels.length) applyStateRows(indiaRows);
+    if(!inViewport)return;
+    arrival.tick(time);
+    epicenter.tick(time);
     if (!dirty) return;
     aim();
     const stateReveal = externalStateRows
@@ -854,6 +915,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     pointAt,outline,fly,
     get stateBoundariesVisible() { return stateBorders.visible; },
     setActiveCountry(id = '') {
+      if(!id)arrival.place(null);
       activeCountryId = id || '';
       dirty = true;
     },
@@ -913,6 +975,8 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       disposed = true;
       cancelAnimationFrame(raf);
       clearTimeout(detailTimer);
+      viewport.disconnect();
+      clearInterval(reports);
       lifecycle.abort();
       resizeObserver.disconnect();
       overlayFrames.clear();

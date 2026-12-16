@@ -68,7 +68,7 @@
   font-size:.9rem;
   font-weight:680;
   text-decoration:none;
-  transition:background .2s,color .2s;
+  transition:none;
 }
 .dashboard-actions .dashboard-primary {background:#a1e8d0;color:#082924;border-color:#a1e8d0}
 .dashboard-actions a span {font-family:system-ui,sans-serif}
@@ -123,7 +123,7 @@
   background:#102433;
   border:1px solid #789ca252;
   border-radius:16px;
-  transition:border-color .25s,box-shadow .25s;
+  transition:none;
 }
 #earth-cards .tile:first-child {grid-column:span 2}
 #earth-cards .tile img,
@@ -147,7 +147,7 @@
   border-radius:50%;
   background:#102031a6;
   font:1rem system-ui,sans-serif;
-  transition:background .25s,color .25s;
+  transition:none;
 }
 #earth-cards .tile-copy {padding:18px}
 #earth-cards .tile h3 {
@@ -199,7 +199,7 @@
 .atlas-home .atlas-bar nav a:last-child,
 .dashboard-actions a {
   box-shadow:inset 0 1px 0 #ffffff26,0 4px 0 #071621,0 9px 16px #0005;
-  transition:translate .15s ease,box-shadow .15s ease,background .2s ease,color .2s ease;
+  transition:transform .15s ease;
 }
 .dashboard-actions a.dashboard-primary {
   background:linear-gradient(180deg,#c3f5e3,#8cdbc2);
@@ -341,7 +341,7 @@
   box-shadow:none;
   font-size:.82rem;
   font-weight:550;
-  transition:background-color .18s,color .18s,border-color .18s;
+  transition:none;
 }
 .atlas-home .destination-chips .destination-random {
   background:color-mix(in srgb,var(--accent) 10%,var(--surface));
@@ -358,7 +358,7 @@
   border:1px solid var(--site-card-border);border-radius:var(--site-radius);
   background:var(--surface);color:var(--ink);text-decoration:none;
   box-shadow:calc(var(--site-shadow-size) * var(--site-shadow-x,1)) calc(var(--site-shadow-size) * var(--site-shadow-y,1)) var(--site-shadow-blur,0px) var(--site-shadow-color);
-  transition:border-color .18s,background-color .18s,translate .18s;
+  transition:transform .18s;
 }
 .dashboard-weather:is(:hover,:focus-visible) {
   border-color:var(--accent);background:var(--active-surface);translate:-1px -1px;
@@ -574,4 +574,33 @@
   & .photo-hero .dashboard-primary {background:var(--site-button);color:var(--site-button-text);border-color:var(--site-card-border)}
   & .photo-hero .dashboard-primary:hover {background:var(--site-button-hover)}
   & .epoch-stage {background:var(--epoch-panel,var(--surface));border:1px solid var(--site-card-border);color:var(--ink)}
+}
+
+.field-readings strong {font-variant-numeric:tabular-nums}
+.field-readings .live-number,.field-readings .live-number span {color:inherit;font:inherit}
+.live-number {position:relative;display:inline-block;vertical-align:bottom;overflow:hidden}
+.live-number > span {display:block}
+.live-number .live-previous {position:absolute;inset:0;pointer-events:none}
+.epoch-stage figure {position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr)}
+.epoch-stage #epoch-art,.epoch-previous {grid-area:1/1;width:100%;height:auto}
+.epoch-previous {opacity:0;pointer-events:none}
+.featured-story figure {position:relative}
+.story-lock {display:none}
+@media (hover:hover) and (pointer:fine) {
+  .story-lock {
+    display:block;position:absolute;left:16px;top:16px;max-width:calc(100% - 32px);
+    padding:9px 13px;background:#041525eb;border:1px solid #ffffff52;border-radius:8px;
+    color:#f1fcff;font:500 .75rem/1.5 ui-monospace,monospace;letter-spacing:.03em;
+    pointer-events:none;opacity:0;transform:translateY(-6px) scale(.97);transform-origin:left top;
+    transition:transform 190ms cubic-bezier(.2,.85,.3,1.2),opacity 150ms
+  }
+  .story-lock::before {content:'⌖';margin-right:8px;color:#a6ffea}
+  .featured-story:is(:hover,:focus-within) .story-lock {opacity:1;transform:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  .atlas-home #epoch-ticks button {transition:transform 220ms cubic-bezier(.2,.9,.3,1.4)}
+  .atlas-home #epoch-ticks button[aria-pressed=true] {transform:scale(1.09)}
+}
+@media(prefers-reduced-motion:reduce){
+  .atlas-home *, .atlas-home *::before, .atlas-home *::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
