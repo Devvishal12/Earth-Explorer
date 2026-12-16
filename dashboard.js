@@ -52,7 +52,7 @@ function countryDetail(country) {
 
 function closePreview(restoreFocus = true) {
   selection++;
-  globeReady.then(globe=>globe?.clearTarget());
+  globeReady.then(globe=>globe?.clearTarget(restoreFocus));
   preview.hidden = true;
   if (restoreFocus) returnFocus?.focus({preventScroll:true});
 }
@@ -522,7 +522,7 @@ async function startEarth() {
   autoButton.addEventListener('click', () => setAutoRotate(!autoRotate));
   resetButton.addEventListener('click', () => {
     closePreview(false);
-    flyToView(initialYaw,0,3.55);
+    flyToView(initialYaw,0,3.55,true);
   });
   resize();
   earth.closest('.hero-visual').classList.add('earth-rendered');
@@ -555,14 +555,20 @@ async function startEarth() {
     updateMotion();
   });
   setAutoRotate(autoRotate);
+  let previousView;
   return {flyTo([lon,lat],place=false) {
+    previousView ??= [planet.rotation.y,planet.rotation.x,camera.position.z];
     setAutoRotate(false);
     mark(destinationRing,null);
     const id=selection;
     return flyToView(-lon*radians,lat*radians,place ? 1.58 : 2.66,true).then(()=>{
       if(id===selection&&!contextLost)mark(destinationRing,[lon,lat]);
     });
-  },clearTarget(){mark(destinationRing,null);},quake(point){
+  },clearTarget(restore){
+    mark(destinationRing,null);
+    if(restore && previousView && !contextLost)flyToView(...previousView,true);
+    previousView=undefined;
+  },quake(point){
     mark(quakeRing,point);
   }};
 }

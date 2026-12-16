@@ -3,7 +3,7 @@ import {mountGlobeClouds} from './globe-clouds.js';
 import {mountGlobeClock} from './globe-clock.js';
 import {countryCapitalDestinations,discoverCountryLandmarks} from './country-landmarks.js';
 import {createOrbitalGlobe} from './orbital-globe.js';
-import {flyToSurface, returnToOrbit} from './surface-flight.js';
+import {flyToSurface, returnToOrbit, zoomOutToOrbit} from './surface-flight.js';
 import {findPlaceCountry,getCountryRegions,getPlaceData} from './place-data.js';
 import {renderOverview, showGeographyPhoto} from './country-overview.js';
 
@@ -464,8 +464,8 @@ try {
     if (country) showCountry(country);
   });
   flyButton.addEventListener('click', () => flyToCountryLandmark());
-  document.querySelector('#surface-back').addEventListener('click', () => {
-    returnToOrbit();
+  document.querySelector('#surface-back').addEventListener('click', async () => {
+    if(!await zoomOutToOrbit())return;
     if (active) globe?.fly(active.center,2.25,750,pending.signal);
     else globe?.overview();
   });

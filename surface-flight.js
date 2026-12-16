@@ -203,7 +203,31 @@ export async function flyToSurface(country, globe, destination, signal) {
   else map.flyTo(mapCenter,mapZoom,{duration:3.1});
 }
 
+let departure;
+export async function zoomOutToOrbit() {
+  if(departure)return false;
+  if(map && !stage.hidden && !reducedMotion.matches){
+    const version=flightVersion;
+    map.stop();
+    map.closePopup();
+    canvas.hidden=false;
+    const zoom=map.getZoom();
+    if(zoom>4)map.flyTo(map.getCenter(),Math.max(4,zoom-8),{duration:.9});
+    departure=stage.animate([
+      {opacity:1,transform:'scale(1)',offset:0},
+      {opacity:1,transform:'scale(1)',offset:.58},
+      {opacity:0,transform:'scale(.91)',offset:1}
+    ],{duration:960,fill:'forwards',easing:'ease-in-out'});
+    await departure.finished.catch(()=>{});
+    if(version!==flightVersion)return false;
+  }
+  returnToOrbit();
+  return true;
+}
+
 export function returnToOrbit() {
+  departure?.cancel();
+  departure=undefined;
   flightVersion++;
   destinationRequest?.abort();
   if (cityLandmarks) map.removeLayer(cityLandmarks);
