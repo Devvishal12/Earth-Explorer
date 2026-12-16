@@ -155,6 +155,59 @@ function dispose(root){
   root.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});
 }
 
+function radarDock(label,slider,play,latest,signal){
+  const stage=document.getElementById('globe');
+  const dock=document.createElement('section');
+  dock.className='radar-dock';
+  dock.setAttribute('aria-label','Weather radar playback');
+  dock.innerHTML=`<style>
+    #globe .radar-dock{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:12px;padding:11px 15px;border:1px solid #65e8fa80;border-radius:19px;background:#071723ef;color:#edfaff;font:600 13px/1.3 system-ui;box-shadow:0 6px 24px #0004;white-space:nowrap}
+    #globe:has(#surface-stage:not([hidden])) .radar-dock{display:none}
+    #globe .radar-dock button{background:#122e40;border:1px solid #78e4f550;border-radius:24px;color:inherit;box-shadow:none;min-width:36px;height:36px;padding:0 9px;cursor:pointer;font:inherit}
+    #globe .radar-dock button:is(:hover,[aria-pressed=true]){background:#15566c;border-color:#88f6ff}
+    #globe .radar-dock button:disabled{opacity:.52;cursor:wait}
+    #globe .radar-dock output{font:600 12px/1.35 ui-monospace,monospace;max-width:125px;white-space:normal}
+    #globe .radar-dock input{width:130px;min-width:65px;accent-color:#ffcf54;cursor:pointer;margin:0}
+    .radar-dock .radar-key{display:flex;align-items:center;gap:7px}
+    .radar-key i{width:66px;height:7px;border-radius:10px;background:linear-gradient(90deg,#69c6ff,#48e794,#ffe05b,#ff5345,#f1aaff)}
+    button.radar-key i{background:linear-gradient(90deg,#38bdf8,#2ed4bf,#facc24,#fa7085)}
+    #globe .radar-dock svg{width:20px;stroke:#81f6ff;fill:none;stroke-width:1.7;stroke-linecap:round}
+    @media(max-width:1360px){#globe .radar-dock{left:auto;right:16px;transform:none}}
+    @media(max-width:1030px){
+      #globe .radar-dock{left:50%;right:auto;transform:translateX(-50%);width:min(480px,calc(100% - 24px));box-sizing:border-box;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:6px 10px;padding:9px 12px}
+      #globe .radar-dock svg{display:none}
+      #globe .radar-dock input{width:100%;min-width:0}
+      #globe .radar-dock output{max-width:102px;font-size:11px}
+      #globe .radar-dock .radar-key{font-size:12px;justify-self:center}
+      .radar-key i{width:38px}
+      #globe .radar-dock span.radar-key{grid-column:1/3}
+      #globe .radar-dock button.radar-key{grid-column:3}
+      #globe:has(.radar-dock):has(#surface-stage[hidden]) #globe-controls{bottom:calc(126px + env(safe-area-inset-bottom));max-height:calc(100dvh - 202px);box-sizing:border-box}
+      #globe:has(.radar-dock) .globe-controls-body{max-height:max(60px,calc(100dvh - 270px))}
+    }
+  </style><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15a5 5 0 1 1 1-10 7 7 0 0 1 13 4 3 3 0 0 1-1 6M10 13l-2 6m7-6-2 7m5-2-1 4"/></svg>
+  <span class="radar-key" title="Rain intensity · light to heavy">Rain<i></i></span>
+  <button type="button" class="radar-key" title="Live wind · blue to pink · 18, 35 and 55 km/h thresholds">Wind<i></i></button>
+  <button type="button" aria-label="Close radar" title="Close radar">×</button>`;
+  const rain=dock.querySelector('span'),wind=dock.querySelector('button');
+  const toggle=document.querySelector('.earth-overlays .tool-row button:last-child');
+  const sync=()=>wind.setAttribute('aria-pressed',toggle.getAttribute('aria-pressed'));
+  const observer=new MutationObserver(sync);
+  observer.observe(toggle,{attributes:true,attributeFilter:['aria-pressed']});
+  sync();
+  wind.onclick=()=>toggle.click();
+  const radar=document.querySelector('[data-mode="3"]');
+  dock.lastElementChild.onclick=()=>{radar.click();radar.focus({preventScroll:true});};
+  latest.setAttribute('aria-label','Load latest radar frames');
+  latest.title='Load latest radar frames';
+  latest.textContent='↻';
+  slider.setAttribute('aria-label','Recent radar frames');
+  rain.before(label,play,slider);
+  dock.insertBefore(latest,rain);
+  stage.append(dock);
+  signal.addEventListener('abort',()=>{observer.disconnect();dock.remove();},{once:true});
+}
+
 function mountTimeline(panel,mode,signal,now,scene,invalidate,setSun,weather){
   panel.innerHTML=`<output>Loading…</output><input aria-label="Playback time" type="range" min="0" disabled><div class="tool-row"><button type="button" disabled>Play</button><button type="button">Latest</button></div><small></small>`;
   const [label,slider,play,latest,note]=panel.querySelectorAll('output,input,button,small');
@@ -175,11 +228,23 @@ function mountTimeline(panel,mode,signal,now,scene,invalidate,setSun,weather){
     scene.add(overlay);
     }
   }
-  function pause(){clearInterval(timer);timer=null;play.textContent='Play';}
+  function playback(playing){
+    if(mode!==3){play.textContent=playing?'Pause':'Play';return;}
+    play.textContent=playing?'Ⅱ':'▶';
+    play.title=playing?'Pause radar playback':'Animate recent radar frames';
+    play.setAttribute('aria-label',play.title);
+  }
+  if(mode===3){
+    radarDock(label,slider,play,latest,signal);
+    playback(false);
+  }
+  function pause(){clearInterval(timer);timer=null;playback(false);}
   function render(){
     const frame=frames[+slider.value];
     if(!frame)return;
-    label.textContent=stamp(frame.time);
+    label.textContent=mode===3?stamp(frame.time).slice(6):stamp(frame.time);
+    label.title=stamp(frame.time);
+    slider.setAttribute('aria-valuetext',label.title);
     if(mode===2)setSun(frame.time);
     if(mode===3){
       ctx.clearRect(0,0,1024,512);
@@ -274,7 +339,7 @@ function mountTimeline(panel,mode,signal,now,scene,invalidate,setSun,weather){
   slider.oninput=()=>{pause();render();};
   play.onclick=()=>{
     if(timer)return pause();
-    play.textContent='Pause';
+    playback(true);
     timer=setInterval(()=>{slider.value=(+slider.value+1)%frames.length;render();},mode===2?120:950);
   };
   latest.onclick=()=>{pause();load();};
