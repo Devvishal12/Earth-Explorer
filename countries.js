@@ -483,28 +483,27 @@ try {
   const gps=document.createElement('div');
   gps.innerHTML=`<div style="display:flex;gap:6px;flex-wrap:wrap">
     <button type="button" class="country-fly" style="margin:0;flex:1">◎ My location</button>
-    <button type="button" class="country-fly" style="margin:0;flex:1">Live tracking</button>
     </div><small role="status" style="display:block;margin:6px 0 10px"></small>`;
   searchForm.after(gps);
-  const [locate,track]=gps.querySelectorAll('button');
+  const locate=gps.querySelector('button');
   const message=gps.querySelector('small');
-  const hint='My location centers open radar. Live tracking follows you on the map.';
+  const hint='Center the map or open radar on your current location.';
   message.textContent=hint;
   let locating;
   function cancelLookup(){
     locating?.abort();
     locating=null;
-    locate.disabled=track.disabled=false;
+    locate.disabled=false;
     message.textContent=hint;
   }
-  function locateDevice(live){
+  function locateDevice(){
     if(!navigator.geolocation){
       message.textContent='Location unavailable. Use HTTPS and allow location access.';
       return;
     }
     const lookup=locating=new AbortController();
-    const radar=!live && document.querySelector('.radar-dock');
-    locate.disabled=track.disabled=true;
+    const radar=document.querySelector('.radar-dock');
+    locate.disabled=true;
     message.textContent='Finding your location…';
     navigator.geolocation.getCurrentPosition(async position=>{
       if(lookup.signal.aborted)return;
@@ -524,7 +523,7 @@ try {
         return;
       }
       try{
-        const shown=await flyToSurface({center:point},globe,{name:'My location',point,position,live},request.signal);
+        const shown=await flyToSurface({center:point},globe,{name:'My location',point,position},request.signal);
         if(!shown && !request.signal.aborted)message.textContent='Location map unavailable. Please retry.';
       }catch{
         if(!request.signal.aborted)message.textContent='Unable to open location map.';
@@ -536,8 +535,7 @@ try {
         error.code===3?'Location timed out. Please retry.':'Turn on device location and try again.';
     },{enableHighAccuracy:true,timeout:15000,maximumAge:10000});
   }
-  locate.onclick=()=>locateDevice(false);
-  track.onclick=()=>locateDevice(true);
+  locate.onclick=locateDevice;
   window.addEventListener('pagehide',cancelLookup);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelLookup();});
   document.addEventListener('pointerdown',event=>{

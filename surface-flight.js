@@ -158,56 +158,14 @@ terrain.addEventListener('click', () => {
 
 function showLocation(target,signal){
   const L=window.L;
-  const controls=caption.parentElement;
-  const action=document.createElement('button');
-  action.type='button';
-  controls.insertBefore(action,terrain);
   const at=[target.position.coords.latitude,target.position.coords.longitude];
   const radius=L.circle(at,{radius:target.position.coords.accuracy,color:'#278bff',weight:1,fillOpacity:.13,interactive:false}).addTo(map);
   const dot=L.circleMarker(at,{radius:8,color:'#fff',weight:3,fillColor:'#1674ff',fillOpacity:1,interactive:false}).addTo(map);
-  let watch=null,sequence=0,last=target.position;
-  function describe(prefix){
-    caption.textContent=prefix+' · ±'+Math.round(last.coords.accuracy)+' m · '+new Date(last.timestamp).toLocaleTimeString();
-  }
-  function stop(){
-    sequence++;
-    if(watch!==null)navigator.geolocation.clearWatch(watch);
-    watch=null;
-    action.textContent='Live tracking';
-    describe('Last position');
-  }
-  function start(){
-    const id=++sequence;
-    action.textContent='Stop tracking';
-    describe('Live location');
-    watch=navigator.geolocation.watchPosition(position=>{
-      if(signal.aborted||id!==sequence||departure)return;
-      last=position;
-      const {latitude,longitude,accuracy}=position.coords;
-      const next=L.latLng(latitude,longitude);
-      dot.setLatLng(next);
-      radius.setLatLng(next).setRadius(accuracy);
-      describe('Live location');
-      if(map.getCenter().distanceTo(next)>Math.max(5,accuracy*.25))
-        map.panTo(next,{animate:!reducedMotion.matches,duration:.45});
-    },error=>{
-      if(id!==sequence)return;
-      if(error.code===1)stop();
-      describe(error.code===1?'Permission denied · Last fix':'Waiting for GPS · Last fix');
-    },{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
-  }
-  action.onclick=()=>watch===null?start():stop();
-  const suspend=()=>{if(document.hidden && watch!==null)stop();};
-  document.addEventListener('visibilitychange',suspend,{signal});
-  window.addEventListener('pagehide',stop,{signal});
+  caption.textContent='My location · ±'+Math.round(target.position.coords.accuracy)+' m · '+new Date(target.position.timestamp).toLocaleTimeString();
   signal.addEventListener('abort',()=>{
-    stop();
-    action.remove();
     radius.remove();
     dot.remove();
   },{once:true});
-  if(target.live && !document.hidden)start();
-  else {action.textContent='Live tracking';describe('My location');}
 }
 
 export async function flyToSurface(country, globe, destination, signal) {
