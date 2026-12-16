@@ -263,7 +263,7 @@ async function startEarth() {
   let autoRotate = !reducedMotion.matches;
   let pointer;
   let hovering;
-  let flight;
+  let flight, cloudLayer;
   let dirty = true;
   let lastCoordinates = 0;
   const clamp = THREE.MathUtils.clamp;
@@ -321,6 +321,9 @@ async function startEarth() {
       planet.rotation.x = THREE.MathUtils.lerp(planet.rotation.x, pitch, factor);
       camera.position.z = THREE.MathUtils.lerp(camera.position.z, distance, factor);
     }
+    if(cloudLayer && !reducedMotion.matches){
+      cloudLayer.rotation.y=(cloudLayer.rotation.y+delta*.000009)%(2*Math.PI);
+    }
     if (dirty || autoRotate || isMoving() || pulsing()) {
       pulse(destinationRing,time,1800,.037);
       pulse(quakeRing,time,2300,.093);
@@ -340,7 +343,7 @@ async function startEarth() {
   }
 
   function pulsing(){
-    return !reducedMotion.matches && (destinationRing.visible || quakeRing.visible);
+    return !reducedMotion.matches && Boolean(cloudLayer || destinationRing.visible || quakeRing.visible);
   }
 
   function updateMotion() {
@@ -535,6 +538,7 @@ async function startEarth() {
       alphaMap,transparent:true,depthWrite:false,opacity:.73
     }));
     clouds.scale.setScalar(1.008);
+    cloudLayer=clouds;
     planet.add(clouds);
     dirty=true;
     updateMotion();

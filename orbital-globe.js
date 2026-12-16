@@ -220,6 +220,8 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   });
   const clouds = new THREE.Mesh(cloudGeometry,cloudMaterial);
   let cloudsEnabled = true;
+  let cloudHistory = false;
+  const cloudPhase = {value:-1};
   let translucent = false;
   const overlayFrames = new Map();
   clouds.visible = true;
@@ -228,6 +230,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   const sun = new THREE.DirectionalLight('#fffaf2', 2.2);
   scene.add(sun);
   cloudMaterial.onBeforeCompile = (shader) => {
+    shader.uniforms.cloudPhase = cloudPhase;
     shader.uniforms.cloudSunDir = { value: sun.position };
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vCloudWorldPos;')
@@ -238,11 +241,24 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        '#include <common>\nuniform vec3 cloudSunDir;\nvarying vec3 vCloudWorldPos;',
+        '#include <common>\nuniform vec3 cloudSunDir;\nuniform float cloudPhase;\nvarying vec3 vCloudWorldPos;',
       )
       .replace(
         '#include <alphamap_fragment>',
-        `#include <alphamap_fragment>
+        `// Crossfade two short passes to keep the NOAA field geographically anchored.
+        if (cloudPhase < 0.0) {
+          diffuseColor.a *= texture2D(alphaMap, vAlphaMapUv).g;
+        } else {
+          float a = cloudPhase;
+          float b = fract(a + 0.5);
+          vec2 drift = vec2(0.0036 * sin(3.141593 * vAlphaMapUv.y), 0.0);
+          vec2 uvA = vAlphaMapUv - drift * (a - 0.5);
+          vec2 uvB = vAlphaMapUv - drift * (b - 0.5);
+          uvA.x = fract(uvA.x);
+          uvB.x = fract(uvB.x);
+          diffuseColor.a *= mix(texture2D(alphaMap, uvA).g, texture2D(alphaMap, uvB).g,
+                                abs(2.0 * a - 1.0));
+        }
         float cloudSun = dot(normalize(vCloudWorldPos), normalize(cloudSunDir));
         diffuseColor.a *= mix(0.28, 1.0, smoothstep(-0.24, 0.18, cloudSun));`,
       )
@@ -267,7 +283,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
         vec3 ground = diffuseColor.rgb;
         float water = smoothstep(0.025, 0.16, ground.b - ground.r) *
           (1.0 - smoothstep(0.12, 0.34, ground.r));
-        vec3 naturalColor = mix(ground, ground * vec3(0.48, 0.49, 0.77), water);
+        vec3 naturalColor = mix(ground, ground * vec3(0.45, 0.62, 0.92), water);
 
         // Mode 1: Black Marble (Night Lights)
         vec3 nightBase = mix(ground * vec3(0.12, 0.15, 0.24), ground * vec3(0.05, 0.08, 0.18), water);
@@ -326,7 +342,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
         float fresnel=pow(clamp(1.0-abs(dot(normalize(vNormal),normalize(vView))),0.0,1.0),3.2);
         float daylight=smoothstep(-0.28,0.42,vSun);
         vec3 sky=mix(vec3(0.10,0.26,0.58),vec3(0.48,0.72,1.0),daylight);
-        float alpha=fresnel*mix(0.035,0.52,daylight)*uIntensity;
+        float alpha=fresnel*mix(0.035,0.62,daylight)*uIntensity;
         gl_FragColor=vec4(sky,alpha);
       }`,
   }));
@@ -771,8 +787,15 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       }
     }
     if ((!spinPreview && !manualPreview) || dirty) updateSunlight(utcMs);
-    if (clouds.visible && cloudMaterial.alphaMap === fallbackClouds && !reducedMotion.matches) {
-      clouds.rotation.y = (time * .000012) % (Math.PI * 2);
+    if (clouds.visible && !cloudHistory && !reducedMotion.matches) {
+      if (cloudMaterial.alphaMap === fallbackClouds) {
+        clouds.rotation.y = (clouds.rotation.y + dt * .000009) % (Math.PI * 2);
+      } else {
+        cloudPhase.value = (Math.max(0,cloudPhase.value) + dt / 3200) % 1;
+      }
+      dirty = true;
+    } else if (cloudPhase.value >= 0) {
+      cloudPhase.value = -1;
       dirty = true;
     }
     if (overlayFrames.size) {
@@ -955,6 +978,10 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     setStateBoundaries(rows = []) {
       externalStateRows = rows.length > 0;
       applyStateRows(rows.length ? rows : indiaRows || []);
+    },
+    setCloudHistory(active) {
+      cloudHistory=active;
+      dirty=true;
     },
     setCloudVisibility(enabled) {
       cloudsEnabled = enabled;

@@ -143,6 +143,7 @@ export function mountGlobeClouds(globe, now) {
     pause();
     clearTimeout(scrubbing);
     historyOpen = false;
+    globe.setCloudHistory(false);
     timeline.hidden = true;
     timelineToggle.setAttribute('aria-expanded','false');
     if (liveTexture) globe.setCloudTexture(liveTexture);
@@ -155,6 +156,7 @@ export function mountGlobeClouds(globe, now) {
     if (historyOpen) return backToLive();
     const session = ++generation;
     historyOpen = true;
+    globe.setCloudHistory(true);
     timeline.hidden = false;
     timelineToggle.setAttribute('aria-expanded','true');
     enabled = true;
