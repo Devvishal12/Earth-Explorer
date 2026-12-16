@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.min.js';
 
-const hours={hour:1,day:24,week:168};
+const dayMs=86400000;
 const palette=['#ffcf52','#ff8736','#ff465c','#e982ff'];
 const band=m=>m>=6?3:m>=4.5?2:m>=3?1:0;
 const size=m=>8+2*T.MathUtils.clamp(m,0,8);
@@ -21,7 +21,7 @@ export function mountQuakes({host,scene,camera,renderer,signal,surfacePoint,surf
     .quake-card nav{display:flex;align-items:center;gap:6px;margin-top:8px}
     #globe:has(#surface-stage:not([hidden])) .quake-card{display:none}
   </style><label>Earthquakes · USGS<select aria-label="Earthquake time range">
-    <option value="hour">1 hour</option><option value="day" selected>24 hours</option><option value="week">7 days</option><option value="off">Off</option>
+    <option value="day" selected>24 hours</option><option value="off">Off</option>
   </select></label><small role="status"></small><small>Magnitude · ${['<3','3–4.4','4.5–5.9','6+'].map((v,i)=>`<i style="background:${palette[i]}"></i>${v}`).join(' ')}</small>`;
   control.className='quake-tools';
   document.getElementById('core-tunnel-toggle').before(control);
@@ -38,14 +38,15 @@ export function mountQuakes({host,scene,camera,renderer,signal,surfacePoint,surf
   const uniforms={radius:{value:1},pixelRatio:{value:renderer.getPixelRatio()},phase:{value:0}};
   const material=new T.ShaderMaterial({
     uniforms,transparent:true,depthWrite:false,depthTest:false,toneMapped:false,
-    vertexShader:`attribute float diameter;attribute vec3 tint;attribute float latest;
+    vertexShader:`attribute float diameter;attribute vec3 tint;attribute float delay;
       uniform float radius,pixelRatio,phase;varying vec3 rgb;varying float pulse;
       void main(){
         vec3 p=position*radius;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
         if(dot(cameraPosition-p,position)<=0.)gl_Position=vec4(2.,2.,2.,1.);
-        gl_PointSize=(diameter+latest*phase*9.)*pixelRatio;
-        rgb=tint;pulse=latest*phase;
+        pulse=phase<0.?0.:fract(phase+delay);
+        gl_PointSize=(diameter+pulse*7.)*pixelRatio;
+        rgb=tint;
       }`,
     fragmentShader:`varying vec3 rgb;varying float pulse;
       void main(){
@@ -64,34 +65,34 @@ export function mountQuakes({host,scene,camera,renderer,signal,surfacePoint,surf
   let events=[],request,next=0;
   function populate(rows){
     events=rows;
-    const positions=[],colors=[],sizes=[],latest=[];
+    const positions=[],colors=[],sizes=[],delay=[];
     for(const [i,event] of rows.entries()){
       event.point.toArray(positions,positions.length);
       new T.Color(palette[band(event.mag)]).toArray(colors,colors.length);
       sizes.push(size(event.mag));
-      latest.push(i===0?1:0);
+      delay.push((i*.618034)%1);
     }
     const geometry=new T.BufferGeometry();
-    for(const [name,array,n] of [['position',positions,3],['tint',colors,3],['diameter',sizes,1],['latest',latest,1]])
+    for(const [name,array,n] of [['position',positions,3],['tint',colors,3],['diameter',sizes,1],['delay',delay,1]])
       geometry.setAttribute(name,new T.Float32BufferAttribute(array,n));
     points.geometry.dispose();
     points.geometry=geometry;
     invalidate();
   }
   async function refresh(){
-    const range=select.value;
-    if(!hours[range]||document.hidden||host.hidden||Date.now()<next)return;
-    next=Date.now()+300000;
+    const enabled=select.value==='day';
+    if(!enabled||document.hidden||host.hidden||Date.now()<next)return;
+    next=Date.now()+dayMs;
     request?.abort();
     const current=request=new AbortController();
     if(!events.length)status.textContent='Loading USGS events…';
     try{
-      const res=await fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_'+range+'.geojson',
+      const res=await fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson',
         {signal:AbortSignal.any([current.signal,signal,AbortSignal.timeout(18000)])});
       if(!res.ok)throw Error();
       const feed=await res.json();
       if(current!==request||signal.aborted||current.signal.aborted)return;
-      const now=utcNow(),start=now-hours[range]*3600000;
+      const now=utcNow(),start=now-dayMs;
       const rows=[];
       for(const {properties:p,geometry} of feed.features){
         const [lon,lat,depth]=geometry?.coordinates||[];
@@ -99,7 +100,7 @@ export function mountQuakes({host,scene,camera,renderer,signal,surfacePoint,surf
         rows.push({...p,depth,lat,lon,point:surfacePoint(lon,lat)});
       }
       populate(rows.sort((a,b)=>b.time-a.time));
-      status.textContent=rows.length+' worldwide · Tap a ring for details';
+      status.textContent=rows.length+' worldwide · Updated daily · Tap a ring for details';
     }catch{
       if(current!==request||signal.aborted||current.signal.aborted)return;
       next=Date.now()+60000;
@@ -146,7 +147,7 @@ export function mountQuakes({host,scene,camera,renderer,signal,surfacePoint,surf
   return {pick,refresh,update(time,enabled,motion){
     points.visible=enabled&&events.length>0;
     uniforms.radius.value=surface.radius;
-    uniforms.phase.value=motion?(time%2300)/2300:0;
+    uniforms.phase.value=motion?(time%2300)/2300:-1;
     return points.visible&&motion;
   }};
 }
