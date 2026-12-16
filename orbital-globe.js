@@ -35,7 +35,7 @@ function starField() {
   }));
 }
 
-function boundaryGeometry(polygons, radius) {
+function boundaryGeometry(polygons, radius, maxStep = .8 * radians) {
   const vertices = [];
   for (const polygon of polygons) {
     for (const ring of polygon) {
@@ -43,7 +43,7 @@ function boundaryGeometry(polygons, radius) {
       for (let i = 1; i < points.length; i++) {
         const a = points[i - 1];
         const b = points[i];
-        const steps = Math.max(1, Math.ceil(a.angleTo(b) / (.8 * radians)));
+        const steps = Math.max(1, Math.ceil(a.angleTo(b) / maxStep));
         let previous = a;
         for (let j = 1; j <= steps; j++) {
           const next = a.clone().lerp(b, j / steps).normalize().multiplyScalar(radius);
@@ -282,6 +282,12 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   const border = new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:'#b6f7ff'}));
   border.visible = false;
   scene.add(border);
+  const worldBorders = new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({
+    color:'#dff4ff', transparent:true, opacity:.32, depthWrite:false, toneMapped:false,
+  }));
+  worldBorders.visible = false;
+  worldBorders.renderOrder = 1;
+  scene.add(worldBorders);
   const stateBorders = new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({
     color:'#f4e9c8', transparent:true, depthWrite:false, toneMapped:false,
   }));
@@ -355,7 +361,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       .then(response => { if (!response.ok) throw new Error('India states unavailable'); return response.json(); })
       .then(rows => {
         indiaRows = rows;
-        if (!externalStateRows && nearIndia() && view.radius < 2.05) applyStateRows(rows);
+        if (!externalStateRows) applyStateRows(rows);
       })
       .catch(() => {});
   }
@@ -572,12 +578,13 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
         dirty = true;
       }
     }
-    if (!externalStateRows && !indiaRows && !indiaTried && view.radius < 2.05 && nearIndia()) ensureIndiaStates();
-    if (!externalStateRows && indiaRows && !stateLabels.length && view.radius < 2.05 && nearIndia()) applyStateRows(indiaRows);
+    if (!externalStateRows && !indiaRows && !indiaTried) ensureIndiaStates();
+    if (!externalStateRows && indiaRows && !stateLabels.length) applyStateRows(indiaRows);
     if (!dirty) return;
     aim();
-    const stateOpacity = 1 - THREE.MathUtils.smoothstep(view.radius,1.8,1.95);
-    stateBorders.visible = stateOpacity > .001 && Boolean(stateBorders.geometry.getAttribute('position')?.count);
+    const stateReveal = 1 - THREE.MathUtils.smoothstep(view.radius,1.8,5.5);
+    const stateOpacity = .18 + .82 * stateReveal * stateReveal * stateReveal;
+    stateBorders.visible = Boolean(stateBorders.geometry.getAttribute('position')?.count);
     stateBorders.material.opacity = stateOpacity * .82;
     updateStateLabels(stateOpacity);
     renderer.render(scene,camera);
@@ -687,9 +694,17 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   return {
     pointAt,outline,fly,
     get stateBoundariesVisible() { return stateBorders.visible; },
+    setWorldBorders(countries = []) {
+      worldBorders.geometry.dispose();
+      worldBorders.geometry = countries.length
+        ? boundaryGeometry(countries.flatMap(country => country.polygons.map(([, polygon]) => polygon)),1.0012,1.4 * radians)
+        : new THREE.BufferGeometry();
+      worldBorders.visible = Boolean(worldBorders.geometry.getAttribute('position')?.count);
+      dirty = true;
+    },
     setStateBoundaries(rows = []) {
       externalStateRows = rows.length > 0;
-      applyStateRows(rows.length ? rows : indiaRows && nearIndia() && view.radius < 2.05 ? indiaRows : []);
+      applyStateRows(rows.length ? rows : indiaRows || []);
     },
     setCloudVisibility(enabled) {
       cloudsEnabled = enabled;

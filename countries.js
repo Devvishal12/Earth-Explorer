@@ -394,6 +394,7 @@ async function loadCountryBoundaries() {
 
 try {
   const countries = await loadCountryBoundaries();
+  globe?.setWorldBorders(countries);
   countries.sort((a,b) => a.name.localeCompare(b.name));
   picker.append(...countries.map(country => new Option(country.name, country.id)));
   picker.disabled = false;
