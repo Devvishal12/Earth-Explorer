@@ -100,16 +100,17 @@ function createMap() {
   map.on('zoomend', () => {
     mapNode.classList.toggle('show-landmark-labels',map.getZoom() >= 12);
   });
+  const tileOptions={updateWhenIdle:true,keepBuffer:1};
   aerial = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{
-    maxZoom:20,maxNativeZoom:19,
+    ...tileOptions,maxZoom:20,maxNativeZoom:19,
     attribution:'Imagery © Esri, Maxar, Earthstar Geographics and the GIS User Community',
   }).addTo(map);
   streets = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
-    maxZoom:20,maxNativeZoom:19,
+    ...tileOptions,maxZoom:20,maxNativeZoom:19,
     attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   });
   const boundaries = L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{
-    maxZoom:20,maxNativeZoom:16,attribution:'Boundaries © Esri',opacity:.85,
+    ...tileOptions,updateWhenZooming:false,maxZoom:20,maxNativeZoom:16,attribution:'Boundaries © Esri',opacity:.85,
   }).addTo(map);
   const plates = L.layerGroup(), volcanoes = L.layerGroup();
   L.control.layers({}, {'Country & state labels':boundaries,'Plate boundaries':plates,'Volcanoes':volcanoes},
@@ -183,7 +184,6 @@ export async function flyToSurface(country, globe, destination, signal) {
   if (target.profileURL) profileLink.href = target.profileURL;
   stage.hidden = false;
   canvas.hidden = true;
-  if (target.landmark) outlineLandmark(target,request);
   map.setView([Math.max(-85,Math.min(85,countryLat)),countryLon],5,{animate:false});
   map.invalidateSize({pan:false});
   if (marker) map.removeLayer(marker);
@@ -194,13 +194,23 @@ export async function flyToSurface(country, globe, destination, signal) {
   let mapCenter = landing;
   let mapZoom = finalZoom;
   if (landmarks.length) {
-    showCapitalLandmarks(landmarks);
     const bounds = window.L.latLngBounds([landing,...landmarks.map(landmark => landmark.point)]);
     mapCenter = bounds.getCenter();
     mapZoom = Math.min(finalZoom,map.getBoundsZoom(bounds,false,[72,110]));
   }
-  if (reducedMotion.matches) map.setView(mapCenter,mapZoom,{animate:false});
-  else map.flyTo(mapCenter,mapZoom,{duration:3.1});
+  const revealDetails=()=>{
+    if(request.aborted || version!==flightVersion || departure || stage.hidden)return;
+    if(target.landmark)outlineLandmark(target,request);
+    if(landmarks.length)showCapitalLandmarks(landmarks);
+  };
+  if (reducedMotion.matches) {
+    map.setView(mapCenter,mapZoom,{animate:false});
+    revealDetails();
+  } else {
+    map.once('moveend',revealDetails);
+    request.addEventListener('abort',()=>map.off('moveend',revealDetails),{once:true});
+    map.flyTo(mapCenter,mapZoom,{duration:3.1});
+  }
 }
 
 let departure;

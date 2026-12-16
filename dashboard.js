@@ -488,7 +488,41 @@ async function startEarth() {
     updateMotion();
   }
   window.addEventListener('scroll',scrollZoom,{passive:true});
-  if(!navigator.connection?.saveData)new THREE.TextureLoader().load('assets/globe-day.webp',map=>{
+  const textures=[];
+  let textureBusy=false;
+  function queueTexture(url,apply){textures.push({url,apply});}
+  function scheduleTexture(){
+    if(textureBusy || !textures.length || !visible || document.hidden || contextLost || navigator.connection?.saveData)return;
+    textureBusy=true;
+    const task=textures[0];
+    const run=()=>{
+      textureBusy=false;
+      if(!visible || document.hidden || contextLost)return;
+      if(flight || pointer || Math.abs(camera.position.z-distance)>.001 || (!autoRotate && isMoving()))return scheduleTexture();
+      if(task.map){
+        textures.shift();
+        task.apply(task.map);
+        scheduleTexture();
+        return;
+      }
+      textureBusy=true;
+      new THREE.TextureLoader().load(task.url,map=>{
+        textureBusy=false;
+        if(contextLost)return map.dispose();
+        task.map=map;
+        scheduleTexture();
+      },undefined,()=>{
+        textureBusy=false;
+        textures.shift();
+        scheduleTexture();
+      });
+    };
+    setTimeout(()=>{
+      if(window.requestIdleCallback)window.requestIdleCallback(run,{timeout:700});
+      else run();
+    },220);
+  }
+  queueTexture('assets/globe-day.webp',map=>{
     map.colorSpace=THREE.SRGBColorSpace;
     map.anisotropy=texture.anisotropy;
     planet.material.map=map;
@@ -496,7 +530,7 @@ async function startEarth() {
     dirty=true;
     updateMotion();
   });
-  if(!navigator.connection?.saveData)new THREE.TextureLoader().load('assets/globe-clouds.webp',alphaMap=>{
+  queueTexture('assets/globe-clouds.webp',alphaMap=>{
     const clouds=new THREE.Mesh(sphere,new THREE.MeshLambertMaterial({
       alphaMap,transparent:true,depthWrite:false,opacity:.73
     }));
@@ -530,6 +564,7 @@ async function startEarth() {
   sizeObserver.observe(earth);
   const viewObserver = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
+    if(visible)scheduleTexture();
     if (!visible && flight) {
       planet.rotation.set(pitch,yaw,0);
       camera.position.z = distance;
@@ -540,10 +575,11 @@ async function startEarth() {
   });
   viewObserver.observe(earth);
 
-  document.addEventListener('visibilitychange', updateMotion);
+  document.addEventListener('visibilitychange',()=>{updateMotion();scheduleTexture();});
   reducedMotion.addEventListener('change', () => { dirty=true; setAutoRotate(!reducedMotion.matches); });
   renderer.domElement.addEventListener('webglcontextlost', () => {
     contextLost = true;
+    for(const task of textures)task.map?.dispose();
     earth.closest('.hero-visual').classList.remove('earth-rendered');
     earth.replaceChildren();
     earth.removeAttribute('tabindex');

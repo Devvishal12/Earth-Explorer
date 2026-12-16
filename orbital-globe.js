@@ -99,7 +99,7 @@ function cloudFallbackTexture() {
 
 export function createOrbitalGlobe(host, utcNow, onManualView) {
   const renderer = new THREE.WebGLRenderer({antialias: true, alpha: false});
-  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+  renderer.setPixelRatio(Math.min(matchMedia("(pointer:coarse)").matches ? 1.25 : 1.5, devicePixelRatio || 1));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = .91;
@@ -142,12 +142,16 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   let detailTimer;
   const detailTasks = [];
 
+  function cameraBusy(){
+    return animation || pointers.size || Math.abs(zoomTarget-view.radius)>.0004;
+  }
   function scheduleDetails() {
     if (detailStarted || disposed) return;
     clearTimeout(detailTimer);
     detailTimer = setTimeout(() => {
       if (disposed || detailStarted) return;
-      if (!baseReady || animation) { scheduleDetails(); return; }
+      if (!inViewport || host.hidden || document.hidden) return;
+      if (!baseReady || cameraBusy()) { scheduleDetails(); return; }
       loadDetails();
     }, 400);
   }
@@ -628,6 +632,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       dirty=true;
       rotationAnchor=undefined;
       refreshEpicenter();
+      if(baseReady)scheduleDetails();
     }
   });
   viewport.observe(host);
@@ -774,7 +779,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       for (const fn of overlayFrames.values()) fn(time);
       dirty = true;
     }
-    if (!animation) {
+    if (!cameraBusy()) {
       if (detailTasks.length) detailTasks.shift().apply();
       if (detailTexture && detailFade < 1) {
         if (!detailBound) {
@@ -790,8 +795,8 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
         dirty = true;
       }
     }
-    if (!externalStateRows && !indiaRows && !indiaTried) ensureIndiaStates();
-    if (!externalStateRows && indiaRows && !stateLabels.length) applyStateRows(indiaRows);
+    if (!cameraBusy() && !externalStateRows && !indiaRows && !indiaTried) ensureIndiaStates();
+    if (!cameraBusy() && !externalStateRows && indiaRows && !stateLabels.length) applyStateRows(indiaRows);
     if(!inViewport)return;
     arrival.tick(time);
     epicenter.tick(time);
@@ -817,6 +822,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   raf = requestAnimationFrame(frame);
   document.addEventListener('visibilitychange', () => {
     if (rotationMode === 'auto') rotationAnchor = undefined;
+    if(!document.hidden && baseReady)scheduleDetails();
   }, {signal});
 
   function pointAt(clientX,clientY) {
