@@ -1,3 +1,4 @@
+import {createTerrain} from './globe-terrain.js';
 import {createEarthCoreGroup} from './globe-core.js';
 import {mountInstruments} from './globe-instruments.js';
 import {solarViewAt, sunPositionAt} from './globe-clock.js';
@@ -134,6 +135,8 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   scene.add(detailEarth);
   const loader = new THREE.TextureLoader();
   let dirty = true;
+  const terrain=createTerrain(scene,host,()=>{dirty=true;});
+  const minRadius=1.00016;
   let baseReady = false;
   let detailStarted = false;
   let detailTexture;
@@ -143,7 +146,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   const detailTasks = [];
 
   function cameraBusy(){
-    return animation || pointers.size || Math.abs(zoomTarget-view.radius)>.0004;
+    return animation || pointers.size || Math.abs(zoomTarget-view.radius)>.0000001;
   }
   function scheduleDetails() {
     if (detailStarted || disposed) return;
@@ -544,12 +547,20 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
 
   let tilt=0, tiltTarget=0;
   function aim() {
+    const altitude=view.radius-1;
+    const near=clamp(altitude*.04,.000005,.008);
+    if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix();}
+    const deep=1-THREE.MathUtils.smoothstep(altitude,.02,.3);
+    const ground=1+deep*terrain.height(view.lon,view.lat);
+    surface.radius=ground;
+    const radius=ground+altitude;
+
     if(tilt>0){
       const normal=surfacePoint(view.lon,view.lat);
       const north=surfacePoint(view.lon,view.lat+90);
-      const target=normal.clone().multiplyScalar(.94*tilt/56);
+      const target=normal.clone().multiplyScalar(THREE.MathUtils.lerp(.94*tilt/56,ground,deep));
       const offset=normal.clone().multiplyScalar(Math.cos(tilt*radians)).addScaledVector(north,-Math.sin(tilt*radians));
-      camera.position.copy(target).addScaledVector(offset,view.radius-target.length());
+      camera.position.copy(target).addScaledVector(offset,radius-target.length());
       camera.up.copy(north).lerp(normal,tilt/56*.72).normalize();
       camera.lookAt(target);
       camera.rotateZ(axialTilt*Math.max(0,1-tilt/42));
@@ -557,7 +568,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       return;
     }
     camera.up.set(0,1,0);
-    camera.position.copy(surfacePoint(view.lon,view.lat,view.radius));
+    camera.position.copy(surfacePoint(view.lon,view.lat,radius));
     camera.lookAt(0,0,0);
     // Tilt the view while keeping sunlight and geographic coordinates in the same frame.
     camera.rotateZ(axialTilt);
@@ -600,6 +611,14 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     if (!animation) return;
     animation.done(false);
     animation = undefined;
+  }
+
+  function zoomBy(factor){
+    if(rotationMode==='real'||rotationMode==='auto')onManualView();
+    stop();
+    framingOverview=false;
+    zoomTarget=clamp(1+(zoomTarget-1)*factor,minRadius,Math.max(6,fitDistance()*1.5));
+    dirty=true;
   }
 
   function makePulse(color,period,extent){
@@ -704,7 +723,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
         tiltTarget=0;
         fly([view.lon,view.lat],fitDistance(),550,undefined,true);
       }else{
-        fly([view.lon,view.lat],clamp(view.radius+(action==='+'?-.35:.35),1.08,Math.max(6,fitDistance()*1.5)),230);
+        zoomBy(action==='+' ? .5 : 2);
       }
     },
     invalidate:()=>{dirty=true;sunlightSecond=undefined;}});
@@ -718,7 +737,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     const section = instruments.section(dt,camera,renderer);
     stateLabelLayer.hidden = section;
     countryLabelLayer.hidden = section || !host.hasAttribute('data-country-labels');
-    if (section) { dirty = true; return; }
+    if (section) { terrain.update(camera,view,false,time);dirty = true; return; }
     if (instruments.tick(time)) dirty = true;
     if(earthCore.group.visible){earthCore.update(time/1000);dirty=true;}
     if(tilt!==tiltTarget){
@@ -735,7 +754,9 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       zoomTarget = target.radius;
       view.lon = THREE.MathUtils.lerp(from.lon,target.lon,eased);
       view.lat = THREE.MathUtils.lerp(from.lat,target.lat,eased);
-      view.radius = Math.exp(THREE.MathUtils.lerp(Math.log(from.radius),Math.log(target.radius),eased))+lift*Math.sin(Math.PI*eased);
+      const deepFlight=Math.min(from.radius,target.radius)<1.08;
+      const origin=deepFlight?1:0;
+      view.radius = origin+Math.exp(THREE.MathUtils.lerp(Math.log(from.radius-origin),Math.log(target.radius-origin),eased))+lift*Math.sin(Math.PI*eased);
       dirty = true;
       if (t >= 1) {
         animation = undefined;
@@ -764,7 +785,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     if (!animation) {
       if (pointers.size === 0 && !reducedMotion.matches && (dragVelocity.lon || dragVelocity.lat)) {
         const frameScale = dt / 16.67;
-        if (Math.abs(dragVelocity.lon) > .01 || Math.abs(dragVelocity.lat) > .01) {
+        if (Math.hypot(dragVelocity.lon,dragVelocity.lat) > .003*(view.radius-1)) {
           view.lon += dragVelocity.lon * frameScale;
           view.lat = clamp(view.lat + dragVelocity.lat * frameScale,-86,86);
           const decay = Math.pow(1 - dampingFactor,frameScale);
@@ -775,13 +796,13 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
           dragVelocity.lon = dragVelocity.lat = 0;
         }
       }
-      if (Math.abs(zoomTarget - view.radius) > .0004) {
+      if (Math.abs(zoomTarget - view.radius) > .0000001) {
         if (reducedMotion.matches) {
           view.radius = zoomTarget;
         } else {
           const k = 1 - Math.pow(1 - dampingFactor,dt / 16.67);
           view.radius += (zoomTarget - view.radius) * k;
-          if (Math.abs(zoomTarget - view.radius) <= .0004) view.radius = zoomTarget;
+          if (Math.abs(zoomTarget - view.radius) <= .0000001) view.radius = zoomTarget;
         }
         dirty = true;
       }
@@ -825,6 +846,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     epicenter.tick(time);
     if (!dirty) return;
     aim();
+    const waiting=terrain.update(camera,view,!translucent && visualMode.value===0 && !earthCore.group.visible,time);
     const stateReveal = externalStateRows
       ? 1 - THREE.MathUtils.smoothstep(view.radius,2,2.9)
       : nearIndia() ? 1 - THREE.MathUtils.smoothstep(view.radius,1.2,1.65) : 0;
@@ -836,7 +858,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     const countryOpacity = .34 + .24 * (1 - THREE.MathUtils.smoothstep(view.radius,1.5,4));
     if(!countryLabelLayer.hidden)updateCountryLabels(countryOpacity);
     renderer.render(scene,camera);
-    dirty = false;
+    dirty = Boolean(waiting);
     if (poster && !poster.hidden) {
       poster.hidden = true;
       scheduleDetails();
@@ -887,7 +909,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       const next = Math.hypot(a[0]-b[0],a[1]-b[1]);
       if (pinch > 0 && next > 0) {
         framingOverview = false;
-        zoomTarget = clamp(1+(zoomTarget-1)*pinch/next,1.08,Math.max(6,fitDistance()*1.5));
+        zoomBy(pinch/next);
       }
       pinch = next;
       return;
@@ -900,15 +922,16 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       if (manualTravel <= 6) return;
       onManualView();
     }
-    const sensitivity = .24 * Math.max(.2,(view.radius-1)/2);
-    view.lon -= dx * sensitivity;
+    const sensitivity = 2*Math.tan(camera.fov*radians/2)*(view.radius-1)/(radians*host.clientHeight);
+    const longitudeScale=sensitivity/Math.max(.07,Math.cos(view.lat*radians));
+    view.lon -= dx * longitudeScale;
     view.lat = clamp(view.lat + dy * sensitivity,-86,86);
     if (!reducedMotion.matches) {
       const now = performance.now();
       const moveDt = Math.max(8, now - lastDragTime);
       lastDragTime = now;
       const perFrame = Math.min(3,16.67 / moveDt);
-      dragVelocity.lon = -dx * sensitivity * perFrame;
+      dragVelocity.lon = -dx * longitudeScale * perFrame;
       dragVelocity.lat = dy * sensitivity * perFrame;
     }
   }, {signal});
@@ -922,10 +945,8 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   host.addEventListener('lostpointercapture',release,{signal});
   host.addEventListener('wheel',event => {
     event.preventDefault();
-    stop();
-    framingOverview = false;
-    dirty = true;
-    zoomTarget = clamp(1+(zoomTarget-1)*Math.exp(event.deltaY*.001),1.08,Math.max(6,fitDistance()*1.5));
+    const pixels=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?host.clientHeight:1);
+    zoomBy(Math.exp(clamp(pixels*.002,-.85,.85)));
   },{passive:false,signal});
   host.addEventListener('keydown',event => {
     const moves = {ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,8],ArrowDown:[0,-8]};
@@ -933,12 +954,22 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     if (move) {
       event.preventDefault();
       if (rotationMode !== 'manual') onManualView();
-      fly([view.lon+move[0],view.lat+move[1]],view.radius,180);
+      const step=Math.min(1,(view.radius-1)*.8);
+      fly([view.lon+move[0]*step,view.lat+move[1]*step],view.radius,180);
     } else if (event.key === '+' || event.key === '-' || event.key === '=') {
       event.preventDefault();
-      fly([view.lon,view.lat],clamp(view.radius+(event.key === '-' ? .25 : -.25),1.08,Math.max(6,fitDistance()*1.5)),180);
+      zoomBy(event.key==='-'?2:.5);
     }
   }, {signal});
+
+  const story=new URLSearchParams(location.search).get('storyPoint')?.split(',').map(Number);
+  if(story?.length===2 && Math.abs(story[0])<=180 && Math.abs(story[1])<=85){
+    requestAnimationFrame(()=>{
+      if(disposed)return;
+      onManualView();
+      fly(story,1.0035,2200,signal);
+    });
+  }
 
   return {
     pointAt,outline,fly,
@@ -1008,6 +1039,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       disposed = true;
       cancelAnimationFrame(raf);
       clearTimeout(detailTimer);
+      terrain.dispose();
       viewport.disconnect();
       clearInterval(reports);
       lifecycle.abort();

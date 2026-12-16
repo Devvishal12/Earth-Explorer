@@ -909,6 +909,12 @@ function revealStories(){
       badge.className='story-lock';
       badge.textContent=place+' · '+coord(lat,'N','S')+' / '+coord(lon,'E','W');
       card.querySelector('figure')?.append(badge);
+      const globeLink=document.createElement('a');
+      globeLink.href='globe.html?storyPoint='+encodeURIComponent(lon+','+lat);
+      globeLink.textContent='View on globe ↗';
+      globeLink.setAttribute('aria-label','View '+place+' on the 3D globe');
+      globeLink.className='featured-story-source';
+      card.querySelector('.featured-story-copy')?.append(globeLink);
     }
     observer.observe(card);
   }
