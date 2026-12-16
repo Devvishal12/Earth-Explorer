@@ -294,10 +294,15 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   stateBorders.visible = false;
   stateBorders.renderOrder = 2;
   scene.add(stateBorders);
+  const countryLabelLayer = document.createElement('div');
+  countryLabelLayer.className = 'globe-country-labels';
+  countryLabelLayer.setAttribute('aria-hidden','true');
+  host.append(countryLabelLayer);
   const stateLabelLayer = document.createElement('div');
   stateLabelLayer.className = 'globe-state-labels';
   stateLabelLayer.setAttribute('aria-hidden','true');
   host.append(stateLabelLayer);
+  let countryLabels = [];
   let stateLabels = [];
   let externalStateRows = false;
   let indiaRows;
@@ -344,14 +349,14 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       el.textContent = name;
       el.style.display = 'none';
       stateLabelLayer.append(el);
-      stateLabels.push({el, point, normal: point.clone().normalize()});
+      stateLabels.push({el, point, normal: point.clone().normalize(), minor: /Dadra|Puducherry|Lakshadweep|Chandigarh|Andaman|Delhi/.test(name)});
     }
     stateLabelLayer.style.opacity = '0';
     dirty = true;
   }
 
   function nearIndia() {
-    return view.lat > 4 && view.lat < 41 && view.lon > 63 && view.lon < 103;
+    return view.lat > 4 && view.lat < 37 && view.lon > 64 && view.lon < 100;
   }
 
   function ensureIndiaStates() {
@@ -366,6 +371,37 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       .catch(() => {});
   }
 
+  function updateCountryLabels(opacity) {
+    if (opacity <= .001 || !countryLabels.length) {
+      if (countryLabelLayer.style.opacity !== '0') countryLabelLayer.style.opacity = '0';
+      return;
+    }
+    const width = renderer.domElement.clientWidth, height = renderer.domElement.clientHeight;
+    cameraDirection.copy(camera.position).normalize();
+    countryLabelLayer.style.opacity = String(opacity);
+    const placed = [];
+    for (const label of countryLabels) {
+      if (label.normal.dot(cameraDirection) < .22) {
+        if (label.el.style.display !== 'none') label.el.style.display = 'none';
+        continue;
+      }
+      projected.copy(label.point).project(camera);
+      if (projected.z > 1 || Math.abs(projected.x) > 1.02 || Math.abs(projected.y) > 1.02) {
+        if (label.el.style.display !== 'none') label.el.style.display = 'none';
+        continue;
+      }
+      const x = (projected.x * .5 + .5) * width, y = (-projected.y * .5 + .5) * height;
+      const halfW = label.halfWidth + 4, halfH = 7;
+      if (placed.some(box => Math.abs(box.x - x) < box.w + halfW && Math.abs(box.y - y) < box.h + halfH)) {
+        if (label.el.style.display !== 'none') label.el.style.display = 'none';
+        continue;
+      }
+      placed.push({x, y, w:halfW, h:halfH});
+      label.el.style.display = '';
+      label.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%,-50%)`;
+    }
+  }
+
   function updateStateLabels(opacity) {
     if (opacity <= .001 || !stateLabels.length) {
       if (stateLabelLayer.style.opacity !== '0') stateLabelLayer.style.opacity = '0';
@@ -374,8 +410,11 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     const width = renderer.domElement.clientWidth, height = renderer.domElement.clientHeight;
     cameraDirection.copy(camera.position).normalize();
     stateLabelLayer.style.opacity = String(opacity);
+    const fontSize = clamp(8 + (1.65 - view.radius) * 9, 8, 15);
+    const minorOpacity = 1 - THREE.MathUtils.smoothstep(view.radius,1.25,1.4);
     for (const label of stateLabels) {
-      if (label.normal.dot(cameraDirection) < .18) {
+      const labelOpacity = label.minor ? minorOpacity : 1;
+      if (labelOpacity <= .001 || label.normal.dot(cameraDirection) < .18) {
         if (label.el.style.display !== 'none') label.el.style.display = 'none';
         continue;
       }
@@ -385,6 +424,8 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
         continue;
       }
       label.el.style.display = '';
+      label.el.style.opacity = label.minor ? labelOpacity.toFixed(3) : '';
+      label.el.style.fontSize = fontSize.toFixed(1) + 'px';
       label.el.style.transform = `translate(${((projected.x * .5 + .5) * width).toFixed(1)}px, ${((-projected.y * .5 + .5) * height).toFixed(1)}px) translate(-50%,-50%)`;
     }
   }
@@ -582,11 +623,13 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     if (!externalStateRows && indiaRows && !stateLabels.length) applyStateRows(indiaRows);
     if (!dirty) return;
     aim();
-    const stateReveal = 1 - THREE.MathUtils.smoothstep(view.radius,1.8,5.5);
-    const stateOpacity = .18 + .82 * stateReveal * stateReveal * stateReveal;
-    stateBorders.visible = Boolean(stateBorders.geometry.getAttribute('position')?.count);
+    const stateReveal = nearIndia() ? 1 - THREE.MathUtils.smoothstep(view.radius,1.2,1.65) : 0;
+    const stateOpacity = stateReveal > .001 ? .18 + .82 * stateReveal * stateReveal * stateReveal : 0;
+    stateBorders.visible = stateOpacity > .001 && Boolean(stateBorders.geometry.getAttribute('position')?.count);
     stateBorders.material.opacity = stateOpacity * .82;
     updateStateLabels(stateOpacity);
+    const countryOpacity = .42 * THREE.MathUtils.smoothstep(view.radius,1.4,1.85);
+    updateCountryLabels(countryOpacity);
     renderer.render(scene,camera);
     dirty = false;
     if (poster && !poster.hidden) {
@@ -700,6 +743,24 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
         ? boundaryGeometry(countries.flatMap(country => country.polygons.map(([, polygon]) => polygon)),1.0012,1.4 * radians)
         : new THREE.BufferGeometry();
       worldBorders.visible = Boolean(worldBorders.geometry.getAttribute('position')?.count);
+      countryLabelLayer.replaceChildren();
+      countryLabels = [];
+      const named = countries
+        .filter(country => /^[\p{L}][\p{L} .'-]+$/u.test(country.name || '') && country.area >= 15000 && Array.isArray(country.center) && country.center.every(Number.isFinite))
+        .sort((a,b) => b.area - a.area);
+      for (const country of named) {
+        const point = surfacePoint(country.center[0], country.center[1], 1.004);
+        const el = document.createElement('span');
+        el.className = 'globe-country-label';
+        el.textContent = country.name;
+        el.style.display = 'none';
+        countryLabelLayer.append(el);
+        countryLabels.push({
+          el, point, normal: point.clone().normalize(),
+          halfWidth: country.name.length * 3.15 + 6,
+        });
+      }
+      countryLabelLayer.style.opacity = '0';
       dirty = true;
     },
     setStateBoundaries(rows = []) {
@@ -741,7 +802,9 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       overlayFrames.clear();
       stop();
       stateLabelLayer.remove();
+      countryLabelLayer.remove();
       stateLabels = [];
+      countryLabels = [];
       const seenGeometries = new Set(), seenMaterials = new Set(), seenTextures = new Set();
       const disposeTexture = texture => {
         if (texture && !seenTextures.has(texture)) { seenTextures.add(texture); texture.dispose(); }
