@@ -43,7 +43,7 @@ function geography(name,data,point){
 export function mountOverlays(box,{scene,signal,invalidate,surfacePoint,view,appearance,navigate,host,pointAt}){
   const controls=document.createElement('details');
   controls.className='earth-overlays';
-  const options=['Borders','Volcanoes','Tectonics','Rivers','Grid','Orbits','Live wind'];
+  const options=['Borders','Labels','Volcanoes','Tectonics','Rivers','Grid','Orbits','Live wind'];
   controls.innerHTML=`<summary>Map layers & satellites</summary>
     <label>Surface<select aria-label="Globe surface"><option>Blue Marble</option><option>Black Marble</option><option>NOAA · Relief</option><option>Earth core</option></select></label>
     <div class="tool-row">${options.map((name,i)=>`<button type="button" aria-pressed="${!i}">${name}</button>`).join('')}</div>
@@ -79,6 +79,10 @@ export function mountOverlays(box,{scene,signal,invalidate,surfacePoint,view,app
       button.setAttribute('aria-pressed',on);
       status.textContent='';
       if(name==='Borders')borders=on;
+      else if(name==='Labels'){
+        host.toggleAttribute('data-country-labels',on);
+        if(!on)document.getElementById('orbit-label').hidden=true;
+      }
       else if(name==='Live wind'){
         clearInterval(timer);
         if(on){

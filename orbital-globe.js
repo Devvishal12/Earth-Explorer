@@ -638,7 +638,8 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     lastFrameTime = time;
     const utcMs = utcNow();
     const section = instruments.section(dt,camera,renderer);
-    countryLabelLayer.hidden = stateLabelLayer.hidden = section;
+    stateLabelLayer.hidden = section;
+    countryLabelLayer.hidden = section || !host.hasAttribute('data-country-labels');
     if (section) { dirty = true; return; }
     if (instruments.tick(time)) dirty = true;
     if(earthCore.group.visible){earthCore.update(time/1000);dirty=true;}
@@ -744,7 +745,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     stateBorders.material.opacity = stateOpacity * .82;
     updateStateLabels(stateOpacity);
     const countryOpacity = .34 + .24 * (1 - THREE.MathUtils.smoothstep(view.radius,1.5,4));
-    updateCountryLabels(countryOpacity);
+    if(!countryLabelLayer.hidden)updateCountryLabels(countryOpacity);
     renderer.render(scene,camera);
     dirty = false;
     if (poster && !poster.hidden) {

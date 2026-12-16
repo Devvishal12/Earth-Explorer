@@ -437,7 +437,7 @@ try {
     const point = globe?.pointAt(event.clientX,event.clientY);
     const region = subdivisionAt(point);
     const country = region ? active : countryAt(point);
-    orbitLabel.hidden = !country;
+    orbitLabel.hidden = !country || (!region?.name && !host.hasAttribute('data-country-labels'));
     globe?.outline(country || active);
     globe?.inspect(country && !active ? country.center : undefined);
     if (country) {
