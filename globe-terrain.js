@@ -68,13 +68,13 @@ function patch(tile,image,dem){
   });
   geometry.setIndex(indices);
   const mesh=new T.Mesh(geometry,new T.MeshStandardMaterial({
-    map:image.data,roughness:1,emissiveMap:image.data,emissive:0x909090,side:T.DoubleSide
+    map:image.data,roughness:1,side:T.DoubleSide
   }));
   mesh.userData={image,dem};
   return mesh;
 }
 
-export function createTerrain(scene,host,invalidate){
+export function createTerrain(scene,host,invalidate,shade){
   const group=new T.Group();
   scene.add(group);
   const credit=document.createElement('small');
@@ -213,6 +213,7 @@ export function createTerrain(scene,host,invalidate){
       built++;
       if(old)release(old);
       const mesh=patch(tile,image,dem);
+      shade(mesh.material);
       meshes.set(tile.id,mesh);
       group.add(mesh);
     }

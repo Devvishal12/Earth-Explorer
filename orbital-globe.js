@@ -135,7 +135,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   scene.add(detailEarth);
   const loader = new THREE.TextureLoader();
   let dirty = true;
-  const terrain=createTerrain(scene,host,()=>{dirty=true;});
+  const terrain=createTerrain(scene,host,()=>{dirty=true;},enhanceEarth);
   const minRadius=1.00016;
   let baseReady = false;
   let detailStarted = false;
@@ -189,12 +189,8 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       if (disposed) { texture.dispose(); return; }
       detailTasks.push({texture, apply() {
         texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-        for (const mat of [material, detailMaterial]) {
-          mat.emissiveMap = texture;
-          mat.emissive.set('#ffdea4');
-          mat.emissiveIntensity = 1.1;
-          mat.needsUpdate = true;
-        }
+        texture.wrapS=THREE.RepeatWrapping;
+        nightAtlas.value=texture;
         dirty = true;
       }});
       dirty = true;
@@ -232,7 +228,23 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   scene.add(new THREE.AmbientLight('#829cc9', .055));
   const sun = new THREE.DirectionalLight('#fffaf2', 2.2);
   scene.add(sun);
+  const nightAtlas={value:null},lighting={value:1};
+  const lightControl=document.createElement('label');
+  lightControl.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 2px;font-size:.8rem;cursor:pointer';
+  lightControl.innerHTML=`<style>
+    #solar-lighting{appearance:none;position:relative;width:36px;height:20px;margin:0;border:1px solid currentColor;border-radius:20px;color:var(--ink);background:var(--surface);cursor:pointer}
+    #solar-lighting:checked{background:var(--site-button);color:var(--site-button-text)}
+    #solar-lighting::after{content:"";display:block;position:absolute;inset:2px auto auto 2px;width:14px;height:14px;border-radius:50%;background:currentColor}
+    #solar-lighting:checked::after{transform:translateX(16px)}
+    @media(prefers-reduced-motion:no-preference){#solar-lighting::after{transition:transform .16s ease}}
+  </style>Day/Night Lighting <input id="solar-lighting" type="checkbox" role="switch" checked>`;
+  document.querySelector('.globe-rotation-buttons').after(lightControl);
+  lightControl.addEventListener('change',event=>{
+    lighting.value=Number(event.target.checked);
+    dirty=true;
+  },{signal});
   cloudMaterial.onBeforeCompile = (shader) => {
+    shader.uniforms.uLighting=lighting;
     shader.uniforms.cloudPhase = cloudPhase;
     shader.uniforms.cloudSunDir = { value: sun.position };
     shader.vertexShader = shader.vertexShader
@@ -244,7 +256,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        '#include <common>\nuniform vec3 cloudSunDir;\nuniform float cloudPhase;\nvarying vec3 vCloudWorldPos;',
+        '#include <common>\nuniform vec3 cloudSunDir;\nuniform float cloudPhase; uniform float uLighting;\nvarying vec3 vCloudWorldPos;',
       )
       .replace(
         '#include <alphamap_fragment>',
@@ -263,25 +275,31 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
                                 abs(2.0 * a - 1.0));
         }
         float cloudSun = dot(normalize(vCloudWorldPos), normalize(cloudSunDir));
-        diffuseColor.a *= mix(0.28, 1.0, smoothstep(-0.24, 0.18, cloudSun));`,
+        diffuseColor.a *= mix(1.0, mix(0.24, 1.0, smoothstep(-0.18, 0.15, cloudSun)), uLighting);`,
       )
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
         float cloudEmissiveSun = dot(normalize(vCloudWorldPos), normalize(cloudSunDir));
-        totalEmissiveRadiance *= smoothstep(-0.26, 0.16, cloudEmissiveSun);`,
+        totalEmissiveRadiance *= smoothstep(-0.26, 0.16, cloudEmissiveSun);`
+      )
+      .replace('#include <opaque_fragment>', `
+        outgoingLight = mix(vec3(0.92,0.96,1.0),outgoingLight,uLighting);
+        #include <opaque_fragment>`,
       );
   };
   const visualMode={value:0};
   function enhanceEarth(mat) {
   mat.onBeforeCompile = shader => {
     shader.uniforms.uVisualMode=visualMode;
+    shader.uniforms.uLighting=lighting;
+    shader.uniforms.nightAtlas=nightAtlas;
     shader.uniforms.citySunDirection = {value:sun.position};
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 citySurface;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\ncitySurface = mat3(modelMatrix) * position;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uVisualMode; uniform vec3 citySunDirection;\nvarying vec3 citySurface;')
+      .replace('#include <common>', '#include <common>\nuniform float uVisualMode; uniform float uLighting; uniform sampler2D nightAtlas; uniform vec3 citySunDirection;\nvarying vec3 citySurface;')
       .replace('#include <map_fragment>', `#include <map_fragment>
         vec3 ground = diffuseColor.rgb;
         float water = smoothstep(0.025, 0.16, ground.b - ground.r) *
@@ -302,16 +320,24 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
 
         diffuseColor.rgb = mix(naturalColor, nightBase, isNightMode);
         diffuseColor.rgb = mix(diffuseColor.rgb, reliefColor, isReliefMode);`)
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        float solarAltitude = dot(normalize(citySurface), normalize(citySunDirection));
-        float nightMask = 1.0 - smoothstep(-0.16, 0.0, solarAltitude);
-        float isNightPreset = 1.0 - step(0.5, abs(uVisualMode - 1.0));
-        float activeNight = mix(nightMask, max(nightMask, 0.85), isNightPreset);
-        totalEmissiveRadiance *= activeNight * mix(1.0, 1.45, isNightPreset);
-        // Scattered light softens the transition before direct sunlight reaches the surface.
-        float twilight = smoothstep(-0.20, 0.17, solarAltitude) *
-          (1.0 - smoothstep(0.12, 0.52, solarAltitude));
-        totalEmissiveRadiance += diffuseColor.rgb * vec3(0.12, 0.077, 0.059) * twilight;`)
+      .replace('#include <opaque_fragment>', `
+        // A radial normal keeps the terminator independent of terrain slope and tile UVs.
+        vec3 radial = normalize(citySurface);
+        float altitude = dot(radial,normalize(citySunDirection));
+        float day = smoothstep(-0.105,0.105,altitude);
+        float dusk = 1.0-smoothstep(0.0,0.18,abs(altitude));
+        vec2 atlasUV = vec2(0.5+atan(radial.x,radial.z)/6.2831853,
+                            0.5+asin(clamp(radial.y,-1.0,1.0))/3.14159265);
+        vec3 cities = texture2D(nightAtlas,atlasUV).rgb * vec3(1.18,0.85,0.48);
+        float night = 1.0-smoothstep(-0.14,0.01,altitude);
+        float preset = 1.0-step(0.5,abs(uVisualMode-1.0));
+        vec3 twilight = vec3(0.115,0.047,0.015)*dusk*dusk;
+        vec3 lit = outgoingLight*day + diffuseColor.rgb*(mix(vec3(0.018,0.034,0.075),vec3(0.13),day)+twilight);
+        lit += cities * mix(night,1.45,preset);
+        float slope = max(0.0,dot(normal,normalize(vec3(-0.35,0.45,0.82))));
+        vec3 inspection = diffuseColor.rgb*(0.64+0.52*slope);
+        outgoingLight = mix(inspection,lit,uLighting);
+        #include <opaque_fragment>`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         vec3 terrain = diffuseColor.rgb;
         float oceanMask = smoothstep(0.025, 0.16, terrain.b - terrain.r) *
@@ -328,7 +354,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   enhanceEarth(detailMaterial);
   const atmosphere = new THREE.Mesh(new THREE.SphereGeometry(1.02,64,48),new THREE.ShaderMaterial({
     side:THREE.BackSide,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,
-    uniforms:{sunDirection:{value:sun.position},uIntensity:{value:1}},
+    uniforms:{sunDirection:{value:sun.position},uIntensity:{value:1},uLighting:lighting},
     vertexShader:`uniform vec3 sunDirection;
       varying vec3 vNormal; varying vec3 vView; varying float vSun;
       void main(){
@@ -339,13 +365,16 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
         vSun=dot(worldNormal,normalize(sunDirection));
         gl_Position=projectionMatrix*p;
       }`,
-    fragmentShader:`uniform float uIntensity;
+    fragmentShader:`uniform float uIntensity; uniform float uLighting;
       varying vec3 vNormal; varying vec3 vView; varying float vSun;
       void main(){
         float fresnel=pow(clamp(1.0-abs(dot(normalize(vNormal),normalize(vView))),0.0,1.0),3.2);
-        float daylight=smoothstep(-0.28,0.42,vSun);
-        vec3 sky=mix(vec3(0.10,0.26,0.58),vec3(0.48,0.72,1.0),daylight);
-        float alpha=fresnel*mix(0.035,0.62,daylight)*uIntensity;
+        float mu=mix(1.0,vSun,uLighting);
+        float daylight=smoothstep(-0.14,0.32,mu);
+        float sunset=1.0-smoothstep(0.0,0.19,abs(mu));
+        vec3 sky=mix(vec3(0.12,0.22,0.55),vec3(0.29,0.74,1.0),daylight);
+        sky=mix(sky,vec3(1.0,0.47,0.19),sunset*sunset);
+        float alpha=fresnel*(0.055+0.52*daylight+0.28*sunset)*uIntensity;
         gl_FragColor=vec4(sky,alpha);
       }`,
   }));
@@ -515,8 +544,6 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   let hoverZoom = false;
   let lastRotationFrame = 0;
   let sunlightSecond;
-  let spinPreview;
-  let manualPreview;
   let showingBorder;
   const pointers = new Map();
   const temp = new THREE.Vector3();
@@ -576,28 +603,12 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   }
 
   function updateSunlight(utcMs) {
-    if (instruments.solarTime != null) {
-      const {lon,lat} = sunPositionAt(instruments.solarTime);
-      sun.position.copy(surfacePoint(lon,lat));
-      return;
-    }
-    const second = Math.floor(utcMs / 1000);
-    if (!spinPreview && !manualPreview && second === sunlightSecond) return;
-    sunlightSecond = second;
-    // Auto-spin compresses a solar day into one visual revolution.
-    const simulatedElapsed = spinPreview?.elapsed || 0;
-    const {lon,lat} = sunPositionAt(utcMs + simulatedElapsed * 1199);
-    const t = Math.min(1,simulatedElapsed / 850);
-    const offset = spinPreview ? spinPreview.offset * t * t * (3 - 2 * t) : 0;
-    if (manualPreview) {
-      const turn = view.lon - manualPreview.origin;
-      const progress = Math.min(1,Math.abs(turn) / 26);
-      const eased = progress * progress * (3 - 2 * progress);
-      const position = manualPreview.startLon + turn + manualPreview.twilightShift * eased;
-      sun.position.copy(surfacePoint(position,manualPreview.latitude));
-    } else {
-      sun.position.copy(surfacePoint(lon + offset,lat));
-    }
+    const time=instruments.solarTime ?? utcMs;
+    const second=Math.floor(time/1000);
+    if(second===sunlightSecond)return;
+    sunlightSecond=second;
+    const {lon,lat}=sunPositionAt(time);
+    sun.position.copy(surfacePoint(lon,lat));
     dirty = true;
   }
 
@@ -777,7 +788,6 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     } else if (time - lastRotationFrame >= 32) {
       const elapsed = time - rotationAnchor;
       view.lon = (view.lon - elapsed * .005) % 360;
-      spinPreview.elapsed += elapsed;
       rotationAnchor = time;
       lastRotationFrame = time;
       dirty = true;
@@ -807,7 +817,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
         dirty = true;
       }
     }
-    if ((!spinPreview && !manualPreview) || dirty) updateSunlight(utcMs);
+    updateSunlight(utcMs);
     if (clouds.visible && !cloudHistory && !reducedMotion.matches) {
       if (cloudMaterial.alphaMap === fallbackClouds) {
         clouds.rotation.y = (clouds.rotation.y + dt * .000009) % (Math.PI * 2);
@@ -1066,6 +1076,8 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
           mat.dispose();
         }
       });
+      lightControl.remove();
+      disposeTexture(nightAtlas.value);
       disposeTexture(detailTexture);
       for (const task of detailTasks.splice(0)) disposeTexture(task.texture);
       renderer.dispose();
@@ -1078,20 +1090,6 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       rotationMode = mode;
       rotationAnchor = undefined;
       sunlightSecond = undefined;
-      if (mode === 'manual') {
-        const startLon = Math.atan2(sun.position.x,sun.position.z) / radians;
-        const twilightShift = ((view.lon + 78 - startLon) % 360 + 540) % 360 - 180;
-        manualPreview = {origin:view.lon,startLon,latitude:Math.asin(clamp(sun.position.y,-1,1))/radians,twilightShift};
-      } else {
-        manualPreview = undefined;
-      }
-      if (mode === 'auto') {
-        const start = sunPositionAt(utcNow());
-        const offset = ((view.lon + 78 - start.lon) % 360 + 540) % 360 - 180;
-        spinPreview = {elapsed:0,offset};
-      } else {
-        spinPreview = undefined;
-      }
       if (mode === 'real') {
         stop();
         Object.assign(view,solarViewAt(utcNow()));

@@ -104,10 +104,10 @@ function updateRotation() {
     button.setAttribute('aria-pressed', String(Boolean(globe) && running === mode));
     button.disabled = !globe || (mode === 'auto' && Boolean(active));
   }
-  rotationStatus.textContent = !globe ? '3D globe unavailable' : active ? 'Live daylight · Rotation paused' :
+  rotationStatus.textContent = !globe ? '3D globe unavailable' : active ? 'Rotation paused' :
     running === 'real' ? 'Live rotation · 24 h per turn' :
-    running === 'auto' ? 'Day–night preview · 72 s per turn' :
-    'Manual day–night preview';
+    running === 'auto' ? 'Auto-spin · 72 s per turn' :
+    'Manual rotation';
   globe?.setRotation(running);
 }
 
