@@ -68,11 +68,13 @@ async function showDestination(country, source) {
   status.textContent = `Centering on ${country.name}.`;
   const globe = await globeReady;
   if (pending !== selection) return;
-  await globe?.flyTo(country.center);
+  await globe?.flyTo(country.center, !country.id);
   if (pending !== selection) return;
   title.textContent = country.name;
   document.getElementById('destination-detail').textContent = countryDetail(country);
-  document.getElementById('destination-profile').href = 'globe.html?' + new URLSearchParams({country:country.id});
+  const profile=document.getElementById('destination-profile');
+  profile.textContent=country.id?'Open country profile ↗':'Open satellite map ↗';
+  profile.href=country.id?'globe.html?'+new URLSearchParams({country:country.id}):country.href;
   preview.hidden = false;
   title.focus({preventScroll:true});
   preview.scrollIntoView({block:'nearest',behavior:'instant'});
@@ -106,14 +108,15 @@ results.addEventListener('click', event => {
   const link = event.target.closest('a');
   if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
-  chooseDestination(resultId(link), link);
+  if(link.place)showDestination({...link.place,href:link.href},link);
+  else chooseDestination(resultId(link), link);
 });
 form.addEventListener('submit', event => {
   const first = results.querySelector('a');
   if (!first || document.getElementById('country-results').hidden) return;
   event.preventDefault();
   event.stopImmediatePropagation();
-  chooseDestination(resultId(first), input);
+  first.click();
 }, {capture:true});
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && preview.contains(document.activeElement) && !preview.hidden) closePreview();
@@ -552,11 +555,11 @@ async function startEarth() {
     updateMotion();
   });
   setAutoRotate(autoRotate);
-  return {flyTo([lon,lat]) {
+  return {flyTo([lon,lat],place=false) {
     setAutoRotate(false);
     mark(destinationRing,null);
     const id=selection;
-    return flyToView(-lon*radians,lat*radians,2.66,true).then(()=>{
+    return flyToView(-lon*radians,lat*radians,place ? 1.58 : 2.66,true).then(()=>{
       if(id===selection&&!contextLost)mark(destinationRing,[lon,lat]);
     });
   },clearTarget(){mark(destinationRing,null);},quake(point){

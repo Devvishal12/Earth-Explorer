@@ -469,6 +469,49 @@ try {
     if (active) globe?.fly(active.center,2.25,750,pending.signal);
     else globe?.overview();
   });
+  const searchForm=document.createElement('form');
+  searchForm.id='country-search';
+  searchForm.setAttribute('role','search');
+  searchForm.innerHTML=`
+    <label for="country-query">Find a place</label>
+    <input type="search" id="country-query" autocomplete="off" aria-controls="country-results"
+      style="display:block;width:100%;padding:9px;margin:5px 0 10px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px">
+    <div id="country-results" class="country-results" style="position:static;margin-bottom:8px;overflow-wrap:anywhere" hidden>
+      <p id="country-search-status" role="status"></p><ul id="country-matches"></ul>
+    </div>`;
+  picker.closest('label').before(searchForm);
+  const queryInput=searchForm.querySelector('input');
+  function visitPlace(place) {
+    if(active)reset.click();
+    pending?.abort();
+    pending=new AbortController();
+    queryInput.value=place.name;
+    queryInput.blur();
+    clearHover();
+    startManualDayPreview();
+    const name=[place.name,place.region].filter(Boolean).join(' · ');
+    flyToSurface({center:place.center},globe,{name,point:place.center},pending.signal);
+  }
+  searchForm.addEventListener('click',event=>{
+    const link=event.target.closest('a');
+    if(!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
+    event.preventDefault();
+    if(link.place)return visitPlace(link.place);
+    const id=new URL(link.href).searchParams.get('country');
+    const country=countries.find(c=>c.id===id);
+    if(country){
+      queryInput.value='';
+      queryInput.blur();
+      showCountry(country);
+    }
+  });
+  import('./country-search.js').catch(()=>{searchForm.hidden=true;});
+  const params=new URLSearchParams(location.search);
+  const place=params.get('place')?.trim();
+  const lon=Number(params.get('lon')),lat=Number(params.get('lat'));
+  if(!selected && place && params.get('lon') && params.get('lat') && Math.abs(lon)<=180 && Math.abs(lat)<=90){
+    visitPlace({name:place.slice(0,120),region:params.get('region')?.slice(0,160),center:[lon,lat]});
+  }
   if (selected) showCountry(selected);
 } catch {
   picker.options[0].text = 'Country catalog unavailable';
