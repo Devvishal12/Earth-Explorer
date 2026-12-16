@@ -303,6 +303,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   stateLabelLayer.setAttribute('aria-hidden','true');
   host.append(stateLabelLayer);
   let countryLabels = [];
+  let activeCountryId = '';
   let stateLabels = [];
   let externalStateRows = false;
   let indiaRows;
@@ -380,8 +381,13 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     cameraDirection.copy(camera.position).normalize();
     countryLabelLayer.style.opacity = String(opacity);
     const placed = [];
-    for (const label of countryLabels) {
-      if (label.normal.dot(cameraDirection) < .22) {
+    const ordered = activeCountryId
+      ? [...countryLabels].sort((a,b) => (b.id === activeCountryId) - (a.id === activeCountryId))
+      : countryLabels;
+    for (const label of ordered) {
+      const selected = label.id === activeCountryId;
+      const facing = label.normal.dot(cameraDirection);
+      if (facing < (selected ? 0 : .22) || (!selected && label.minor && view.radius >= 2.6)) {
         if (label.el.style.display !== 'none') label.el.style.display = 'none';
         continue;
       }
@@ -392,7 +398,7 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       }
       const x = (projected.x * .5 + .5) * width, y = (-projected.y * .5 + .5) * height;
       const halfW = label.halfWidth + 4, halfH = 7;
-      if (placed.some(box => Math.abs(box.x - x) < box.w + halfW && Math.abs(box.y - y) < box.h + halfH)) {
+      if (!selected && placed.some(box => Math.abs(box.x - x) < box.w + halfW && Math.abs(box.y - y) < box.h + halfH)) {
         if (label.el.style.display !== 'none') label.el.style.display = 'none';
         continue;
       }
@@ -623,12 +629,14 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
     if (!externalStateRows && indiaRows && !stateLabels.length) applyStateRows(indiaRows);
     if (!dirty) return;
     aim();
-    const stateReveal = nearIndia() ? 1 - THREE.MathUtils.smoothstep(view.radius,1.2,1.65) : 0;
+    const stateReveal = externalStateRows
+      ? 1 - THREE.MathUtils.smoothstep(view.radius,2,2.9)
+      : nearIndia() ? 1 - THREE.MathUtils.smoothstep(view.radius,1.2,1.65) : 0;
     const stateOpacity = stateReveal > .001 ? .18 + .82 * stateReveal * stateReveal * stateReveal : 0;
     stateBorders.visible = stateOpacity > .001 && Boolean(stateBorders.geometry.getAttribute('position')?.count);
     stateBorders.material.opacity = stateOpacity * .82;
     updateStateLabels(stateOpacity);
-    const countryOpacity = .42 * THREE.MathUtils.smoothstep(view.radius,1.4,1.85);
+    const countryOpacity = .34 + .24 * (1 - THREE.MathUtils.smoothstep(view.radius,1.5,4));
     updateCountryLabels(countryOpacity);
     renderer.render(scene,camera);
     dirty = false;
@@ -737,6 +745,10 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
   return {
     pointAt,outline,fly,
     get stateBoundariesVisible() { return stateBorders.visible; },
+    setActiveCountry(id = '') {
+      activeCountryId = id || '';
+      dirty = true;
+    },
     setWorldBorders(countries = []) {
       worldBorders.geometry.dispose();
       worldBorders.geometry = countries.length
@@ -746,8 +758,8 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
       countryLabelLayer.replaceChildren();
       countryLabels = [];
       const named = countries
-        .filter(country => /^[\p{L}][\p{L} .'-]+$/u.test(country.name || '') && country.area >= 15000 && Array.isArray(country.center) && country.center.every(Number.isFinite))
-        .sort((a,b) => b.area - a.area);
+        .filter(country => /^[\p{L}][\p{L} .'-]+$/u.test(country.name || '') && Array.isArray(country.center) && country.center.every(Number.isFinite))
+        .sort((a,b) => (b.area || 0) - (a.area || 0));
       for (const country of named) {
         const point = surfacePoint(country.center[0], country.center[1], 1.004);
         const el = document.createElement('span');
@@ -756,8 +768,9 @@ export function createOrbitalGlobe(host, utcNow, onManualView) {
         el.style.display = 'none';
         countryLabelLayer.append(el);
         countryLabels.push({
-          el, point, normal: point.clone().normalize(),
+          el, id: country.id, point, normal: point.clone().normalize(),
           halfWidth: country.name.length * 3.15 + 6,
+          minor: !(country.area >= 15000),
         });
       }
       countryLabelLayer.style.opacity = '0';

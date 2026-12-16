@@ -255,6 +255,7 @@ function loadLandmarkList(country,signal) {
 async function showCountry(country) {
   if (active === country) return;
   active = country;
+  globe?.setActiveCountry(country.id);
   pending?.abort();
   returnToOrbit();
   const request = new AbortController();
@@ -364,6 +365,7 @@ reset.addEventListener('click', () => {
   showCapitalTime();
   subdivisions = [];
   regionCatalog = undefined;
+  globe?.setActiveCountry();
   globe?.setStateBoundaries();
   active = undefined;
   updateRotation();
