@@ -480,6 +480,69 @@ try {
       <p id="country-search-status" role="status"></p><ul id="country-matches"></ul>
     </div>`;
   picker.closest('label').before(searchForm);
+  const gps=document.createElement('div');
+  gps.innerHTML=`<div style="display:flex;gap:6px;flex-wrap:wrap">
+    <button type="button" class="country-fly" style="margin:0;flex:1">◎ My location</button>
+    <button type="button" class="country-fly" style="margin:0;flex:1">Live tracking</button>
+    </div><small role="status" style="display:block;margin:6px 0 10px"></small>`;
+  searchForm.after(gps);
+  const [locate,track]=gps.querySelectorAll('button');
+  const message=gps.querySelector('small');
+  const hint='My location centers open radar. Live tracking follows you on the map.';
+  message.textContent=hint;
+  let locating;
+  function cancelLookup(){
+    locating?.abort();
+    locating=null;
+    locate.disabled=track.disabled=false;
+    message.textContent=hint;
+  }
+  function locateDevice(live){
+    if(!navigator.geolocation){
+      message.textContent='Location unavailable. Use HTTPS and allow location access.';
+      return;
+    }
+    const lookup=locating=new AbortController();
+    const radar=!live && document.querySelector('.radar-dock');
+    locate.disabled=track.disabled=true;
+    message.textContent='Finding your location…';
+    navigator.geolocation.getCurrentPosition(async position=>{
+      if(lookup.signal.aborted)return;
+      cancelLookup();
+      const {longitude,latitude,accuracy}=position.coords;
+      const point=[longitude,latitude];
+      if(active)reset.click();
+      pending?.abort();
+      const request=pending=new AbortController();
+      startManualDayPreview();
+      clearHover();
+      message.textContent='Location accuracy ±'+Math.round(accuracy)+' m';
+      if(radar?.isConnected && globe){
+        if(await globe.fly(point,2.25,950,request.signal)){
+          radar.querySelector('[aria-label="Load latest radar frames"]')?.click();
+        }
+        return;
+      }
+      try{
+        const shown=await flyToSurface({center:point},globe,{name:'My location',point,position,live},request.signal);
+        if(!shown && !request.signal.aborted)message.textContent='Location map unavailable. Please retry.';
+      }catch{
+        if(!request.signal.aborted)message.textContent='Unable to open location map.';
+      }
+    },error=>{
+      if(lookup.signal.aborted)return;
+      cancelLookup();
+      message.textContent=error.code===1?'Allow location in browser site settings and retry.':
+        error.code===3?'Location timed out. Please retry.':'Turn on device location and try again.';
+    },{enableHighAccuracy:true,timeout:15000,maximumAge:10000});
+  }
+  locate.onclick=()=>locateDevice(false);
+  track.onclick=()=>locateDevice(true);
+  window.addEventListener('pagehide',cancelLookup);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelLookup();});
+  document.addEventListener('pointerdown',event=>{
+    if(locating && !gps.contains(event.target))cancelLookup();
+  },true);
   const queryInput=searchForm.querySelector('input');
   function visitPlace(place) {
     if(active)reset.click();
