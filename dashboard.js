@@ -622,13 +622,14 @@ function timeMachine(){
     const scale=i===3||i===4?9:2.75;
     ctx.translate(520,260);ctx.scale(scale,scale);
     if(scale===9)ctx.translate(-78,23);
-    ctx.fillStyle='#102b40';ctx.fillRect(-180,-90,360,180);
-    ctx.lineWidth=.8/scale;ctx.strokeStyle='#325069';ctx.beginPath();
+    const dark=document.documentElement.dataset.theme==='dark';
+    ctx.fillStyle=dark?'#102b40':'#e3ebfb';ctx.fillRect(-180,-90,360,180);
+    ctx.lineWidth=.8/scale;ctx.strokeStyle=dark?'#325069':'#c1cde6';ctx.beginPath();
     for(let x=-180;x<=180;x+=15){ctx.moveTo(x,-90);ctx.lineTo(x,90);}
     for(let y=-90;y<=90;y+=15){ctx.moveTo(-180,y);ctx.lineTo(180,y);}
     ctx.stroke();
-    ctx.fillStyle='#84c7b6';ctx.fill(new Path2D(frame[0]),'evenodd');
-    if(i===5){ctx.strokeStyle='#ffbc78';ctx.lineWidth=1.5/scale;ctx.stroke(new Path2D(frame[1]));}
+    ctx.fillStyle=dark?'#84c7b6':'#6586ac';ctx.fill(new Path2D(frame[0]),'evenodd');
+    if(i===5){ctx.strokeStyle=dark?'#ffbc78':'#a43c14';ctx.lineWidth=1.5/scale;ctx.stroke(new Path2D(frame[1]));}
     if(outline){
       ctx.fillStyle='#ffc678';ctx.strokeStyle='#573312';
       for(const polygon of outline.type==="Polygon"?[outline.coordinates]:outline.coordinates){
@@ -687,6 +688,7 @@ function timeMachine(){
     play.textContent='Ⅱ Pause';play.setAttribute('aria-pressed','true');
     timer=setInterval(()=>{show(Number(slider.value)+1);if(slider.value==='5')pause();},6500);
   };
+  window.addEventListener("earth-theme-change",()=>show(Number(slider.value)));
   show(1);
 }
 illuminateSky();

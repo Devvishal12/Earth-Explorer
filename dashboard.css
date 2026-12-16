@@ -549,3 +549,24 @@
 .atlas-home .hero-visual .dashboard-caption {position:absolute;top:100%;left:0;right:0;bottom:auto}
 .atlas-home .dashboard-actions .topics-jump {border:none;box-shadow:none;background:transparent;padding:0 4px;color:#dbebff}
 @media(max-width:900px){.atlas-home .hero-visual{margin-bottom:74px}}
+
+:root:not([data-theme=dark]) .atlas-home {
+  & .photo-hero {
+    background:radial-gradient(ellipse at 74% 46%,color-mix(in srgb,var(--site-button) 55%,var(--paper)),transparent 60%),var(--paper);
+    color:var(--ink);
+    border-bottom:1px solid var(--site-card-border);
+  }
+  & #sky-field {filter:brightness(.4) sepia(.3);opacity:.32}
+  & .dashboard-poster {mix-blend-mode:normal}
+  & #home-title, & .photo-hero :is(.country-search label,.topics-jump,.dashboard-weather strong,.dashboard-weather-temp),
+  & .epoch-stage h3 {color:var(--ink)}
+  & #home-title span, & .orbit-kicker, & .epoch-stage :is(a,small), & .dashboard-weather .dashboard-weather-arrow {color:var(--accent)}
+  & :is(.hero-summary,.dashboard-caption,.dashboard-caption a,.dashboard-weather small,.epoch-stage p,.epoch-stage figcaption) {color:var(--muted)}
+  & .photo-hero :is(.dashboard-globe-controls button,.destination-chips button,.dashboard-weather,.dashboard-secondary,.country-search-field) {
+    color:var(--ink);background:var(--surface);border-color:var(--site-card-border)
+  }
+  & .photo-hero :is(.dashboard-globe-controls button,.destination-chips button,.dashboard-secondary,.dashboard-weather):hover,
+  & .photo-hero .dashboard-primary {background:var(--site-button);color:var(--site-button-text);border-color:var(--site-card-border)}
+  & .photo-hero .dashboard-primary:hover {background:var(--site-button-hover)}
+  & .epoch-stage {background:var(--surface);border:1px solid var(--site-card-border);color:var(--ink)}
+}
