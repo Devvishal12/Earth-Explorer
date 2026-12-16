@@ -1,11 +1,24 @@
 import {createTerrain} from './globe-terrain.js';
 import {createEarthCoreGroup} from './globe-core.js';
 import {mountInstruments} from './globe-instruments.js';
-import {solarViewAt, sunPositionAt} from './globe-clock.js';
+import {sunPositionAt} from './globe-clock.js';
 import * as THREE from './vendor/three.module.min.js';
 
 const radians = Math.PI / 180;
 const axialTilt = 23.44 * radians;
+
+// Frame the evening limb at lower right without moving the actual solar terminator.
+function solarViewAt(utcMs){
+  const {lon,lat}=sunPositionAt(utcMs);
+  const angle=54*radians, diagonal=46*radians-axialTilt;
+  const east=-Math.sin(angle)*Math.cos(diagonal);
+  const north=Math.sin(angle)*Math.sin(diagonal);
+  const front=Math.cos(angle);
+  const declination=lat*radians;
+  const longitude=lon-Math.asin(east/Math.cos(declination))/radians;
+  const latitude=Math.asin(Math.sin(declination)/Math.hypot(north,front))-Math.atan2(north,front);
+  return {lon:(longitude+540)%360-180,lat:latitude/radians};
+}
 const clamp = THREE.MathUtils.clamp;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
