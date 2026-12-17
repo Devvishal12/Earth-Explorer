@@ -93,6 +93,7 @@ function loadLeaflet() {
   return leafletLoading;
 }
 
+let weatherLayer,windLayer;
 function createMap() {
   const L = window.L;
   if (!L) throw new Error('Map library unavailable');
@@ -113,7 +114,10 @@ function createMap() {
     ...tileOptions,updateWhenZooming:false,maxZoom:20,maxNativeZoom:16,attribution:'Boundaries © Esri',opacity:.85,
   }).addTo(map);
   const plates = L.layerGroup(), volcanoes = L.layerGroup();
-  L.control.layers({}, {'Country & state labels':boundaries,'Plate boundaries':plates,'Volcanoes':volcanoes},
+  weatherLayer=L.layerGroup();
+  windLayer=L.layerGroup();
+  if(!reducedMotion.matches) weatherLayer.addTo(map);
+  L.control.layers({}, {'Country & state labels':boundaries,'Plate boundaries':plates,'Volcanoes':volcanoes,'Weather animation':weatherLayer,'Wind streams':windLayer},
     {position:'bottomleft'}).addTo(map);
   function loadLayer(group,file,build) {
     let pending = false;
@@ -197,7 +201,7 @@ export async function flyToSurface(country, globe, destination, signal) {
   stage.hidden = false;
   canvas.hidden = true;
   import('./surface-weather.js').then(({showWeather}) => {
-    if (!request.aborted) showWeather(mapNode,caption,lat,lon,request);
+    if (!request.aborted) showWeather(mapNode,caption,lat,lon,request,map,weatherLayer,windLayer);
   }).catch(() => {});
   map.setView([Math.max(-85,Math.min(85,countryLat)),countryLon],5,{animate:false});
   map.invalidateSize({pan:false});
