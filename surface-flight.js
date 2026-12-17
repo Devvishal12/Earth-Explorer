@@ -196,6 +196,9 @@ export async function flyToSurface(country, globe, destination, signal) {
   if (target.profileURL) profileLink.href = target.profileURL;
   stage.hidden = false;
   canvas.hidden = true;
+  import('./surface-weather.js').then(({showWeather}) => {
+    if (!request.aborted) showWeather(mapNode,caption,lat,lon,request);
+  }).catch(() => {});
   map.setView([Math.max(-85,Math.min(85,countryLat)),countryLon],5,{animate:false});
   map.invalidateSize({pan:false});
   if (marker) map.removeLayer(marker);
