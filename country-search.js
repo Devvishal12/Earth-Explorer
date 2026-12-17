@@ -51,10 +51,10 @@ async function places(text, signal) {
     found.push({name,region,center:[lon,lat]});
   }
   for (const p of towns.value?.results || []) {
-    if (!p.feature_code?.startsWith('PCL')) add(p.name,[p.admin1,p.country],p.longitude,p.latitude);
+    if (!p.feature_code?.startsWith('PCL')) add(p.name,[p.admin3,p.admin2,p.admin1,p.country],p.longitude,p.latitude);
   }
   for (const {properties:p,geometry:g} of osm.value?.features || []) {
-    if (p.type!=='country') add(p.name,[p.city,p.state,p.country],...g.coordinates);
+    if (p.type!=='country') add(p.name,[p.city||p.town||p.village||p.district||p.county,p.state,p.country],...g.coordinates);
   }
   for (const page of Object.values(osm.value?.query?.pages || {})) {
     const point=page.coordinates?.[0];

@@ -49,10 +49,10 @@ export function mountSearch(map,caption,visit){
       for(const result of results){
         for(const {properties:p,geometry:g} of result.value?.features||[]){
           const zoom={country:5,state:7,county:10,city:13,town:14,village:15,street:17};
-          add(p.name||p.street,[p.district,p.city,p.state,p.country],g.coordinates,zoom[p.type]||16);
+          add(p.name||p.street,[p.city||p.town||p.village||p.district||p.county,p.state,p.country],g.coordinates,zoom[p.type]||16);
         }
         for(const p of result.value?.results||[]){
-          add(p.name,[p.admin1,p.country],[p.longitude,p.latitude],p.feature_code?.startsWith('PCL')?5:13);
+          add(p.name,[p.admin3,p.admin2,p.admin1,p.country],[p.longitude,p.latitude],p.feature_code?.startsWith('PCL')?5:13);
         }
       }
       const distance=p=>Math.hypot(p.point[0]-lng,p.point[1]-lat);
@@ -63,7 +63,7 @@ export function mountSearch(map,caption,visit){
       const row=document.createElement('button'),detail=document.createElement('small');
       row.type='button';row.textContent=place.name;detail.textContent=place.region;
       row.append(detail);list.append(row);
-      row.onclick=()=>{close();input.value='';input.blur();visit(place);};
+      row.onclick=()=>{close();input.value='';input.blur();visit({...place,name:[place.name,place.region].filter(Boolean).join(', ')});};
     }
   }
   input.oninput=()=>{
