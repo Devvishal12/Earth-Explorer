@@ -1,4 +1,4 @@
-import {localityMatch} from './locality-match.js';
+import {localityMatch,addressCandidates,mergePlaces} from './locality-match.js';
 export function mountSearch(map,caption,visit){
   const box=document.createElement('div');
   box.className='surface-search';
@@ -26,7 +26,7 @@ export function mountSearch(map,caption,visit){
       return res.json();
     }
     const local=localityMatch(text);
-    const found=local?[{...local,point:local.center,searchZoom:16}]:[];
+    let found=local?[{...local,point:local.center,searchZoom:16}]:[];
     function add(name,parts,point,searchZoom){
       if(!name||!point?.every(Number.isFinite)||point.length!==2)return;
       const [x,y]=point;
@@ -42,6 +42,7 @@ export function mountSearch(map,caption,visit){
       const results=await Promise.allSettled([
         read(base+'&lat='+lat+'&lon='+map.getCenter().wrap().lng),
         read(base),
+        addressCandidates(text,signal),
         read('https://geocoding-api.open-meteo.com/v1/search?count=5&name='+q)
       ]);
       if(signal.aborted)return;
@@ -59,12 +60,12 @@ export function mountSearch(map,caption,visit){
       }
       const distance=p=>Math.hypot(p.point[0]-lng,p.point[1]-lat);
       found.sort((a,b)=>Number(b.name.toLowerCase()===text.toLowerCase())-Number(a.name.toLowerCase()===text.toLowerCase())||distance(a)-distance(b));
+      found=mergePlaces(text,found,results[2].value);
     }
-    if(local)found.sort((a,b)=>Number(!!b.center)-Number(!!a.center));
     list.textContent=found.length?'Places':'No matches. Try adding a city or country.';
     for(const place of found){
       const row=document.createElement('button'),detail=document.createElement('small');
-      row.type='button';row.textContent=place.name;detail.textContent=(place.alternative?'Similar name · ':'')+place.region;
+      row.dataset.alternative=String(!!place.alternative);row.type='button';row.textContent=place.name;detail.textContent=(place.alternative?'Similar name · ':'')+place.region+(place.source?' · '+place.source:'');
       row.append(detail);list.append(row);
       row.onclick=()=>{close();input.value='';input.blur();visit({...place,name:[place.name,place.region].filter(Boolean).join(', ')});};
     }
@@ -81,7 +82,7 @@ export function mountSearch(map,caption,visit){
   box.onkeydown=e=>{
     const rows=[...list.querySelectorAll('button')];
     if(e.key==='Escape'){close();input.blur();}
-    if(e.key==='Enter'&&e.target===input){e.preventDefault();if(!localityMatch(input.value)?.alternative)rows[0]?.click();else rows[0]?.focus();}
+    if(e.key==='Enter'&&e.target===input){e.preventDefault();if(rows[0]?.dataset.alternative!=='true')rows[0]?.click();else rows[0]?.focus();}
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){
       e.preventDefault();
       (rows[rows.indexOf(e.target)+(e.key==='ArrowDown'?1:-1)]||input).focus();

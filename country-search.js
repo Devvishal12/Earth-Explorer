@@ -1,4 +1,4 @@
-import {localityMatch} from './locality-match.js';
+import {localityMatch,addressCandidates,mergePlaces} from './locality-match.js';
 const form = document.querySelector('#country-search');
 const input = document.querySelector('#country-query');
 const panel = document.querySelector('#country-results');
@@ -36,7 +36,8 @@ async function places(text, signal) {
     if (!response.ok) throw Error();
     return response.json();
   }
-  const [towns,osm] = await Promise.allSettled([
+  const [addresses,towns,osm] = await Promise.allSettled([
+    addressCandidates(text,signal),
     read('https://geocoding-api.open-meteo.com/v1/search?name='+q+'&count=5&language=en'),
     read('https://photon.komoot.io/api/?q='+q+'&limit=6&lang=en').catch(()=>{
       signal.throwIfAborted();
@@ -44,7 +45,7 @@ async function places(text, signal) {
     })
   ]);
   if (signal.aborted) return [];
-  if (!local && towns.status==='rejected' && osm.status==='rejected') throw Error();
+  if (!local && addresses.status==="rejected" && towns.status==='rejected' && osm.status==='rejected') throw Error();
   const found = local ? [local] : [];
   function add(name,parts,lon,lat) {
     if (!name || !Number.isFinite(lon) || !Number.isFinite(lat)) return;
@@ -62,13 +63,12 @@ async function places(text, signal) {
     const point=page.coordinates?.[0];
     if(point?.globe==='earth')add(page.title,['Wikipedia'],point.lon,point.lat);
   }
-  const rank = p=>normalize(p.name)===key?0:normalize(p.name).startsWith(key)?1:2;
-  found.sort((a,b)=>rank(a)-rank(b));
-  if (found.length) {
+  const merged=mergePlaces(text,found,addresses.value);
+  if (merged.length && !addresses.value?.length) {
     if(cache.size>=32)cache.delete(cache.keys().next().value);
-    cache.set(key,found);
+    cache.set(key,merged);
   }
-  return found;
+  return merged;
 }
 
 function addPlaces(rows) {
@@ -141,7 +141,7 @@ async function search() {
         const rows=await places(text,request.signal);
         if(version!==searchVersion)return;
         addPlaces(rows);
-        status.textContent=list.children.length ? 'Choose a result · GeoNames / © OpenStreetMap contributors' : 'No places found. Try adding the state or country.';
+        status.textContent=list.children.length ? 'Choose a result · Esri / GeoNames / © OpenStreetMap contributors' : 'No places found. Try adding the state or country.';
         if(submitted===version && !rows[0]?.alternative)list.querySelector('a')?.click();
       } catch {
         if(version===searchVersion)status.textContent='Place search unavailable. Please retry.';
