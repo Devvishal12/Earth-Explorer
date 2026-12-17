@@ -98,6 +98,10 @@ function createMap() {
   const L = window.L;
   if (!L) throw new Error('Map library unavailable');
   map = L.map(mapNode,{maxZoom:20,worldCopyJump:true});
+  import("./surface-search.js").then(({mountSearch})=>mountSearch(map,caption,place=>{
+    const center=map.getCenter();
+    flyToSurface({center:[center.lng,center.lat]},null,place,new AbortController().signal);
+  }));
   map.on('zoomend', () => {
     mapNode.classList.toggle('show-landmark-labels',map.getZoom() >= 12);
   });
@@ -192,7 +196,7 @@ export async function flyToSurface(country, globe, destination, signal) {
   const [lon,lat] = target.point;
   const [countryLon,countryLat] = country.center;
   const landing = [Math.max(-85,Math.min(85,lat)),lon];
-  const finalZoom = target.position ? (target.position.coords.accuracy>1000?12:16) : target.landmark ? 18 : target.name === country.name ? 7 : 13;
+  const finalZoom = target.searchZoom || (target.position ? (target.position.coords.accuracy>1000?12:16) : target.landmark ? 18 : target.name === country.name ? 7 : 13);
   const viewLabel = target.capitalOf ? 'Capital of ' + target.capitalOf : target.landmark ? 'Landmark' : 'Area view';
   caption.textContent = target.name + ' · ' + viewLabel +
     (nearby && !landmarks.length ? ' · Landmarks unavailable' : '');
@@ -203,10 +207,10 @@ export async function flyToSurface(country, globe, destination, signal) {
   import('./surface-weather.js').then(({showWeather}) => {
     if (!request.aborted) showWeather(mapNode,caption,lat,lon,request,map,weatherLayer,windLayer);
   }).catch(() => {});
-  map.setView([Math.max(-85,Math.min(85,countryLat)),countryLon],5,{animate:false});
+  if(!target.searchZoom) map.setView([Math.max(-85,Math.min(85,countryLat)),countryLon],5,{animate:false});
   map.invalidateSize({pan:false});
   if (marker) map.removeLayer(marker);
-  if (target.landmark || target.capitalOf) {
+  if (target.searchZoom || target.landmark || target.capitalOf) {
     const icon = window.L.divIcon({className:'surface-pin',html:'',iconSize:[18,18],iconAnchor:[9,9]});
     marker = window.L.marker(landing,{icon,title:target.name}).addTo(map);
   }
@@ -229,7 +233,7 @@ export async function flyToSurface(country, globe, destination, signal) {
   } else {
     map.once('moveend',revealDetails);
     request.addEventListener('abort',()=>map.off('moveend',revealDetails),{once:true});
-    map.flyTo(mapCenter,mapZoom,{duration:3.1});
+    map.flyTo(mapCenter,mapZoom,{duration:target.searchZoom ? 1.5 : 3.1});
   }
   return true;
 }
