@@ -1,3 +1,4 @@
+import {localityMatch} from './locality-match.js';
 const form = document.querySelector('#country-search');
 const input = document.querySelector('#country-query');
 const panel = document.querySelector('#country-results');
@@ -26,6 +27,7 @@ const cache = new Map([['muzaffarpur',[
   {name:'Muzaffarpur',region:'Bihar, India',center:[85.39055,26.12259]}
 ]]]);
 async function places(text, signal) {
+  const local=localityMatch(text);
   const key = normalize(text);
   if (cache.has(key)) return cache.get(key);
   const q = encodeURIComponent(text);
@@ -42,8 +44,8 @@ async function places(text, signal) {
     })
   ]);
   if (signal.aborted) return [];
-  if (towns.status==='rejected' && osm.status==='rejected') throw Error();
-  const found = [];
+  if (!local && towns.status==='rejected' && osm.status==='rejected') throw Error();
+  const found = local ? [local] : [];
   function add(name,parts,lon,lat) {
     if (!name || !Number.isFinite(lon) || !Number.isFinite(lat)) return;
     if (found.some(p=>normalize(p.name)===normalize(name) && Math.hypot(p.center[0]-lon,p.center[1]-lat)<.08)) return;
@@ -79,7 +81,7 @@ function addPlaces(rows) {
     const title=document.createElement('strong');
     title.textContent=place.name;
     const detail=document.createElement('span');
-    detail.textContent=place.region || lat.toFixed(3)+'°, '+lon.toFixed(3)+'°';
+    detail.textContent=(place.alternative ? "Similar name · " : "")+place.region || lat.toFixed(3)+'°, '+lon.toFixed(3)+'°';
     link.append(title,detail);
     item.append(link);
     if(normalize(place.name)===normalize(input.value) && list.firstElementChild && !list.querySelector('a')?.place)
@@ -129,7 +131,7 @@ async function search() {
       return item;
     }));
     if (query.length < 3 || matches.some(c=>normalize(c.name)===query || normalize(c.id)===query)) {
-      if(submitted===version)list.querySelector('a')?.click();
+      if(submitted===version && !rows[0]?.alternative)list.querySelector('a')?.click();
       return;
     }
     status.textContent='Finding places…';
@@ -140,7 +142,7 @@ async function search() {
         if(version!==searchVersion)return;
         addPlaces(rows);
         status.textContent=list.children.length ? 'Choose a result · GeoNames / © OpenStreetMap contributors' : 'No places found. Try adding the state or country.';
-        if(submitted===version)list.querySelector('a')?.click();
+        if(submitted===version && !rows[0]?.alternative)list.querySelector('a')?.click();
       } catch {
         if(version===searchVersion)status.textContent='Place search unavailable. Please retry.';
       }
