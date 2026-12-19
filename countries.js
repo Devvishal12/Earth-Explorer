@@ -492,58 +492,78 @@ try {
   message.textContent=hint;
   let locating;
   function cancelLookup(){
-    locating?.abort();
+    if(!locating)return;
+    locate.textContent="◎ My location";
+    locating.abort();
     locating=null;
     locate.disabled=false;
     message.textContent=hint;
   }
-  function locateDevice(){
+  const getFix=options=>new Promise((resolve,reject)=>{
+    navigator.geolocation.getCurrentPosition(resolve,reject,options);
+  });
+  async function locateDevice(){
+    if(locating)return;
     if(!navigator.geolocation){
       message.textContent='Location unavailable. Use HTTPS and allow location access.';
       return;
     }
     const lookup=locating=new AbortController();
-    const radar=document.querySelector('.radar-dock');
+    const previous=pending;
     locate.disabled=true;
-    message.textContent='Finding your location…';
-    navigator.geolocation.getCurrentPosition(async position=>{
-      if(lookup.signal.aborted)return;
-      cancelLookup();
+    locate.textContent='◎ Locating…';
+    message.textContent='Finding your location… Allow access if prompted.';
+    let request;
+    try{
+      let position;
+      try{
+        // Accept a recent fix without waiting for a GPS cold start.
+        position=await getFix({enableHighAccuracy:false,timeout:3500,maximumAge:10000});
+      }catch(error){
+        if(lookup.signal.aborted || error.code===1)throw error;
+        message.textContent='Waiting for GPS… No need to tap again.';
+        position=await getFix({enableHighAccuracy:true,timeout:10000,maximumAge:10000});
+      }
+      if(lookup.signal.aborted || previous!==pending)return;
       const {longitude,latitude,accuracy}=position.coords;
       const point=[longitude,latitude];
       if(active)reset.click();
       pending?.abort();
-      const request=pending=new AbortController();
+      request=pending=new AbortController();
       startManualDayPreview();
       clearHover();
       message.textContent='Location accuracy ±'+Math.round(accuracy)+' m';
-      if(radar?.isConnected && globe){
-        if(await globe.fly(point,2.25,950,request.signal)){
+      const radar=document.querySelector('.radar-dock');
+      if(radar && globe){
+        if(await globe.fly(point,2.25,500,request.signal)){
           radar.querySelector('[aria-label="Load latest radar frames"]')?.click();
         }
         return;
       }
-      try{
-        const shown=await flyToSurface({center:point},globe,{name:'My location',point,position},request.signal);
-        if(!shown && !request.signal.aborted)message.textContent='Location map unavailable. Please retry.';
-      }catch{
-        if(!request.signal.aborted)message.textContent='Unable to open location map.';
-      }
-    },error=>{
-      if(lookup.signal.aborted)return;
-      cancelLookup();
-      message.textContent=error.code===1?'Allow location in browser site settings and retry.':
+      const shown=await flyToSurface({center:point},globe,{name:'My location',point,position},request.signal);
+      if(!shown && !request.signal.aborted)message.textContent='Location map unavailable. Please retry.';
+    }catch(error){
+      if(lookup.signal.aborted || request?.signal.aborted)return;
+      message.textContent=request?'Unable to open location map.':
+        error.code===1?'Allow location in browser site settings and retry.':
         error.code===3?'Location timed out. Please retry.':'Turn on device location and try again.';
-    },{enableHighAccuracy:true,timeout:15000,maximumAge:10000});
+    }finally{
+      if(locating===lookup){
+        locating=null;
+        locate.disabled=false;
+        locate.textContent='◎ My location';
+        if(!request && previous!==pending)message.textContent=hint;
+      }
+    }
   }
   locate.onclick=locateDevice;
   window.addEventListener('pagehide',cancelLookup);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelLookup();});
-  document.addEventListener('pointerdown',event=>{
-    if(locating && !gps.contains(event.target))cancelLookup();
-  },true);
+  // Only explicit navigation supersedes a lookup. Permission prompts can hide the page.
+  picker.addEventListener('change',cancelLookup);
+  reset.addEventListener('click',event=>{if(event.isTrusted)cancelLookup()});
   const queryInput=searchForm.querySelector('input');
   function visitPlace(place) {
+    cancelLookup();
     if(active)reset.click();
     pending?.abort();
     pending=new AbortController();

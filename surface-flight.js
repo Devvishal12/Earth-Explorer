@@ -184,10 +184,10 @@ export async function flyToSurface(country, globe, destination, signal) {
   const request = AbortSignal.any([signal,destinationRequest.signal]);
   const leafletReady = loadLeaflet().then(() => true,() => false);
   const target = await destination;
-  if (!request.aborted && switchingLandmarks) await globe?.overview();
+  if (!request.aborted && switchingLandmarks && !target.position) await globe?.overview();
   if (request.aborted || version !== flightVersion) return;
   const nearby = target.findLandmarks?.(request).catch(() => []);
-  const reached = globe ? await globe.fly(target.point,1.105,1250,request) : true;
+  const reached = globe ? await globe.fly(target.point,1.105,target.position ? 450 : 1250,request) : true;
   if (!reached || request.aborted || version !== flightVersion) return;
   if (!await leafletReady || request.aborted || version !== flightVersion) return;
   const landmarks = nearby ? await nearby : capitalLandmarks[target.placeId] || [];
@@ -207,7 +207,7 @@ export async function flyToSurface(country, globe, destination, signal) {
   import('./surface-weather.js').then(({showWeather}) => {
     if (!request.aborted) showWeather(mapNode,caption,lat,lon,request,map,weatherLayer,windLayer);
   }).catch(() => {});
-  if(!target.searchZoom) map.setView([Math.max(-85,Math.min(85,countryLat)),countryLon],5,{animate:false});
+  if(!target.searchZoom && !target.position) map.setView([Math.max(-85,Math.min(85,countryLat)),countryLon],5,{animate:false});
   map.invalidateSize({pan:false});
   if (marker) map.removeLayer(marker);
   if (target.searchZoom || target.landmark || target.capitalOf) {
@@ -227,7 +227,7 @@ export async function flyToSurface(country, globe, destination, signal) {
     if(target.landmark)outlineLandmark(target,request);
     if(landmarks.length)showCapitalLandmarks(landmarks);
   };
-  if (reducedMotion.matches) {
+  if (target.position || reducedMotion.matches) {
     map.setView(mapCenter,mapZoom,{animate:false});
     revealDetails();
   } else {
